@@ -1,0 +1,96 @@
+<?xml version='1.0' encoding='windows-1252'?>
+<!--
+  Windows installer of the Skidded Client launcher, built by `cargo wix` (WiX Toolset 3.x) from the release binary.
+  Installs the executable under Program Files and adds a Start menu shortcut. The launcher keeps its data (instances,
+  accounts, logs) in the user profile, so uninstalling never removes game data.
+-->
+<?if $(sys.BUILDARCH) = x64 or $(sys.BUILDARCH) = arm64 ?>
+    <?define PlatformProgramFilesFolder = "ProgramFiles64Folder" ?>
+<?else ?>
+    <?define PlatformProgramFilesFolder = "ProgramFilesFolder" ?>
+<?endif ?>
+
+<Wix xmlns='http://schemas.microsoft.com/wix/2006/wi'>
+
+    <Product
+        Id='*'
+        Name='Skidded Launcher'
+        UpgradeCode='3056A0EB-524D-4F7C-9D46-81C041B1A655'
+        Manufacturer='Skidded Client contributors'
+        Language='1033'
+        Codepage='1252'
+        Version='$(var.Version)'>
+
+        <Package Id='*'
+            Keywords='Installer'
+            Description='Skidded Client launcher: offline accounts, per-version instances, Fabric and Ornithe, Temurin JRE'
+            Manufacturer='Skidded Client contributors'
+            InstallerVersion='450'
+            Languages='1033'
+            Compressed='yes'
+            InstallScope='perMachine'
+            SummaryCodepage='1252'
+            />
+
+        <MajorUpgrade
+            Schedule='afterInstallInitialize'
+            DowngradeErrorMessage='A newer version of [ProductName] is already installed. Setup will now exit.'/>
+
+        <Media Id='1' Cabinet='media1.cab' EmbedCab='yes' DiskPrompt='CD-ROM #1'/>
+        <Property Id='DiskPrompt' Value='Skidded Launcher Installation'/>
+
+        <Directory Id='TARGETDIR' Name='SourceDir'>
+            <Directory Id='$(var.PlatformProgramFilesFolder)' Name='PFiles'>
+                <Directory Id='APPLICATIONFOLDER' Name='Skidded Launcher'>
+                    <Component Id='binary0' Guid='*'>
+                        <File
+                            Id='exe0'
+                            Name='skidded-launcher.exe'
+                            DiskId='1'
+                            Source='$(var.CargoTargetBinDir)\skidded-launcher.exe'
+                            KeyPath='yes'/>
+                    </Component>
+                </Directory>
+            </Directory>
+            <Directory Id='ProgramMenuFolder'>
+                <Component Id='StartMenuShortcut' Guid='*'>
+                    <Shortcut
+                        Id='LauncherShortcut'
+                        Name='Skidded Launcher'
+                        Description='Install and start Skidded Client'
+                        Target='[APPLICATIONFOLDER]skidded-launcher.exe'
+                        WorkingDirectory='APPLICATIONFOLDER'/>
+                    <RegistryValue Root='HKCU' Key='Software\Skidded Launcher' Name='installed' Type='integer' Value='1' KeyPath='yes'/>
+                </Component>
+            </Directory>
+        </Directory>
+
+        <Feature
+            Id='Binaries'
+            Title='Application'
+            Description='Installs the launcher and its Start menu shortcut.'
+            Level='1'
+            ConfigurableDirectory='APPLICATIONFOLDER'
+            AllowAdvertise='no'
+            Display='expand'
+            Absent='disallow'>
+            <ComponentRef Id='binary0'/>
+            <ComponentRef Id='StartMenuShortcut'/>
+        </Feature>
+
+        <SetProperty Id='ARPINSTALLLOCATION' Value='[APPLICATIONFOLDER]' After='CostFinalize'/>
+
+        <Icon Id='ProductICO' SourceFile='assets\app.ico'/>
+        <Property Id='ARPPRODUCTICON' Value='ProductICO'/>
+        <Property Id='ARPHELPLINK' Value='https://github.com/SkidderPROMAX/skidded-client'/>
+
+        <UI>
+            <UIRef Id='WixUI_InstallDir'/>
+            <Property Id='WIXUI_INSTALLDIR' Value='APPLICATIONFOLDER'/>
+            <Publish Dialog='WelcomeDlg' Control='Next' Event='NewDialog' Value='InstallDirDlg' Order='99'>1</Publish>
+            <Publish Dialog='InstallDirDlg' Control='Back' Event='NewDialog' Value='WelcomeDlg' Order='99'>1</Publish>
+        </UI>
+
+    </Product>
+
+</Wix>

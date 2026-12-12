@@ -57,8 +57,8 @@ Name, version and icon come from `Cargo.toml` and `assets/`.
 ```
 cargo install cargo-bundle && cargo bundle --release       # macOS .app, Linux .deb layout
 cargo install cargo-deb    && cargo deb                    # .deb (uses packaging/skidded-launcher.desktop)
-cargo install cargo-wix    && cargo wix init && cargo wix  # Windows .msi (needs the WiX Toolset 3)
+cargo wix --nocapture                                      # Windows .msi from wix/main.wxs (needs the WiX Toolset 3.x, WIX set)
 packaging/appimage.sh                                      # AppImage through linuxdeploy
 ```
 
-None of these four packaging paths has been run yet: only `cargo build --release` has.
+The Windows .msi is the only path that has been run: `cargo build --release --locked`, then `cargo wix --no-build --nocapture` with WiX 3.14 and cargo-wix 0.3.9, which gave `skidded-launcher-1.0.0-x64.msi` (per-machine install under Program Files, a Start menu shortcut, no PATH change). The package was checked by extracting it with `msiexec /a`; a real install, upgrade and uninstall have not been tried. The `.app`, `.deb` and AppImage paths have not been run.

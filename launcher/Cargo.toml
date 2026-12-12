@@ -2,6 +2,7 @@
 name = "skidded-launcher"
 version = "1.0.0"
 edition = "2021"
+authors = ["Skidded Client contributors"]
 rust-version = "1.100"
 description = "Skidded Client launcher: offline accounts, per-version instances, Fabric and Ornithe, Temurin JRE"
 license = "GPL-3.0-only"
@@ -70,3 +71,6 @@ assets = [
   ["assets/app_icon.png", "usr/share/icons/hicolor/512x512/apps/skidded-launcher.png", "644"],
   ["packaging/skidded-launcher.desktop", "usr/share/applications/", "644"],
 ]
+
+[package.metadata.wix]
+eula = false
