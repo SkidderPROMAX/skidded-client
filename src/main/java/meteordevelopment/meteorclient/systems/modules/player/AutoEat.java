@@ -328,8 +328,8 @@ public class AutoEat extends Module {
     }
 
     public enum ThresholdMode {
-        Health((health, _) -> health),
-        Hunger((_, hunger) -> hunger),
+        Health((health, ignored1) -> health),
+        Hunger((ignored2, hunger) -> hunger),
         Any((health, hunger) -> health || hunger),
         Both((health, hunger) -> health && hunger);
 

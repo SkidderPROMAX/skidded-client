@@ -48,7 +48,7 @@ public class TheAlteningAccount extends Account<TheAlteningAccount> implements T
             cache.loadHead();
 
             return true;
-        } catch (Exception _) {
+        } catch (Exception ignored1) {
             MeteorClient.LOG.error("Failed to fetch info for TheAltening account!");
             return false;
         }
@@ -62,7 +62,7 @@ public class TheAlteningAccount extends Account<TheAlteningAccount> implements T
         try {
             setSession(new User(cache.username, UndashedUuid.fromStringLenient(cache.uuid), accessToken, Optional.empty(), Optional.empty()));
             return true;
-        } catch (Exception _) {
+        } catch (Exception ignored2) {
             MeteorClient.LOG.error("Failed to login with TheAltening.");
             return false;
         }

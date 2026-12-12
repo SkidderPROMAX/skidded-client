@@ -41,7 +41,7 @@ public class StatusEffectAmplifierMapSetting extends Setting<Reference2IntMap<Mo
 
                 effects.put(effect, level);
             }
-        } catch (Exception _) {
+        } catch (Exception ignored) {
         }
 
         return effects;

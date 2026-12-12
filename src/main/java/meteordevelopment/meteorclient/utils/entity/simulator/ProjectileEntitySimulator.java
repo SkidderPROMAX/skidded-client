@@ -102,7 +102,7 @@ public class ProjectileEntitySimulator {
         Item item = itemStack.getItem();
 
         switch (item) {
-            case BowItem _ -> {
+            case BowItem ignored1 -> {
                 if (!(user instanceof LivingEntity livingEntity)) return false;
                 float charge = BowItem.getPowerForTime(livingEntity.getTicksUsingItem());
 
@@ -113,7 +113,7 @@ public class ProjectileEntitySimulator {
 
                 set(user, angleOffset, accurate, tickDelta, ARROW.withPower(charge * 3));
             }
-            case CrossbowItem _ -> {
+            case CrossbowItem ignored2 -> {
                 ChargedProjectiles projectilesComponent = itemStack.get(DataComponents.CHARGED_PROJECTILES);
                 if (projectilesComponent == null) return false;
 
@@ -124,15 +124,15 @@ public class ProjectileEntitySimulator {
 
                 this.pierceLevel = projectilesComponent.contains(Items.FIREWORK_ROCKET) ? 0 : Utils.getEnchantmentLevel(itemStack, Enchantments.PIERCING);
             }
-            case WindChargeItem _ -> set(user, angleOffset, accurate, tickDelta, WIND_CHARGE);
-            case TridentItem _ -> set(user, angleOffset, accurate, tickDelta, TRIDENT);
-            case SnowballItem _ -> set(user, angleOffset, accurate, tickDelta, SNOWBALL);
-            case EggItem _ -> set(user, angleOffset, accurate, tickDelta, EGG);
-            case EnderpearlItem _ -> set(user, angleOffset, accurate, tickDelta, ENDER_PEARL);
-            case ExperienceBottleItem _ -> set(user, angleOffset, accurate, tickDelta, EXPERIENCE_BOTTLE);
-            case SplashPotionItem _ -> set(user, angleOffset, accurate, tickDelta, SPLASH_POTION);
-            case LingeringPotionItem _ -> set(user, angleOffset, accurate, tickDelta, LINGERING_POTION);
-            case FishingRodItem _ -> setFishingBobber(user, tickDelta, FISHING_BOBBER);
+            case WindChargeItem ignored3 -> set(user, angleOffset, accurate, tickDelta, WIND_CHARGE);
+            case TridentItem ignored4 -> set(user, angleOffset, accurate, tickDelta, TRIDENT);
+            case SnowballItem ignored5 -> set(user, angleOffset, accurate, tickDelta, SNOWBALL);
+            case EggItem ignored6 -> set(user, angleOffset, accurate, tickDelta, EGG);
+            case EnderpearlItem ignored7 -> set(user, angleOffset, accurate, tickDelta, ENDER_PEARL);
+            case ExperienceBottleItem ignored8 -> set(user, angleOffset, accurate, tickDelta, EXPERIENCE_BOTTLE);
+            case SplashPotionItem ignored9 -> set(user, angleOffset, accurate, tickDelta, SPLASH_POTION);
+            case LingeringPotionItem ignored10 -> set(user, angleOffset, accurate, tickDelta, LINGERING_POTION);
+            case FishingRodItem ignored11 -> setFishingBobber(user, tickDelta, FISHING_BOBBER);
             default -> {
                 return false;
             }

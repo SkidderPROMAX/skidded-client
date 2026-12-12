@@ -30,7 +30,7 @@ public abstract class GuiMessageVisibleMixin implements IGuiMessageVisible {
     public String meteor$getText() {
         StringBuilder sb = new StringBuilder();
 
-        content.accept((_, _, codePoint) -> {
+        content.accept((ignored1, ignored2, codePoint) -> {
             sb.appendCodePoint(codePoint);
             return true;
         });

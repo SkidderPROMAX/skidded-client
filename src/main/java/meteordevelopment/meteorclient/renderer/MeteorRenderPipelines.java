@@ -224,7 +224,7 @@ public abstract class MeteorRenderPipelines {
         ResourceManager resources = Minecraft.getInstance().getResourceManager();
 
         for (RenderPipeline pipeline : PIPELINES) {
-            device.precompilePipeline(pipeline, (identifier, _) -> {
+            device.precompilePipeline(pipeline, (identifier, ignored) -> {
                 var resource = resources.getResource(identifier).get();
 
                 try (var in = resource.open()) {

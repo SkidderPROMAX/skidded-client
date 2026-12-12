@@ -44,7 +44,7 @@ public class OutlineRenderCommandQueue extends SubmitNodeStorage {
 
     @Override
     public @NonNull SubmitNodeCollection order(int i) {
-        return submitsPerOrder.computeIfAbsent(i, _ -> new OutlineBatchingRenderCommandQueue());
+        return submitsPerOrder.computeIfAbsent(i, ignored -> new OutlineBatchingRenderCommandQueue());
     }
 
     @NullMarked

@@ -1548,7 +1548,7 @@ public class HighwayBuilder extends Module {
 
                 switch (blockState.getBlock()) {
                     // if we have placed a shulker box there should be items inside we want
-                    case ShulkerBoxBlock _ -> {
+                    case ShulkerBoxBlock ignored1 -> {
                         if (b.mc.gui.screen() instanceof ShulkerBoxScreen screen) {
                             // wait for the screen to be properly loaded
                             if (screen.getMenu().containerId != b.containerId) return;
@@ -1571,7 +1571,7 @@ public class HighwayBuilder extends Module {
                     }
 
                     // we are either pulling items themselves, or shulkers containing items from your ec
-                    case EnderChestBlock _ -> {
+                    case EnderChestBlock ignored2 -> {
                         if (b.mc.gui.screen() instanceof ContainerScreen screen) {
                             // wait for the screen to be properly loaded
                             if (screen.getMenu().containerId != b.containerId) return;
@@ -1609,7 +1609,7 @@ public class HighwayBuilder extends Module {
                     }
 
                     // handling when there is no container there
-                    case AirBlock _ -> {
+                    case AirBlock ignored3 -> {
                         // indicates we have just broken a container
                         if (breakContainer) {
                             breakContainer = false;

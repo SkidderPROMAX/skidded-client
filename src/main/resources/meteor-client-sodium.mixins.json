@@ -4,15 +4,15 @@
   "compatibilityLevel": "JAVA_21",
   "plugin": "meteordevelopment.meteorclient.MixinPlugin",
   "client": [
-    "MeshVertexConsumerMixin",
-    "AbstractBlockRenderContextMixin",
-    "SodiumBlockRendererMixin",
-    "SodiumChunkBuilderMeshingTaskMixin",
-    "SodiumDefaultFluidRendererMixin",
-    "SodiumFluidRendererImplDefaultRenderContextMixin",
-    "SodiumFluidRendererImplMixin",
-    "SodiumLightDataAccessMixin",
-    "SodiumWorldRendererMixin"
+    "v0_9_1.MeshVertexConsumerMixin",
+    "v0_9_1.AbstractBlockRenderContextMixin",
+    "v0_9_1.SodiumBlockRendererMixin",
+    "v0_9_1.SodiumChunkBuilderMeshingTaskMixin",
+    "v0_9_1.SodiumDefaultFluidRendererMixin",
+    "v0_9_1.SodiumFluidRendererImplDefaultRenderContextMixin",
+    "v0_9_1.SodiumFluidRendererImplMixin",
+    "v0_9_1.SodiumLightDataAccessMixin",
+    "v0_9_1.SodiumWorldRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

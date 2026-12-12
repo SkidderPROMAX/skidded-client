@@ -364,7 +364,7 @@ public class Notifier extends Module {
     }
 
     private int getChatId(Entity entity) {
-        return chatIdMap.computeIfAbsent(entity.getUUID(), _ -> random.nextInt());
+        return chatIdMap.computeIfAbsent(entity.getUUID(), ignored -> random.nextInt());
     }
 
     private void createJoinNotifications(ClientboundPlayerInfoUpdatePacket packet) {

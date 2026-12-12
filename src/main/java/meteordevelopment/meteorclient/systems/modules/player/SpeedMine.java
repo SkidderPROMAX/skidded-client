@@ -29,7 +29,7 @@ public class SpeedMine extends Module {
     public final Setting<Mode> mode = sgGeneral.add(new EnumSetting.Builder<Mode>()
         .name("mode")
         .defaultValue(Mode.Damage)
-        .onChanged(_ -> removeHaste())
+        .onChanged(ignored1 -> removeHaste())
         .build()
     );
 
@@ -64,7 +64,7 @@ public class SpeedMine extends Module {
         .defaultValue(2)
         .min(1)
         .visible(() -> mode.get() == Mode.Haste)
-        .onChanged(_ -> removeHaste())
+        .onChanged(ignored2 -> removeHaste())
         .build()
     );
 

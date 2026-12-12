@@ -38,7 +38,7 @@ public class ParticleTypeListSetting extends Setting<List<ParticleType<?>>> {
                 ParticleType<?> particleType = parseId(BuiltInRegistries.PARTICLE_TYPE, value);
                 if (particleType != null) particleTypes.add(particleType);
             }
-        } catch (Exception _) {
+        } catch (Exception ignored) {
         }
 
         return particleTypes;

@@ -1,0 +1,1 @@
+rect=ok text-pixels=628 text-other=0 text-hash=a89a9ea4296f09b ok

@@ -167,7 +167,7 @@ public class DamageUtils {
 
     public static float getAttackDamage(LivingEntity attacker, Entity target, ItemStack weapon) {
         AttributeInstance original = attacker.getAttribute(Attributes.ATTACK_DAMAGE);
-        AttributeInstance copy = new AttributeInstance(Attributes.ATTACK_DAMAGE, _ -> {
+        AttributeInstance copy = new AttributeInstance(Attributes.ATTACK_DAMAGE, ignored1 -> {
         });
 
         copy.setBaseValue(original.getBaseValue());
@@ -405,7 +405,7 @@ public class DamageUtils {
     /* Raycasts */
 
     private static BlockHitResult raycast(ExposureRaycastContext context, RaycastFactory raycastFactory) {
-        return BlockGetter.traverseBlocks(context.start, context.end, context, raycastFactory, _ -> null);
+        return BlockGetter.traverseBlocks(context.start, context.end, context, raycastFactory, ignored2 -> null);
     }
 
     public record ExposureRaycastContext(Vec3 start, Vec3 end) {

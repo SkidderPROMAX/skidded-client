@@ -1,0 +1,3 @@
+# SHA-256 des jars epingles par horodatage, un par ligne : "<sha256>  <coordonnees>". Lu par la tache verifyPins.
+# Le SHA-256 du jar Baritone est aussi celui que publie le Maven Meteor (.../26.2-SNAPSHOT/baritone-26.2-20260813.152229-1.jar.sha256).
+8a2e7b71229005fd451e5f012f8b9c715e41531631a4a0a53c900a47cd852423  meteordevelopment:baritone:26.2-20260813.152229-1

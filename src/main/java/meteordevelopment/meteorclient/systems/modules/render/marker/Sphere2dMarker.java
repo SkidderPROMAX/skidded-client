@@ -39,7 +39,7 @@ public class Sphere2dMarker extends BaseMarker {
     private final Setting<BlockPos> center = sgGeneral.add(new BlockPosSetting.Builder()
         .name("center")
         .description("Center of the sphere")
-        .onChanged(_ -> dirty = true)
+        .onChanged(ignored1 -> dirty = true)
         .build()
     );
 
@@ -49,7 +49,7 @@ public class Sphere2dMarker extends BaseMarker {
         .defaultValue(20)
         .min(1)
         .noSlider()
-        .onChanged(_ -> dirty = true)
+        .onChanged(ignored2 -> dirty = true)
         .build()
     );
 
@@ -59,7 +59,7 @@ public class Sphere2dMarker extends BaseMarker {
         .defaultValue(0)
         .min(0)
         .noSlider()
-        .onChanged(_ -> dirty = true)
+        .onChanged(ignored3 -> dirty = true)
         .build()
     );
 

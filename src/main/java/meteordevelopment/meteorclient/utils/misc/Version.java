@@ -21,7 +21,7 @@ public class Version {
         for (int i = 0; i < split.length; i++) {
             try {
                 numbers[i] = Integer.parseInt(split[i]);
-            } catch (NumberFormatException _) {
+            } catch (NumberFormatException ignored) {
                 throw new IllegalArgumentException("Failed to parse version string.");
             }
         }

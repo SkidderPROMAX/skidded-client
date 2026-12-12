@@ -1,0 +1,33 @@
+{
+  "format": "skidded-rig/1",
+  "unit": "px",
+  "height": 32,
+  "axes": "Y vers le haut, l'avatar regarde vers +Z, sa gauche est du cote +X",
+  "gele": "Ne pas modifier : toutes les animations converties (tools/cosmetics) et tous les cosmetiques s'appuient sur ces noms et ces parents. Un changement se decide, puis met a jour le controle de CosmeticsCheck.",
+  "bones": [
+    {"name": "root", "parent": null, "pivot": [0, 0, 0]},
+    {"name": "hips", "parent": "root", "pivot": [0, 14, 0]},
+    {"name": "spine", "parent": "hips", "pivot": [0, 15, 0]},
+    {"name": "chest", "parent": "spine", "pivot": [0, 18, 0]},
+    {"name": "neck", "parent": "chest", "pivot": [0, 21, 0]},
+    {"name": "head", "parent": "neck", "pivot": [0, 22, 0]},
+    {"name": "clavicle.L", "parent": "chest", "pivot": [3, 20, 0]},
+    {"name": "arm.L", "parent": "clavicle.L", "pivot": [6.75, 20.5, 0]},
+    {"name": "arm_twist.L", "parent": "arm.L", "pivot": [6.75, 17.25, 0]},
+    {"name": "forearm.L", "parent": "arm.L", "pivot": [6.75, 14, 0]},
+    {"name": "hand.L", "parent": "forearm.L", "pivot": [6.75, 8, 0]},
+    {"name": "clavicle.R", "parent": "chest", "pivot": [-3, 20, 0]},
+    {"name": "arm.R", "parent": "clavicle.R", "pivot": [-6.75, 20.5, 0]},
+    {"name": "arm_twist.R", "parent": "arm.R", "pivot": [-6.75, 17.25, 0]},
+    {"name": "forearm.R", "parent": "arm.R", "pivot": [-6.75, 14, 0]},
+    {"name": "hand.R", "parent": "forearm.R", "pivot": [-6.75, 8, 0]},
+    {"name": "thigh.L", "parent": "hips", "pivot": [3.5, 14, 0]},
+    {"name": "thigh_twist.L", "parent": "thigh.L", "pivot": [3.5, 10.75, 0]},
+    {"name": "shin.L", "parent": "thigh.L", "pivot": [3.5, 7.5, 0]},
+    {"name": "foot.L", "parent": "shin.L", "pivot": [3.5, 2, 0]},
+    {"name": "thigh.R", "parent": "hips", "pivot": [-3.5, 14, 0]},
+    {"name": "thigh_twist.R", "parent": "thigh.R", "pivot": [-3.5, 10.75, 0]},
+    {"name": "shin.R", "parent": "thigh.R", "pivot": [-3.5, 7.5, 0]},
+    {"name": "foot.R", "parent": "shin.R", "pivot": [-3.5, 2, 0]}
+  ]
+}

@@ -1,19 +1,22 @@
 [versions]
 # Fabric (https://fabricmc.net/develop)
-jdk = "25"
 minecraft = "26.2"
-fabric-loader = "0.19.3"
-fabric-api = "0.154.2+26.2"
+fabric-loader = "0.20.1"
+fabric-api = "0.161.1+26.2"
 
 # Plugins
-# Loom (https://github.com/FabricMC/fabric-loom)
-loom = "1.17-SNAPSHOT"
+# Loom (https://github.com/FabricMC/fabric-loom) : release 1.17.21, jar SHA-256 89c08938d865621172e3fb31036081399b2731a4971f599b42724b2509ff5b64 (Maven Fabric)
+loom = "1.17.21"
+# loom-back-compat (https://github.com/Kikugie/loom-back-compat) : release 0.4.3 du Maven Kikugie
+# (https://maven.kikugie.dev/releases), jar SHA-256 5c78886d7ef216c4a2884e589eb80b50d23d853258c6ff7331aa79605dd1631f.
+# Inerte jusqu'a P3 : aucun script ne l'applique encore, le depot Kikugie sera declare a ce moment.
+loom-back-compat = "0.4.3"
 # Error Prone Plugin (https://github.com/tbroyer/gradle-errorprone-plugin)
 errorprone-plugin = "5.1.1"
 
 # Mods
 # Baritone (https://github.com/MeteorDevelopment/baritone)
-baritone = "26.1-SNAPSHOT"
+baritone = "26.2-20260813.152229-1"
 # Sodium (https://github.com/CaffeineMC/sodium-fabric)
 sodium = "mc26.2-0.9.1-fabric"
 # Lithium (https://github.com/CaffeineMC/lithium-fabric)
@@ -33,7 +36,7 @@ reflections = "0.10.2"
 # Netty (https://github.com/netty/netty)
 netty = "4.2.15.Final"
 # ViaFabricPlus (https://github.com/ViaVersion/ViaFabricPlus)
-viafabricplus = "4.6.1"
+viafabricplus = "5.0.3"
 # WaybackAuthLib (https://github.com/florianreuth/WaybackAuthLib)
 waybackauthlib = "1.1.0"
 # MinecraftAuth (https://github.com/RaphiMC/MinecraftAuth)
@@ -73,4 +76,5 @@ nullaway = { module = "com.uber.nullaway:nullaway", version.ref = "nullaway" }
 
 [plugins]
 fabric-loom = { id = "net.fabricmc.fabric-loom", version.ref = "loom" }
+loom-back-compat = { id = "dev.kikugie.loom-back-compat", version.ref = "loom-back-compat" }
 errorprone = { id = "net.ltgt.errorprone", version.ref = "errorprone-plugin" }

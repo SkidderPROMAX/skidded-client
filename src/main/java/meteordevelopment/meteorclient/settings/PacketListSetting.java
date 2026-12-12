@@ -44,7 +44,7 @@ public class PacketListSetting extends Setting<Set<PacketType<? extends @NonNull
                 PacketType<? extends @NonNull Packet<?>> packet = PacketUtils.getPacket(value.trim());
                 if (packet != null && (filter == null || filter.test(packet))) packets.add(packet);
             }
-        } catch (Exception _) {
+        } catch (Exception ignored) {
         }
 
         return packets;

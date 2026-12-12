@@ -232,7 +232,7 @@ public class InventoryTweaks extends Module {
         .name("auto-steal")
         .description("Automatically removes all possible items when you open a container.")
         .defaultValue(false)
-        .onChanged(_ -> checkAutoStealSettings())
+        .onChanged(ignored1 -> checkAutoStealSettings())
         .build()
     );
 
@@ -240,7 +240,7 @@ public class InventoryTweaks extends Module {
         .name("auto-dump")
         .description("Automatically dumps all possible items when you open a container.")
         .defaultValue(false)
-        .onChanged(_ -> checkAutoStealSettings())
+        .onChanged(ignored2 -> checkAutoStealSettings())
         .build()
     );
 
@@ -482,7 +482,7 @@ public class InventoryTweaks extends Module {
     public boolean canSteal(AbstractContainerMenu handler) {
         try {
             return (stealScreens.get().contains(handler.getType()));
-        } catch (UnsupportedOperationException _) {
+        } catch (UnsupportedOperationException ignored3) {
             return false;
         }
     }

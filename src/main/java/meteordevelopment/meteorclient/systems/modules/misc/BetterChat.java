@@ -79,7 +79,7 @@ public class BetterChat extends Module {
         .description("Shows seconds in the chat message timestamps")
         .defaultValue(false)
         .visible(timestamps::get)
-        .onChanged(_ -> updateDateFormat())
+        .onChanged(ignored1 -> updateDateFormat())
         .build()
     );
 
@@ -141,7 +141,7 @@ public class BetterChat extends Module {
         .name("regex-filter")
         .description("Regex filter used for filtering chat messages.")
         .visible(filterRegex::get)
-        .onChanged(_ -> compileFilterRegexList())
+        .onChanged(ignored2 -> compileFilterRegexList())
         .build()
     );
 
@@ -450,7 +450,7 @@ public class BetterChat extends Module {
         try {
             Matcher m = TIMESTAMP_REGEX.matcher(text);
             if (m.find()) startOffset = m.end() + 1;
-        } catch (IllegalStateException _) {
+        } catch (IllegalStateException ignored3) {
         }
 
         for (CustomHeadEntry entry : CUSTOM_HEAD_ENTRIES) {
@@ -533,7 +533,7 @@ public class BetterChat extends Module {
         for (int i = 0; i < regexFilters.get().size(); i++) {
             try {
                 filterRegexList.add(Pattern.compile(regexFilters.get().get(i)));
-            } catch (PatternSyntaxException _) {
+            } catch (PatternSyntaxException ignored4) {
                 String removed = regexFilters.get().remove(i);
                 error("Removing Invalid regex: %s", removed);
             }

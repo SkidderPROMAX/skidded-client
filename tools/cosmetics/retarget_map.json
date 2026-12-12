@@ -1,0 +1,26 @@
+{
+  "format": "skidded-retarget/1",
+  "doc": "Os du rig fige (platform/src/main/resources/skidded/cosmetics/model/rig.json) -> noms possibles de l'os source. La comparaison ignore la casse, un suffixe _NN (ajoute par l'export glTF de Sketchfab), les prefixes de strip_prefixes et tout caractere qui n'est pas une lettre ou un chiffre : « mixamorig:LeftUpLeg », « LeftUpLeg » et « left_up_leg » sont le meme nom. Un os du rig sans source (arm_twist, thigh_twist) n'est pas anime. --map fichier.json remplace ce fichier pour un autre squelette.",
+  "strip_prefixes": ["mixamorig:", "mixamorig", "armature|", "armature_", "def-", "def_", "cc_base_", "bip001 ", "bip01 "],
+  "bones": {
+    "hips": ["Hips", "Pelvis", "Hip", "Bip001 Pelvis", "root_hips"],
+    "spine": ["Spine", "Spine01", "Spine.001", "Waist"],
+    "chest": ["Spine2", "Spine02", "Chest", "UpperChest", "Spine.002", "Spine1"],
+    "neck": ["Neck", "NeckTwist01", "Neck1"],
+    "head": ["Head"],
+    "clavicle.L": ["LeftShoulder", "L_Clavicle", "Shoulder.L", "Clavicle.L", "Clavicle_L", "L Clavicle"],
+    "arm.L": ["LeftArm", "L_Upperarm", "UpperArm.L", "Upper_arm.L", "LeftUpperArm", "L UpperArm"],
+    "forearm.L": ["LeftForeArm", "L_Forearm", "Forearm.L", "LeftLowerArm", "L Forearm"],
+    "hand.L": ["LeftHand", "L_Hand", "Hand.L", "L Hand"],
+    "clavicle.R": ["RightShoulder", "R_Clavicle", "Shoulder.R", "Clavicle.R", "Clavicle_R", "R Clavicle"],
+    "arm.R": ["RightArm", "R_Upperarm", "UpperArm.R", "Upper_arm.R", "RightUpperArm", "R UpperArm"],
+    "forearm.R": ["RightForeArm", "R_Forearm", "Forearm.R", "RightLowerArm", "R Forearm"],
+    "hand.R": ["RightHand", "R_Hand", "Hand.R", "R Hand"],
+    "thigh.L": ["LeftUpLeg", "L_Thigh", "Thigh.L", "LeftUpperLeg", "L Thigh"],
+    "shin.L": ["LeftLeg", "L_Calf", "Shin.L", "Calf.L", "LeftLowerLeg", "L Calf"],
+    "foot.L": ["LeftFoot", "L_Foot", "Foot.L", "L Foot"],
+    "thigh.R": ["RightUpLeg", "R_Thigh", "Thigh.R", "RightUpperLeg", "R Thigh"],
+    "shin.R": ["RightLeg", "R_Calf", "Shin.R", "Calf.R", "RightLowerLeg", "R Calf"],
+    "foot.R": ["RightFoot", "R_Foot", "Foot.R", "R Foot"]
+  }
+}

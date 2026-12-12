@@ -42,7 +42,7 @@ public class Fullbright extends Module {
         .description("Which type of light to use for Luminance mode.")
         .defaultValue(LightLayer.BLOCK)
         .visible(() -> mode.get() == Mode.Luminance)
-        .onChanged(_ -> {
+        .onChanged(ignored1 -> {
             if (mc.levelRenderer != null && isActive()) {
                 mc.levelExtractor.allChanged();
             }
@@ -57,7 +57,7 @@ public class Fullbright extends Module {
         .defaultValue(8)
         .range(0, 15)
         .sliderMax(15)
-        .onChanged(_ -> {
+        .onChanged(ignored2 -> {
             if (mc.levelRenderer != null && isActive()) {
                 mc.levelExtractor.allChanged();
             }

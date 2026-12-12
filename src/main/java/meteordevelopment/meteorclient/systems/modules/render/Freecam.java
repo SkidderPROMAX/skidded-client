@@ -318,7 +318,7 @@ public class Freecam extends Module {
             posVec,
             max,
             AABB.encapsulatingFullBlocks(BlockPos.containing(posVec.x, posVec.y, posVec.z), BlockPos.containing(max.x, max.y, max.z)),
-            _ -> true,
+            ignored -> true,
             maxDist
         );
 

@@ -298,7 +298,7 @@ public class Utils {
                     switch (ItemStackWithSlot.CODEC.parse(mc.player.registryAccess().createSerializationContext(NbtOps.INSTANCE), compound.get())) {
                         case DataResult.Success<ItemStackWithSlot> success ->
                             items[slot.get()] = success.value().stack();
-                        case DataResult.Error<ItemStackWithSlot> _ -> items[slot.get()] = ItemStack.EMPTY;
+                        case DataResult.Error<ItemStackWithSlot> ignored1 -> items[slot.get()] = ItemStack.EMPTY;
                         default -> throw new MatchException(null, null);
                     }
                 }
@@ -562,7 +562,7 @@ public class Utils {
 
         try {
             port = Integer.parseInt(full.substring(full.lastIndexOf(':') + 1, full.length() - 1));
-        } catch (NumberFormatException _) {
+        } catch (NumberFormatException ignored2) {
             port = -1;
         }
 

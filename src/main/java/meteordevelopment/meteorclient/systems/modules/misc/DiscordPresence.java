@@ -46,16 +46,40 @@ public class DiscordPresence extends Module {
         Sequential
     }
 
+    private final SettingGroup sgGeneral = settings.getDefaultGroup();
     private final SettingGroup sgLine1 = settings.createGroup("Line 1");
     private final SettingGroup sgLine2 = settings.createGroup("Line 2");
+
+    // General
+
+    private final Setting<String> appId = sgGeneral.add(new StringSetting.Builder()
+        .name("application-id")
+        .description("Discord application ID. Use your own to get your own images and name (toggle the module to apply).")
+        .defaultValue("835240968533049424")
+        .build()
+    );
+
+    private final Setting<String> largeImageKey = sgGeneral.add(new StringSetting.Builder()
+        .name("large-image-key")
+        .description("Asset key of the large image uploaded in your Discord application.")
+        .defaultValue("meteor_client")
+        .build()
+    );
+
+    private final Setting<String> largeImageText = sgGeneral.add(new StringSetting.Builder()
+        .name("large-image-text")
+        .description("Tooltip shown on the large image.")
+        .defaultValue("Skidded Client")
+        .build()
+    );
 
     // Line 1
 
     private final Setting<List<String>> line1Strings = sgLine1.add(new StringListSetting.Builder()
         .name("line-1-messages")
         .description("Messages used for the first line.")
-        .defaultValue("{player}", "{server}")
-        .onChanged(_ -> recompileLine1())
+        .defaultValue("{player} on {server}", "{round(player.health, 1)} HP | {player.gamemode}")
+        .onChanged(ignored1 -> recompileLine1())
         .renderer(StarscriptTextBoxRenderer.class)
         .build()
     );
@@ -81,8 +105,8 @@ public class DiscordPresence extends Module {
     private final Setting<List<String>> line2Strings = sgLine2.add(new StringListSetting.Builder()
         .name("line-2-messages")
         .description("Messages used for the second line.")
-        .defaultValue("Ember Client", "{round(server.tps, 1)} TPS", "Playing on {server.difficulty} difficulty.", "{server.player_count} Players online")
-        .onChanged(_ -> recompileLine2())
+        .defaultValue("Skidded Client", "{round(server.tps, 1)} TPS", "Playing on {server.difficulty} difficulty", "{server.player_count} players online")
+        .onChanged(ignored2 -> recompileLine2())
         .renderer(StarscriptTextBoxRenderer.class)
         .build()
     );
@@ -122,7 +146,7 @@ public class DiscordPresence extends Module {
     }
 
     public DiscordPresence() {
-        super(Categories.Misc, "discord-presence", "Displays Meteor as your presence on Discord.");
+        super(Categories.Misc, "discord-presence", "Displays Skidded Client as your presence on Discord.");
 
         runInMainMenu = true;
     }
@@ -143,13 +167,19 @@ public class DiscordPresence extends Module {
 
     @Override
     public void onActivate() {
-        DiscordIPC.start(835240968533049424L, null);
+        long id;
+        try {
+            id = Long.parseLong(appId.get().trim());
+        } catch (NumberFormatException e) {
+            error("Invalid application ID.");
+            toggle();
+            return;
+        }
+        DiscordIPC.start(id, null);
 
         rpc.setStart(System.currentTimeMillis() / 1000L);
 
-        String largeText = "%s %s".formatted(MeteorClient.NAME, MeteorClient.VERSION);
-        if (!MeteorClient.BUILD_NUMBER.isEmpty()) largeText += " Build: " + MeteorClient.BUILD_NUMBER;
-        rpc.setLargeImage("meteor_client", largeText);
+        rpc.setLargeImage(largeImageKey.get(), largeImageText.get() + " " + MeteorClient.VERSION);
 
         currentSmallImage = SmallImage.Snail;
 
@@ -250,7 +280,7 @@ public class DiscordPresence extends Module {
                 else if (mc.gui.screen() instanceof ManageServerScreen) rpc.setState("Adding server");
                 else if (mc.gui.screen() instanceof ConnectScreen || mc.gui.screen() instanceof DirectJoinServerScreen)
                     rpc.setState("Connecting to server");
-                else if (mc.gui.screen() instanceof WidgetScreen) rpc.setState("Browsing Meteor's GUI");
+                else if (mc.gui.screen() instanceof WidgetScreen) rpc.setState("Browsing Skidded GUI");
                 else if (mc.gui.screen() instanceof OptionsScreen || mc.gui.screen() instanceof SkinCustomizationScreen || mc.gui.screen() instanceof SoundOptionsScreen || mc.gui.screen() instanceof VideoSettingsScreen || mc.gui.screen() instanceof ControlsScreen || mc.gui.screen() instanceof LanguageSelectScreen || mc.gui.screen() instanceof ChatOptionsScreen || mc.gui.screen() instanceof PackSelectionScreen || mc.gui.screen() instanceof AccessibilityOptionsScreen)
                     rpc.setState("Changing options");
                 else if (mc.gui.screen() instanceof WinScreen) rpc.setState("Reading credits");

@@ -40,7 +40,7 @@ public class Xray extends Module {
         .name("whitelist")
         .description("Which blocks to show x-rayed.")
         .defaultValue(ORES)
-        .onChanged(_ -> {
+        .onChanged(ignored1 -> {
             if (isActive()) {
                 mc.levelExtractor.allChanged();
             }
@@ -54,7 +54,7 @@ public class Xray extends Module {
         .defaultValue(25)
         .range(0, 255)
         .sliderMax(255)
-        .onChanged(_ -> {
+        .onChanged(ignored2 -> {
             if (isActive()) {
                 mc.levelExtractor.allChanged();
             }
@@ -66,7 +66,7 @@ public class Xray extends Module {
         .name("fluid-opacity")
         .description("Which fluids should use xray opacity.")
         .defaultValue(FluidOpacity.Both)
-        .onChanged(_ -> {
+        .onChanged(ignored3 -> {
             if (isActive()) {
                 mc.levelExtractor.allChanged();
             }
@@ -78,7 +78,7 @@ public class Xray extends Module {
         .name("exposed-only")
         .description("Show only exposed ores.")
         .defaultValue(false)
-        .onChanged(_ -> {
+        .onChanged(ignored4 -> {
             if (isActive()) {
                 mc.levelExtractor.allChanged();
             }

@@ -46,7 +46,7 @@ public class SettingValueArgumentType implements ArgumentType<String> {
 
         try {
             setting = SettingArgumentType.get(context);
-        } catch (CommandSyntaxException _) {
+        } catch (CommandSyntaxException ignored1) {
             return Suggestions.empty();
         }
 
@@ -58,7 +58,7 @@ public class SettingValueArgumentType implements ArgumentType<String> {
 
         try {
             setting = SettingArgumentType.get(context, settings);
-        } catch (CommandSyntaxException _) {
+        } catch (CommandSyntaxException ignored2) {
             return Suggestions.empty();
         }
 

@@ -87,7 +87,7 @@ public class Texture extends AbstractTexture {
 
                 return texture;
             }
-        } catch (IOException _) {
+        } catch (IOException ignored) {
             return null;
         }
     }

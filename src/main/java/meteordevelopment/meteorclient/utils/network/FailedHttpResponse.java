@@ -37,7 +37,7 @@ public record FailedHttpResponse<T>(HttpRequest request, Exception exception) im
 
     @Override
     public HttpHeaders headers() {
-        return HttpHeaders.of(Map.of(), (_, _) -> true);
+        return HttpHeaders.of(Map.of(), (ignored1, ignored2) -> true);
     }
 
     @Override

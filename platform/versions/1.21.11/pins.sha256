@@ -1,0 +1,4 @@
+# SHA-256 des jars de la chaine d'outils de 1.21.11, un par ligne : "<sha256>  <coordonnees>". Lu par verifyPins (gradle/pins.gradle.kts).
+# Chaque valeur est aussi celle du fichier .sha256 publie a cote du jar sur le Maven d'origine.
+d0c5a082e07410aaff9de7ab196aa6b4236002870f9ba3ad5c1260fcce5110ad  net.fabricmc:fabric-loader:0.20.1
+f45b9530d0becae596fd48743e3ee1733cc2cdc69128cdb7d8d3571de163ab87  net.fabricmc:intermediary:1.21.11:v2

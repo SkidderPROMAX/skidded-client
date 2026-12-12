@@ -32,7 +32,7 @@ public class DoubleSetting extends Setting<Double> {
     protected Double parseImpl(String str) {
         try {
             return Double.parseDouble(str.trim());
-        } catch (NumberFormatException _) {
+        } catch (NumberFormatException ignored) {
             return null;
         }
     }

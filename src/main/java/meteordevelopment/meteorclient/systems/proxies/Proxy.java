@@ -121,9 +121,9 @@ public class Proxy implements ISerializable<Proxy> {
                 latency = Duration.between(before, Instant.now()).toMillis();
                 return 1;
             }
-        } catch (SocketTimeoutException _) {
+        } catch (SocketTimeoutException ignored1) {
             timeout = true;
-        } catch (IOException _) {
+        } catch (IOException ignored2) {
         }
 
         try {
@@ -133,9 +133,9 @@ public class Proxy implements ISerializable<Proxy> {
                 latency = Duration.between(before, Instant.now()).toMillis();
                 return 1;
             }
-        } catch (SocketTimeoutException _) {
+        } catch (SocketTimeoutException ignored3) {
             timeout = true;
-        } catch (IOException _) {
+        } catch (IOException ignored4) {
         }
 
         status = Status.DEAD;

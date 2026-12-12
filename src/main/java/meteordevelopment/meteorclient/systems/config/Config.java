@@ -75,8 +75,8 @@ public class Config extends System<Config> {
         .name("custom-window-title")
         .description("Show custom text in the window title.")
         .defaultValue(false)
-        .onModuleActivated(_ -> mc.updateTitle())
-        .onChanged(_ -> mc.updateTitle())
+        .onModuleActivated(ignored1 -> mc.updateTitle())
+        .onChanged(ignored2 -> mc.updateTitle())
         .build()
     );
 
@@ -85,7 +85,7 @@ public class Config extends System<Config> {
         .description("The text it displays in the window title.")
         .visible(customWindowTitle::get)
         .defaultValue("Minecraft {mc_version} - {meteor.name} {meteor.version}")
-        .onChanged(_ -> mc.updateTitle())
+        .onChanged(ignored3 -> mc.updateTitle())
         .build()
     );
 

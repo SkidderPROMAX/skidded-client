@@ -58,7 +58,7 @@ public class MeteorGuiTheme extends GuiTheme {
         .min(0.75)
         .sliderRange(0.75, 4)
         .onSliderRelease()
-        .onChanged(_ -> {
+        .onChanged(ignored -> {
             if (mc.gui.screen() instanceof WidgetScreen widgetScreen) widgetScreen.invalidate();
         })
         .build()

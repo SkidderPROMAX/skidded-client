@@ -35,7 +35,7 @@ public class EnchantCommand extends Command {
     public void build(LiteralArgumentBuilder<ClientSuggestionProvider> builder) {
         builder.then(literal("one").then(argument("enchantment", RegistryEntryReferenceArgumentType.enchantment())
             .then(literal("level").then(argument("level", IntegerArgumentType.integer()).executes(context -> {
-                one(context, _ -> context.getArgument("level", Integer.class));
+                one(context, ignored1 -> context.getArgument("level", Integer.class));
                 return SINGLE_SUCCESS;
             })))
             .then(literal("max").executes(context -> {
@@ -46,10 +46,10 @@ public class EnchantCommand extends Command {
 
         builder.then(literal("all_possible")
             .then(literal("level").then(argument("level", IntegerArgumentType.integer()).executes(context -> {
-                all(true, _ -> context.getArgument("level", Integer.class));
+                all(true, ignored2 -> context.getArgument("level", Integer.class));
                 return SINGLE_SUCCESS;
             })))
-            .then(literal("max").executes(_ -> {
+            .then(literal("max").executes(ignored3 -> {
                 all(true, Enchantment::getMaxLevel);
                 return SINGLE_SUCCESS;
             }))
@@ -57,16 +57,16 @@ public class EnchantCommand extends Command {
 
         builder.then(literal("all")
             .then(literal("level").then(argument("level", IntegerArgumentType.integer()).executes(context -> {
-                all(false, _ -> context.getArgument("level", Integer.class));
+                all(false, ignored4 -> context.getArgument("level", Integer.class));
                 return SINGLE_SUCCESS;
             })))
-            .then(literal("max").executes(_ -> {
+            .then(literal("max").executes(ignored5 -> {
                 all(false, Enchantment::getMaxLevel);
                 return SINGLE_SUCCESS;
             }))
         );
 
-        builder.then(literal("clear").executes(_ -> {
+        builder.then(literal("clear").executes(ignored6 -> {
             ItemStack itemStack = tryGetItemStack();
             Utils.clearEnchantments(itemStack);
 

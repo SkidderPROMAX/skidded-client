@@ -128,7 +128,7 @@ public class NbtCommand extends Command {
             }
 
             return SINGLE_SUCCESS;
-        }).suggests((_, suggestionsBuilder) -> {
+        }).suggests((ignored1, suggestionsBuilder) -> {
             ItemStack stack = mc.player.getInventory().getSelectedItem();
             if (stack != ItemStack.EMPTY) {
                 DataComponentMap components = stack.getComponents();
@@ -150,7 +150,7 @@ public class NbtCommand extends Command {
             return suggestionsBuilder.buildFuture();
         })));
 
-        builder.then(literal("get").executes(_ -> {
+        builder.then(literal("get").executes(ignored2 -> {
             DataAccessor dataCommandObject = new EntityDataAccessor(mc.player);
             NbtPathArgument.NbtPath handPath = NbtPathArgument.NbtPath.of("SelectedItem");
 
@@ -161,7 +161,7 @@ public class NbtCommand extends Command {
                 if (!nbtElement.isEmpty()) {
                     text.append(" ").append(NbtUtils.toPrettyComponent(nbtElement.getFirst()));
                 }
-            } catch (CommandSyntaxException _) {
+            } catch (CommandSyntaxException ignored3) {
                 text.append("{}");
             }
 
@@ -170,7 +170,7 @@ public class NbtCommand extends Command {
             return SINGLE_SUCCESS;
         }));
 
-        builder.then(literal("copy").executes(_ -> {
+        builder.then(literal("copy").executes(ignored4 -> {
             DataAccessor dataCommandObject = new EntityDataAccessor(mc.player);
             NbtPathArgument.NbtPath handPath = NbtPathArgument.NbtPath.of("SelectedItem");
 
@@ -183,7 +183,7 @@ public class NbtCommand extends Command {
                     text.append(" ").append(NbtUtils.toPrettyComponent(nbtElement.getFirst()));
                     nbt = nbtElement.getFirst().toString();
                 }
-            } catch (CommandSyntaxException _) {
+            } catch (CommandSyntaxException ignored5) {
                 text.append("{}");
             }
 

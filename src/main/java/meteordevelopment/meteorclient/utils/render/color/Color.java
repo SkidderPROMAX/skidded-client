@@ -264,7 +264,7 @@ public class Color implements ICopyable<Color>, ISerializable<Color> {
             this.a = a;
 
             return true;
-        } catch (NumberFormatException _) {
+        } catch (NumberFormatException ignored) {
             return false;
         }
     }

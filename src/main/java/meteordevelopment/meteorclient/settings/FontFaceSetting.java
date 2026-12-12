@@ -30,7 +30,7 @@ public class FontFaceSetting extends Setting<FontFace> {
             if (family.getName().replace(" ", "").equals(split[0])) {
                 try {
                     return family.get(FontInfo.Type.valueOf(split[1]));
-                } catch (IllegalArgumentException _) {
+                } catch (IllegalArgumentException ignored1) {
                     return null;
                 }
             }
@@ -70,7 +70,7 @@ public class FontFaceSetting extends Setting<FontFace> {
 
         try {
             type = FontInfo.Type.valueOf(tag.getStringOr("type", ""));
-        } catch (IllegalArgumentException _) {
+        } catch (IllegalArgumentException ignored2) {
             set(Fonts.DEFAULT_FONT);
             return get();
         }

@@ -174,7 +174,7 @@ public class ServerSpoof extends Module {
             URL uRL = new URI(url).toURL();
             String string = uRL.getProtocol();
             return !"http".equals(string) && !"https".equals(string) ? null : uRL;
-        } catch (MalformedURLException | URISyntaxException _) {
+        } catch (MalformedURLException | URISyntaxException ignored) {
             return null;
         }
     }

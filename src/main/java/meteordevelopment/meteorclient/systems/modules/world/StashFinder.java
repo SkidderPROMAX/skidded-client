@@ -236,13 +236,13 @@ public class StashFinder extends Module {
             }
 
             switch (blockEntity) {
-                case ChestBlockEntity _ -> chunk.chests++;
-                case BarrelBlockEntity _ -> chunk.barrels++;
-                case ShulkerBoxBlockEntity _ -> chunk.shulkers++;
-                case EnderChestBlockEntity _ -> chunk.enderChests++;
-                case AbstractFurnaceBlockEntity _ -> chunk.furnaces++;
-                case DispenserBlockEntity _ -> chunk.dispensersDroppers++;
-                case HopperBlockEntity _ -> chunk.hoppers++;
+                case ChestBlockEntity ignored1 -> chunk.chests++;
+                case BarrelBlockEntity ignored2 -> chunk.barrels++;
+                case ShulkerBoxBlockEntity ignored3 -> chunk.shulkers++;
+                case EnderChestBlockEntity ignored4 -> chunk.enderChests++;
+                case AbstractFurnaceBlockEntity ignored5 -> chunk.furnaces++;
+                case DispenserBlockEntity ignored6 -> chunk.dispensersDroppers++;
+                case HopperBlockEntity ignored7 -> chunk.hoppers++;
                 default -> {
                     // Do not track other block entities
                 }
@@ -361,7 +361,7 @@ public class StashFinder extends Module {
                 chunks = GSON.fromJson(reader, new TypeToken<List<Chunk>>() {
                 }.getType());
                 loaded = true;
-            } catch (Exception _) {
+            } catch (Exception ignored8) {
                 if (chunks == null) chunks = new ArrayList<>();
             }
         }
@@ -387,7 +387,7 @@ public class StashFinder extends Module {
 
                     chunks.add(chunk);
                 }
-            } catch (Exception _) {
+            } catch (Exception ignored9) {
                 if (chunks == null) chunks = new ArrayList<>();
             }
         }

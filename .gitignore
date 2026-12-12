@@ -16,3 +16,6 @@ logs
 .idea/*
 !.idea/copyright/*
 !.idea/scopes/*
+# jar du client copie a la main depuis build/libs, voir launcher/README.md
+launcher/mods/
+__pycache__/

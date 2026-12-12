@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "package": "skidded.platform.mixin",
+  "compatibilityLevel": "JAVA_${java}",
+  "client": [
+    "TitleScreenMixin",
+    "DisplayMixin",
+    "TickMixin",
+    "ChatSendMixin",
+    "ChatInMixin",
+    "HudMixin",
+    "AttackMixin",
+    "VelocityMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

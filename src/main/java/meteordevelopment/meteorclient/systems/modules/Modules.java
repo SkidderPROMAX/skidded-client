@@ -138,7 +138,7 @@ public class Modules extends System<Modules> {
     }
 
     public List<Module> getGroup(Category category) {
-        return groups.computeIfAbsent(category, _ -> new ArrayList<>());
+        return groups.computeIfAbsent(category, ignored -> new ArrayList<>());
     }
 
     public Collection<Module> getAll() {

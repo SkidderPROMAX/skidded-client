@@ -93,7 +93,7 @@ public class PacketUtils {
                 ConfigurationProtocols.CLIENTBOUND_TEMPLATE,
                 GameProtocols.CLIENTBOUND_TEMPLATE
             ).map(ProtocolInfo.DetailsProvider::details)
-            .forEach(details -> details.listPackets((type, _) -> clientbound.put(type.id(), type)));
+            .forEach(details -> details.listPackets((type, ignored1) -> clientbound.put(type.id(), type)));
 
         Stream.of(
                 HandshakeProtocols.SERVERBOUND_TEMPLATE,
@@ -102,7 +102,7 @@ public class PacketUtils {
                 ConfigurationProtocols.SERVERBOUND_TEMPLATE,
                 GameProtocols.SERVERBOUND_TEMPLATE
             ).map(ProtocolInfo.DetailsProvider::details)
-            .forEach(details -> details.listPackets((type, _) -> serverbound.put(type.id(), type)));
+            .forEach(details -> details.listPackets((type, ignored2) -> serverbound.put(type.id(), type)));
 
         CLIENTBOUND_PACKETS_MAP = clientbound.buildKeepingLast();
         SERVERBOUND_PACKETS_MAP = serverbound.buildKeepingLast();

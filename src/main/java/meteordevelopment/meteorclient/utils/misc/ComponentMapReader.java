@@ -67,7 +67,7 @@ public class ComponentMapReader {
 
         try {
             reader.read();
-        } catch (CommandSyntaxException _) {
+        } catch (CommandSyntaxException ignored) {
         }
 
         return reader.suggestor.apply(builder.createOffset(stringReader.getCursor()));

@@ -27,7 +27,7 @@ public class WallHack extends Module {
         .defaultValue(0)
         .range(0, 255)
         .sliderMax(255)
-        .onChanged(_ -> {
+        .onChanged(ignored1 -> {
             if (this.isActive()) {
                 mc.levelExtractor.allChanged();
             }
@@ -39,7 +39,7 @@ public class WallHack extends Module {
         .name("blocks")
         .description("What blocks should be targeted for Wall Hack.")
         .defaultValue()
-        .onChanged(_ -> {
+        .onChanged(ignored2 -> {
             if (isActive()) {
                 mc.levelExtractor.allChanged();
             }

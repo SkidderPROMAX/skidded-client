@@ -102,7 +102,7 @@ public class Http {
         }
 
         public Request ignoreExceptions() {
-            exceptionHandler = _ -> {
+            exceptionHandler = ignored -> {
             };
             return this;
         }

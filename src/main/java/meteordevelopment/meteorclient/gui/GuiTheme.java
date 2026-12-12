@@ -131,11 +131,11 @@ public abstract class GuiTheme implements ISerializable<GuiTheme> {
     }
 
     public WTextBox textBox(String text, String placeholder) {
-        return textBox(text, placeholder, (_, _) -> true, null);
+        return textBox(text, placeholder, (ignored1, ignored2) -> true, null);
     }
 
     public WTextBox textBox(String text) {
-        return textBox(text, (_, _) -> true, null);
+        return textBox(text, (ignored3, ignored4) -> true, null);
     }
 
     public abstract <T> WDropdown<T> dropdown(T[] values, T value);

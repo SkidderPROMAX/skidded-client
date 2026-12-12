@@ -23,14 +23,14 @@ public class ToggleCommand extends Command {
         builder
             .then(literal("all")
                 .then(literal("on")
-                    .executes(_ -> {
+                    .executes(ignored1 -> {
                         Modules.get().getAll().forEach(Module::enable);
                         Hud.get().active = true;
                         return SINGLE_SUCCESS;
                     })
                 )
                 .then(literal("off")
-                    .executes(_ -> {
+                    .executes(ignored2 -> {
                         Modules.get().getActive().forEach(Module::toggle);
                         Hud.get().active = false;
                         return SINGLE_SUCCESS;
@@ -59,17 +59,17 @@ public class ToggleCommand extends Command {
                 )
             )
             .then(literal("hud")
-                .executes(_ -> {
+                .executes(ignored3 -> {
                     Hud.get().active = !(Hud.get().active);
                     return SINGLE_SUCCESS;
                 })
                 .then(literal("on")
-                    .executes(_ -> {
+                    .executes(ignored4 -> {
                         Hud.get().active = true;
                         return SINGLE_SUCCESS;
                     })
                 ).then(literal("off")
-                    .executes(_ -> {
+                    .executes(ignored5 -> {
                         Hud.get().active = false;
                         return SINGLE_SUCCESS;
                     })

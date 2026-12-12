@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "skidded-smoke",
+  "version": "1.0.0",
+  "name": "Skidded Client smoke test",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "meteordevelopment.meteorclient.smoke.SmokeGameTest"
+    ]
+  },
+  "depends": {
+    "meteor-client": "*",
+    "fabric-client-gametest-api-v1": "*"
+  }
+}

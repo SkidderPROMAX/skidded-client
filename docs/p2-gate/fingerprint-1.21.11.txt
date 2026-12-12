@@ -1,0 +1,217 @@
+1	compiler.err.cant.apply.symbols|kindname.method, createRenderPass, @42,com.mojang.blaze3d.textures.GpuTextureView,java.util.Optional<org.joml.Vector4fc>,com.mojang.blaze3d.textures.GpuTextureView,java.util.OptionalDouble,{(compiler.misc.inapplicable.method: kindname.method, com.mojang.blaze3d.systems.CommandEncoder, createRenderPass(java.util.function.Supplier<java.lang.String>,com.mojang.blaze3d.textures.GpuTextureView,java.util.OptionalInt), (compiler.misc.arg.length.mismatch)),(compiler.misc.inapplicable.method: kindname.method, com.mojang.blaze3d.systems.CommandEncoder, createRenderPass(java.util.function.Supplier<java.lang.String>,com.mojang.blaze3d.textures.GpuTextureView,java.util.OptionalInt,com.mojang.blaze3d.textures.GpuTextureView,java.util.OptionalDouble), (compiler.misc.no.conforming.assignment.exists: (compiler.misc.inconvertible.types: java.util.Optional<org.joml.Vector4fc>, java.util.OptionalInt)))}
+1	compiler.err.cant.apply.symbols|kindname.method, createRenderPass, @42,com.mojang.blaze3d.textures.GpuTextureView,java.util.Optional<org.joml.Vector4fc>,{(compiler.misc.inapplicable.method: kindname.method, com.mojang.blaze3d.systems.CommandEncoder, createRenderPass(java.util.function.Supplier<java.lang.String>,com.mojang.blaze3d.textures.GpuTextureView,java.util.OptionalInt), (compiler.misc.no.conforming.assignment.exists: (compiler.misc.inconvertible.types: java.util.Optional<org.joml.Vector4fc>, java.util.OptionalInt))),(compiler.misc.inapplicable.method: kindname.method, com.mojang.blaze3d.systems.CommandEncoder, createRenderPass(java.util.function.Supplier<java.lang.String>,com.mojang.blaze3d.textures.GpuTextureView,java.util.OptionalInt,com.mojang.blaze3d.textures.GpuTextureView,java.util.OptionalDouble), (compiler.misc.arg.length.mismatch))}
+1	compiler.err.cant.apply.symbols|kindname.method, submitModelPart, net.minecraft.client.model.geom.ModelPart,com.mojang.blaze3d.vertex.PoseStack,net.minecraft.client.renderer.rendertype.RenderType,int,int,@org.jspecify.annotations.Nullable net.minecraft.client.renderer.texture.TextureAtlasSprite,int,@org.jspecify.annotations.Nullable net.minecraft.client.renderer.feature.ModelFeatureRenderer.CrumblingOverlay,int,{(compiler.misc.inapplicable.method: kindname.method, net.minecraft.client.renderer.OrderedSubmitNodeCollector, submitModelPart(net.minecraft.client.model.geom.ModelPart,com.mojang.blaze3d.vertex.PoseStack,net.minecraft.client.renderer.rendertype.RenderType,int,int,net.minecraft.client.renderer.texture.TextureAtlasSprite), (compiler.misc.arg.length.mismatch)),(compiler.misc.inapplicable.method: kindname.method, net.minecraft.client.renderer.OrderedSubmitNodeCollector, submitModelPart(net.minecraft.client.model.geom.ModelPart,com.mojang.blaze3d.vertex.PoseStack,net.minecraft.client.renderer.rendertype.RenderType,int,int,net.minecraft.client.renderer.texture.TextureAtlasSprite,int,net.minecraft.client.renderer.feature.ModelFeatureRenderer.CrumblingOverlay), (compiler.misc.arg.length.mismatch)),(compiler.misc.inapplicable.method: kindname.method, net.minecraft.client.renderer.OrderedSubmitNodeCollector, submitModelPart(net.minecraft.client.model.geom.ModelPart,com.mojang.blaze3d.vertex.PoseStack,net.minecraft.client.renderer.rendertype.RenderType,int,int,net.minecraft.client.renderer.texture.TextureAtlasSprite,boolean,boolean), (compiler.misc.arg.length.mismatch)),(compiler.misc.inapplicable.method: kindname.method, net.minecraft.client.renderer.SubmitNodeCollection, submitModelPart(net.minecraft.client.model.geom.ModelPart,com.mojang.blaze3d.vertex.PoseStack,net.minecraft.client.renderer.rendertype.RenderType,int,int,net.minecraft.client.renderer.texture.TextureAtlasSprite,boolean,boolean,int,net.minecraft.client.renderer.feature.ModelFeatureRenderer.CrumblingOverlay,int), (compiler.misc.arg.length.mismatch))}
+1	compiler.err.cant.apply.symbol|kindname.constructor, BlockStateBase, net.minecraft.world.level.block.Block,it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap<net.minecraft.world.level.block.state.properties.Property<?>,java.lang.Comparable<?>>,com.mojang.serialization.MapCodec<net.minecraft.world.level.block.state.BlockState>, net.minecraft.world.level.block.Block,net.minecraft.world.level.block.state.properties.Property<?>[],java.lang.Comparable<?>[], kindname.class, net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase, (compiler.misc.no.conforming.assignment.exists: (compiler.misc.inconvertible.types: net.minecraft.world.level.block.state.properties.Property<?>[], it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap<net.minecraft.world.level.block.state.properties.Property<?>,java.lang.Comparable<?>>))
+1	compiler.err.cant.apply.symbol|kindname.constructor, PictureInPictureRenderer, net.minecraft.client.renderer.MultiBufferSource.BufferSource, compiler.misc.no.args, kindname.class, net.minecraft.client.gui.render.pip.PictureInPictureRenderer<T>, (compiler.misc.arg.length.mismatch)
+2	compiler.err.cant.apply.symbol|kindname.constructor, SubmitNodeCollection, net.minecraft.client.renderer.SubmitNodeStorage, compiler.misc.no.args, kindname.class, net.minecraft.client.renderer.SubmitNodeCollection, (compiler.misc.arg.length.mismatch)
+3	compiler.err.cant.apply.symbol|kindname.method, builder, compiler.misc.no.args, int, kindname.class, com.mojang.blaze3d.vertex.VertexFormat, (compiler.misc.arg.length.mismatch)
+1	compiler.err.cant.apply.symbol|kindname.method, clearColorTexture, com.mojang.blaze3d.textures.GpuTexture,int, com.mojang.blaze3d.textures.GpuTexture,org.joml.Vector4f, kindname.interface, com.mojang.blaze3d.systems.CommandEncoder, (compiler.misc.no.conforming.assignment.exists: (compiler.misc.inconvertible.types: org.joml.Vector4f, int))
+3	compiler.err.cant.apply.symbol|kindname.method, createItemStack, int,boolean, int, kindname.class, net.minecraft.commands.arguments.item.ItemInput, (compiler.misc.arg.length.mismatch)
+1	compiler.err.cant.apply.symbol|kindname.method, direct, T, net.minecraft.world.item.Item,net.minecraft.core.component.DataComponentMap, kindname.interface, net.minecraft.core.Holder<T>, (compiler.misc.infer.arg.length.mismatch: T)
+1	compiler.err.cant.apply.symbol|kindname.method, drawIndexed, int,int,int,int, int,int,int,int,int, kindname.interface, com.mojang.blaze3d.systems.RenderPass, (compiler.misc.arg.length.mismatch)
+3	compiler.err.cant.apply.symbol|kindname.method, interact, net.minecraft.world.entity.player.Player,net.minecraft.world.entity.Entity,net.minecraft.world.InteractionHand, net.minecraft.client.player.LocalPlayer,net.minecraft.world.entity.Entity,net.minecraft.world.phys.EntityHitResult,net.minecraft.world.InteractionHand, kindname.class, net.minecraft.client.multiplayer.MultiPlayerGameMode, (compiler.misc.arg.length.mismatch)
+1	compiler.err.cant.apply.symbol|kindname.method, interact, net.minecraft.world.entity.player.Player,net.minecraft.world.entity.Entity,net.minecraft.world.InteractionHand, net.minecraft.client.player.LocalPlayer,net.minecraft.world.entity.animal.Animal,net.minecraft.world.phys.EntityHitResult,net.minecraft.world.InteractionHand, kindname.class, net.minecraft.client.multiplayer.MultiPlayerGameMode, (compiler.misc.arg.length.mismatch)
+1	compiler.err.cant.apply.symbol|kindname.method, interactOn, net.minecraft.world.entity.Entity,net.minecraft.world.InteractionHand, net.minecraft.world.entity.Entity,net.minecraft.world.InteractionHand,net.minecraft.world.phys.Vec3, kindname.class, net.minecraft.world.entity.player.Player, (compiler.misc.arg.length.mismatch)
+2	compiler.err.cant.apply.symbol|kindname.method, render, com.mojang.blaze3d.buffers.GpuBufferSlice, compiler.misc.no.args, kindname.class, net.minecraft.client.gui.render.GuiRenderer, (compiler.misc.arg.length.mismatch)
+1	compiler.err.cant.apply.symbol|kindname.method, setVertexBuffer, int,com.mojang.blaze3d.buffers.GpuBuffer, int,com.mojang.blaze3d.buffers.GpuBufferSlice, kindname.interface, com.mojang.blaze3d.systems.RenderPass, (compiler.misc.no.conforming.assignment.exists: (compiler.misc.inconvertible.types: com.mojang.blaze3d.buffers.GpuBufferSlice, com.mojang.blaze3d.buffers.GpuBuffer))
+1	compiler.err.cant.apply.symbol|kindname.method, writeTransform, org.joml.Matrix4fc,org.joml.Vector4fc,org.joml.Vector3fc,org.joml.Matrix4fc, org.joml.Matrix4f,org.joml.Vector4f, kindname.class, net.minecraft.client.renderer.DynamicUniforms, (compiler.misc.arg.length.mismatch)
+1	compiler.err.cant.deref|int
+1	compiler.err.cant.resolve.location.args|kindname.method, allItemsCopyStream, , 
+1	compiler.err.cant.resolve.location.args|kindname.method, areComponentsBound, , 
+2	compiler.err.cant.resolve.location.args|kindname.method, chatListener, , 
+2	compiler.err.cant.resolve.location.args|kindname.method, create, , 
+1	compiler.err.cant.resolve.location.args|kindname.method, createFriendsService, , java.lang.String
+1	compiler.err.cant.resolve.location.args|kindname.method, createThreadLocalInstance, , 
+3	compiler.err.cant.resolve.location.args|kindname.method, destructionProgress, , 
+1	compiler.err.cant.resolve.location.args|kindname.method, endFrame, , 
+16	compiler.err.cant.resolve.location.args|kindname.method, gameRenderState, , 
+1	compiler.err.cant.resolve.location.args|kindname.method, getBlockStateModelSet, , 
+1	compiler.err.cant.resolve.location.args|kindname.method, getDeviceInfo, , 
+4	compiler.err.cant.resolve.location.args|kindname.method, getOrThrow, , 
+1	compiler.err.cant.resolve.location.args|kindname.method, getPrimitiveTopology, , 
+2	compiler.err.cant.resolve.location.args|kindname.method, getSelectedItemIndex, , 
+1	compiler.err.cant.resolve.location.args|kindname.method, getVertexFormatBinding, , int
+1	compiler.err.cant.resolve.location.args|kindname.method, id, , 
+1	compiler.err.cant.resolve.location.args|kindname.method, itemTranslucent, , net.minecraft.resources.Identifier
+1	compiler.err.cant.resolve.location.args|kindname.method, lighting, , 
+27	compiler.err.cant.resolve.location.args|kindname.method, mainCamera, , 
+11	compiler.err.cant.resolve.location.args|kindname.method, mainRenderTarget, , 
+2	compiler.err.cant.resolve.location.args|kindname.method, map, , boolean,boolean
+3	compiler.err.cant.resolve.location.args|kindname.method, movement, , 
+1	compiler.err.cant.resolve.location.args|kindname.method, overlay, , 
+4	compiler.err.cant.resolve.location.args|kindname.method, pack, , 
+10	compiler.err.cant.resolve.location.args|kindname.method, pack, , int,int
+2	compiler.err.cant.resolve.location.args|kindname.method, pack, , net.minecraft.core.BlockPos
+1	compiler.err.cant.resolve.location.args|kindname.method, prepareFrame, , meteordevelopment.meteorclient.utils.OutlineRenderCommandQueue
+110	compiler.err.cant.resolve.location.args|kindname.method, screen, , 
+2	compiler.err.cant.resolve.location.args|kindname.method, sendSystemMessage, , net.minecraft.network.chat.MutableComponent
+5	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , compiler.misc.type.null
+7	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.WidgetScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.CommitsScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.ContainerInventoryScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.EditBookTitleAndAuthorScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.EmberClientSettingsScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.EmberConfigScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.ModuleScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.NotebotSongsScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.ProxiesImportScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.ProxiesScreen.ConfigScreen
+2	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.ProxiesScreen.EditProxyScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.accounts.AccountInfoScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.accounts.AddAlteningAccountScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.accounts.AddCrackedAccountScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.accounts.AddMicrosoftAccountScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.accounts.AddSessionAccountScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.settings.BlockDataSettingScreen<compiler.misc.type.captureof: 1, ?>
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.settings.BlockListSettingScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.settings.BlockSettingScreen
+2	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.settings.ColorSettingScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.settings.EnchantmentListSettingScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.settings.EntityTypeListSettingScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.settings.ItemListSettingScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.settings.ItemSettingScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.settings.ModuleListSettingScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.settings.PacketBoolSettingScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.settings.ParticleTypeListSettingScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.settings.ScreenHandlerSettingScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.settings.SoundEventListSettingScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.settings.StatusEffectAmplifierMapSettingScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.settings.StatusEffectListSettingScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.screens.settings.StorageBlockListSettingScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.tabs.TabScreen
+2	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.tabs.builtin.MacrosTab.EditMacroScreen
+2	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.tabs.builtin.ProfilesTab.EditProfileScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.gui.tabs.builtin.ProfilesTab.ExportProfileScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.systems.hud.elements.keyboard.KeyboardHud.CustomKeySettingScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.systems.hud.screens.AddHudElementScreen
+3	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.systems.hud.screens.HudEditorScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.systems.hud.screens.HudElementPresetsScreen
+2	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.systems.hud.screens.HudElementScreen
+2	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.systems.modules.render.WaypointsModule.EditWaypointScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.systems.modules.world.StashFinder.ChunkScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.utils.render.PeekScreen
+2	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , meteordevelopment.meteorclient.utils.render.prompts.Prompt<T>.PromptScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , net.minecraft.client.gui.screens.ChatScreen
+7	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , net.minecraft.client.gui.screens.Screen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , net.minecraft.client.gui.screens.inventory.BookViewScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , net.minecraft.client.gui.screens.inventory.InventoryScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, stbir_resize_uint8_linear, , java.nio.ByteBuffer,int,int,int,java.nio.ByteBuffer,int,int,int,int
+3	compiler.err.cant.resolve.location.args|kindname.method, toastManager, , 
+2	compiler.err.cant.resolve.location.args|kindname.method, transientMemory, , 
+6	compiler.err.cant.resolve.location.args|kindname.method, typeHolder, , 
+4	compiler.err.cant.resolve.location.args|kindname.method, waxed, , 
+2	compiler.err.cant.resolve.location.args|kindname.method, weathering, , 
+13	compiler.err.cant.resolve.location.args|kindname.method, withVertexBinding, , int,com.mojang.blaze3d.vertex.VertexFormat
+12	compiler.err.cant.resolve.location.args|kindname.method, x, , 
+12	compiler.err.cant.resolve.location.args|kindname.method, z, , 
+2	compiler.err.cant.resolve.location|kindname.class, AbstractGameRulesScreen, , 
+1	compiler.err.cant.resolve.location|kindname.class, AltModelBlockRendererImpl, , 
+1	compiler.err.cant.resolve.location|kindname.class, AttachmentType, , 
+11	compiler.err.cant.resolve.location|kindname.class, BakedQuad, , 
+2	compiler.err.cant.resolve.location|kindname.class, BindGroupLayout, , 
+12	compiler.err.cant.resolve.location|kindname.class, BlockAndTintGetter, , 
+2	compiler.err.cant.resolve.location|kindname.class, BlockEntityTypes, , 
+3	compiler.err.cant.resolve.location|kindname.class, BlockQuadOutput, , 
+1	compiler.err.cant.resolve.location|kindname.class, BlockStateModel, , 
+5	compiler.err.cant.resolve.location|kindname.class, BlockStateModelPart, , 
+5	compiler.err.cant.resolve.location|kindname.class, BlockTintSource, , 
+2	compiler.err.cant.resolve.location|kindname.class, Bucketable, , 
+13	compiler.err.cant.resolve.location|kindname.class, CameraRenderState, , 
+2	compiler.err.cant.resolve.location|kindname.class, ColorCollection, , 
+14	compiler.err.cant.resolve.location|kindname.class, ColorTargetState, , 
+1	compiler.err.cant.resolve.location|kindname.class, CompareOp, , 
+8	compiler.err.cant.resolve.location|kindname.class, ContainerInput, , 
+14	compiler.err.cant.resolve.location|kindname.class, DepthStencilState, , 
+1	compiler.err.cant.resolve.location|kindname.class, EntityFluidInteraction, , 
+11	compiler.err.cant.resolve.location|kindname.class, EntityTypes, , 
+1	compiler.err.cant.resolve.location|kindname.class, FluidRenderer, , 
+2	compiler.err.cant.resolve.location|kindname.class, FriendsService, , 
+2	compiler.err.cant.resolve.location|kindname.class, GameRenderState, , 
+2	compiler.err.cant.resolve.location|kindname.class, GpuDeviceBackend, , 
+9	compiler.err.cant.resolve.location|kindname.class, GpuFormat, , 
+119	compiler.err.cant.resolve.location|kindname.class, GuiGraphicsExtractor, , 
+15	compiler.err.cant.resolve.location|kindname.class, GuiMessage, , 
+3	compiler.err.cant.resolve.location|kindname.class, GuiMessageSource, , 
+12	compiler.err.cant.resolve.location|kindname.class, GuiMessageTag, , 
+5	compiler.err.cant.resolve.location|kindname.class, GuiRenderState, , 
+1	compiler.err.cant.resolve.location|kindname.class, Hud, , 
+6	compiler.err.cant.resolve.location|kindname.class, IndexType, , 
+3	compiler.err.cant.resolve.location|kindname.class, ItemStackTemplate, , 
+6	compiler.err.cant.resolve.location|kindname.class, ItemTransform, , 
+4	compiler.err.cant.resolve.location|kindname.class, LevelRenderState, , 
+1	compiler.err.cant.resolve.location|kindname.class, LightCoordsUtil, , 
+1	compiler.err.cant.resolve.location|kindname.class, Lightmap, , 
+2	compiler.err.cant.resolve.location|kindname.class, LightmapRenderState, , 
+2	compiler.err.cant.resolve.location|kindname.class, MappedView, , 
+1	compiler.err.cant.resolve.location|kindname.class, MutableQuadView, , 
+1	compiler.err.cant.resolve.location|kindname.class, PlayerFaceExtractor, , 
+5	compiler.err.cant.resolve.location|kindname.class, PrimitiveTopology, , 
+3	compiler.err.cant.resolve.location|kindname.class, Projection, , 
+3	compiler.err.cant.resolve.location|kindname.class, ProjectionMatrixBuffer, , 
+2	compiler.err.cant.resolve.location|kindname.class, QuadInstance, , 
+2	compiler.err.cant.resolve.location|kindname.class, QuadParticleRenderState, , 
+3	compiler.err.cant.resolve.location|kindname.class, RemoteFriendListUpdateHandler, , 
+10	compiler.err.cant.resolve.location|kindname.class, RenderPassBackend, , 
+11	compiler.err.cant.resolve.location|kindname.class, ServerboundAttackPacket, , 
+1	compiler.err.cant.resolve.location|kindname.class, SkyRenderState, , 
+5	compiler.err.cant.resolve.location|kindname.class, SpriteGetter, , 
+2	compiler.err.cant.resolve.location|kindname.class, SpriteId, , 
+1	compiler.err.cant.resolve.location|kindname.class, ValueUpdateListener, , 
+1	compiler.err.cant.resolve.location|kindname.class, WeatherRenderState, , 
+1	compiler.err.cant.resolve.location|kindname.class, WorldBorderRenderState, , 
+8	compiler.err.cant.resolve.location|kindname.variable, BindGroupLayout, , 
+32	compiler.err.cant.resolve.location|kindname.variable, BlockEntityTypes, , 
+1	compiler.err.cant.resolve.location|kindname.variable, CLIENTBOUND_GAME_RULE_VALUES, , 
+1	compiler.err.cant.resolve.location|kindname.variable, CLIENTBOUND_LOW_DISK_SPACE_WARNING, , 
+11	compiler.err.cant.resolve.location|kindname.variable, CompareOp, , 
+14	compiler.err.cant.resolve.location|kindname.variable, ContainerInput, , 
+1	compiler.err.cant.resolve.location|kindname.variable, DYED_SHULKER_BOX, , 
+110	compiler.err.cant.resolve.location|kindname.variable, EntityTypes, , 
+14	compiler.err.cant.resolve.location|kindname.variable, GpuFormat, , 
+4	compiler.err.cant.resolve.location|kindname.variable, IndexType, , 
+1	compiler.err.cant.resolve.location|kindname.variable, PictureInPictureRenderState, , 
+1	compiler.err.cant.resolve.location|kindname.variable, PlayerFaceExtractor, , 
+14	compiler.err.cant.resolve.location|kindname.variable, PrimitiveTopology, , 
+1	compiler.err.cant.resolve.location|kindname.variable, R8_UNORM, , 
+1	compiler.err.cant.resolve.location|kindname.variable, RGBA8_UNORM, , 
+1	compiler.err.cant.resolve.location|kindname.variable, SERVERBOUND_ATTACK, , 
+1	compiler.err.cant.resolve.location|kindname.variable, SERVERBOUND_SET_GAME_RULE, , 
+1	compiler.err.cant.resolve.location|kindname.variable, SERVERBOUND_SPECTATOR_ACTION, , 
+1	compiler.err.cant.resolve.location|kindname.variable, attachmentType, , 
+5	compiler.err.cant.resolve.location|kindname.variable, hud, , 
+22	compiler.err.cant.resolve.location|kindname.variable, levelExtractor, , 
+1	compiler.err.cant.resolve|kindname.class, AltModelBlockRendererImpl, , 
+1	compiler.err.cant.resolve|kindname.class, BakedQuad, , 
+1	compiler.err.cant.resolve|kindname.class, EntityFluidInteraction, , 
+1	compiler.err.cant.resolve|kindname.class, FluidRenderer, , 
+2	compiler.err.cant.resolve|kindname.class, GuiGraphicsExtractor, , 
+1	compiler.err.cant.resolve|kindname.class, GuiMessage, , 
+1	compiler.err.cant.resolve|kindname.class, Hud, , 
+1	compiler.err.cant.resolve|kindname.class, ItemTransform, , 
+1	compiler.err.cant.resolve|kindname.class, LevelExtractor, , 
+1	compiler.err.cant.resolve|kindname.class, Lightmap, , 
+1	compiler.err.cant.resolve|kindname.class, PictureInPictureRenderState, , 
+1	compiler.err.cant.resolve|kindname.class, VulkanDevice, , 
+1	compiler.err.does.not.override.abstract|meteordevelopment.meteorclient.utils.render.CustomBannerGuiElementRenderer, renderToTexture(meteordevelopment.meteorclient.utils.render.CustomBannerGuiElementRenderState,com.mojang.blaze3d.vertex.PoseStack), net.minecraft.client.gui.render.pip.PictureInPictureRenderer
+1	compiler.err.does.not.override.abstract|meteordevelopment.meteorclient.utils.render.MeteorToast, render(net.minecraft.client.gui.GuiGraphics,net.minecraft.client.gui.Font,long), net.minecraft.client.gui.components.toasts.Toast
+3	compiler.err.doesnt.exist|BakedQuad
+2	compiler.err.doesnt.exist|DepthStencilState
+1	compiler.err.doesnt.exist|FluidRenderer
+1	compiler.err.doesnt.exist|GuiGraphicsExtractor
+8	compiler.err.doesnt.exist|GuiMessage
+1	compiler.err.doesnt.exist|LightCoordsUtil
+1	compiler.err.doesnt.exist|com.mojang.blaze3d.vulkan
+1	compiler.err.doesnt.exist|net.fabricmc.fabric.api.client.renderer.v1.mesh
+4	compiler.err.doesnt.exist|net.minecraft.client.renderer.block.dispatch
+1	compiler.err.doesnt.exist|net.minecraft.client.renderer.extract
+3	compiler.err.doesnt.exist|net.minecraft.client.renderer.state.gui
+1	compiler.err.doesnt.exist|net.minecraft.client.renderer.state.gui.pip
+16	compiler.err.doesnt.exist|net.minecraft.client.renderer.state.level
+4	compiler.err.doesnt.exist|net.minecraft.client.resources.model.cuboid
+4	compiler.err.doesnt.exist|net.minecraft.client.resources.model.geometry
+5	compiler.err.doesnt.exist|net.minecraft.client.resources.model.sprite
+3	compiler.err.is.preview|java.lang.ScopedValue
+20	compiler.err.method.does.not.override.superclass|
+1	compiler.err.not.within.bounds|meteordevelopment.meteorclient.utils.render.CustomBannerGuiElementRenderState, T
+1	compiler.err.prob.found.req|(compiler.misc.incompatible.bounds: T, (compiler.misc.upper.bounds: net.minecraft.core.HolderSet<net.minecraft.world.level.block.entity.BannerPattern>,java.lang.Object), (compiler.misc.lower.bounds: net.minecraft.tags.TagKey<net.minecraft.world.level.block.entity.BannerPattern>))
+1	compiler.err.prob.found.req|(compiler.misc.infer.no.conforming.assignment.exists: S, (compiler.misc.inconvertible.types: boolean, net.minecraft.client.resources.model.Material))

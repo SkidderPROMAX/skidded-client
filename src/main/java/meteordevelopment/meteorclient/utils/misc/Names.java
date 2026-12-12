@@ -98,7 +98,7 @@ public class Names {
     }
 
     public static String get(Holder<Enchantment> enchantment) {
-        return enchantmentEntryNames.computeIfAbsent(enchantment, _ -> StringUtil.stripColor(enchantment.value().description().getString()));
+        return enchantmentEntryNames.computeIfAbsent(enchantment, ignored1 -> StringUtil.stripColor(enchantment.value().description().getString()));
     }
 
     public static String get(EntityType<?> entityType) {
@@ -106,7 +106,7 @@ public class Names {
     }
 
     public static String get(ParticleType<?> type) {
-        return particleTypesNames.computeIfAbsent(type, _ -> StringUtils.capitalize(BuiltInRegistries.PARTICLE_TYPE.getKey(type).getPath().replace("_", " ")));
+        return particleTypesNames.computeIfAbsent(type, ignored2 -> StringUtils.capitalize(BuiltInRegistries.PARTICLE_TYPE.getKey(type).getPath().replace("_", " ")));
     }
 
     public static String getSoundName(Identifier id) {

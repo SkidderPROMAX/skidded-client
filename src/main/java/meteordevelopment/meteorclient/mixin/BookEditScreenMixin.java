@@ -51,7 +51,7 @@ public abstract class BookEditScreenMixin extends Screen {
     @Inject(method = "init", at = @At("TAIL"))
     private void onInit(CallbackInfo ci) {
         addRenderableWidget(
-            new Button.Builder(Component.literal("Copy"), _ -> {
+            new Button.Builder(Component.literal("Copy"), ignored1 -> {
                 ListTag listTag = new ListTag();
                 pages.stream().map(StringTag::valueOf).forEach(listTag::add);
 
@@ -79,14 +79,14 @@ public abstract class BookEditScreenMixin extends Screen {
         );
 
         addRenderableWidget(
-            new Button.Builder(Component.literal("Paste"), _ -> {
+            new Button.Builder(Component.literal("Paste"), ignored2 -> {
                 String clipboard = mc.keyboardHandler.getClipboard();
                 if (clipboard.isEmpty()) return;
 
                 byte[] bytes;
                 try {
                     bytes = Base64.getDecoder().decode(clipboard);
-                } catch (IllegalArgumentException _) {
+                } catch (IllegalArgumentException ignored3) {
                     return;
                 }
                 var in = new FastByteArrayInputStream(bytes);

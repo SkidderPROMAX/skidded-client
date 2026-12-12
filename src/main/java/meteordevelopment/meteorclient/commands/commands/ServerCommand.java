@@ -61,17 +61,17 @@ public class ServerCommand extends Command {
 
     @Override
     public void build(LiteralArgumentBuilder<ClientSuggestionProvider> builder) {
-        builder.executes(_ -> {
+        builder.executes(ignored1 -> {
             basicInfo();
             return SINGLE_SUCCESS;
         });
 
-        builder.then(literal("info").executes(_ -> {
+        builder.then(literal("info").executes(ignored2 -> {
             basicInfo();
             return SINGLE_SUCCESS;
         }));
 
-        builder.then(literal("plugins").executes(_ -> {
+        builder.then(literal("plugins").executes(ignored3 -> {
             plugins.addAll(commandTreePlugins);
 
             if (alias != null) {
@@ -82,7 +82,7 @@ public class ServerCommand extends Command {
             return SINGLE_SUCCESS;
         }));
 
-        builder.then(literal("tps").executes(_ -> {
+        builder.then(literal("tps").executes(ignored4 -> {
             float tps = TickRate.INSTANCE.getTickRate();
             ChatFormatting color;
             if (tps > 17.0f) color = ChatFormatting.GREEN;
@@ -113,7 +113,7 @@ public class ServerCommand extends Command {
         String ipv4 = "";
         try {
             ipv4 = InetAddress.getByName(server.ip).getHostAddress();
-        } catch (UnknownHostException _) {
+        } catch (UnknownHostException ignored5) {
         }
 
         MutableComponent ipText;
@@ -248,7 +248,7 @@ public class ServerCommand extends Command {
 
                 printPlugins();
             }
-        } catch (Exception _) {
+        } catch (Exception ignored6) {
             error("An error occurred while trying to find plugins.");
         }
     }

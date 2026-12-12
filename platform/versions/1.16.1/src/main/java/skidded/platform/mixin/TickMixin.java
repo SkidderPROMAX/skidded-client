@@ -1,0 +1,17 @@
+package skidded.platform.mixin;
+
+import net.minecraft.client.Minecraft;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import skidded.platform.Platform;
+
+/** Mixin propre à 1.16.1 (noms Mojang) : un tick du client est terminé. */
+@Mixin(Minecraft.class)
+public abstract class TickMixin {
+    @Inject(method = "tick", at = @At("TAIL"))
+    private void skidded$tick(CallbackInfo ci) {
+        Platform.tick();
+    }
+}
