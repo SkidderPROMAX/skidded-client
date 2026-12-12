@@ -1,7 +1,64 @@
-# Launcher
+# Skidded Launcher
 
-Launcher Python/tkinter, comptes offline, Fabric + client. `Lancer.bat` installe `minecraft-launcher-lib` puis lance `launcher.py` (Python 3, commande `py`).
+Native launcher for Skidded Client, written in Rust (egui through eframe, tokio, reqwest on rustls). No Python, no Java, no webview and no Node in the launch path: the game is started as an external process. The launcher sits outside the Gradle build.
 
-Le jar du client n'est pas dans le dépôt : copier `build/libs/skidded-client-<mcVersion>-<version>.jar` vers `launcher/mods/skidded-client.jar` (dossier ignoré par git). Pour l'instant le launcher n'attend qu'un jar, celui de `CLIENT_MC` ; la résolution version → jar viendra avec P5. Avec « Fabric + Skidded Client » coché, il refuse de démarrer sans ce jar ou pour une autre version (jamais de Fabric nu) ; décocher la case pour du vanilla. Il refuse aussi un Fabric Loader sous 0.20.1.
+## What it does
 
-Les fichiers ont été importés tels quels depuis l'ancien dossier `Skidded Launcher` (SHA-256 identiques) : le commit d'import ne change aucun comportement.
+- Version selector limited to the supported matrix (26.2, 1.21.11, 1.20.4, 1.16.5, 1.16.1, 1.8.9), showing the render engine and the expected JDK of each.
+- Offline accounts (name and a stable UUID, the one an offline-mode server computes; no password, no token).
+- One isolated instance per version under the launcher data folder: vanilla client from the Mojang manifest (SHA-1 checked), libraries, assets and natives, plus the loader profile (Fabric for modern versions, Ornithe for 1.8.9).
+- Mods copied into the instance `game/mods` folder: the client jar of the version, the Fabric API (when one exists for that version) and the optimization mods, read from `compat/mods.json` (single source, hashed). Game jars are never modified.
+- Java: a local runtime of the exact major is reused; otherwise a Temurin JRE comes from the Adoptium API and is cached. Majors: 8 for 1.8.9 and 1.16.x, 17 for 1.20.4, 21 for 1.21.11, 25 for 26.2 (the Mojang profile wins if it disagrees).
+- Per-file progress with bytes and rate, cancel, per-instance state (absent, partial, ready), Play disabled until the instance is ready, readable error dialog, scrolling log panel.
+- No telemetry. The only network calls are the ones an install needs: Mojang, the loader metadata service, Adoptium, the Mojang asset and library hosts, and the CDN URLs listed in `compat/mods.json`.
+
+## Where things are
+
+Data folder (resolved by the `directories` crate): `%APPDATA%\SkidderPROMAX\Skidded Launcher\data` on Windows, `~/.local/share/skidded-launcher` style paths elsewhere. `--data-dir <path>` overrides it.
+
+```
+accounts.json  settings.json  mods.json (optional override of compat/mods.json)
+logs/launcher.<date>                       launcher-wide log, rotated daily, 7 files kept
+runtime/temurin-<major>/                   downloaded JREs
+client-jars/<version>/*.jar                drop-in folder for client jars
+instances/<version>/
+    instance.json  versions/  libraries/  assets/  natives/
+    game/ (working directory, mods/)
+    logs/launcher.<date>                   this instance's install and launch log, rotated daily
+    logs/game.log, game.previous.log       output of the game process
+```
+
+Client jars are not downloaded: build the client (see the root README) and either let the launcher find the build output (when the launcher binary lives inside a checkout, it looks in `build/libs` for 26.2 and `platform/versions/<version>/build/libs` for the others) or copy the jar to `client-jars/<version>/`.
+
+## Prerequisites
+
+- Rust stable with cargo. The compiler is pinned in `rust-toolchain.toml` (1.100.1); `rust-version` in `Cargo.toml` is set to 1.100. The pin is the Rust-side equivalent of `verifyPins`: `Cargo.lock` is committed and CI builds with `--locked`.
+- Windows: the MSVC build tools, or any toolchain rustc can link with (`x86_64-pc-windows-gnullvm` with llvm-mingw works). Linux: the usual egui system libraries (`libxkbcommon`, `libwayland`, `libgl`).
+- A C compiler is needed by `ring` (rustls crypto) and `embed-resource` on Windows.
+
+## Commands
+
+```
+cargo build --release          # target/release/skidded-launcher(.exe), LTO and stripped
+cargo test                     # 26 unit tests: download resume and hashes, rules, profile merge, launch command, accounts, JRE unpack
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+
+# developer modes without a window
+skidded-launcher --install 1.8.9
+skidded-launcher --launch 1.8.9 Steve_1
+skidded-launcher --demo --screenshot out.png     # UI check with fake progress
+```
+
+## Packaging
+
+Name, version and icon come from `Cargo.toml` and `assets/`.
+
+```
+cargo install cargo-bundle && cargo bundle --release       # macOS .app, Linux .deb layout
+cargo install cargo-deb    && cargo deb                    # .deb (uses packaging/skidded-launcher.desktop)
+cargo install cargo-wix    && cargo wix init && cargo wix  # Windows .msi (needs the WiX Toolset 3)
+packaging/appimage.sh                                      # AppImage through linuxdeploy
+```
+
+None of these four packaging paths has been run yet: only `cargo build --release` has.

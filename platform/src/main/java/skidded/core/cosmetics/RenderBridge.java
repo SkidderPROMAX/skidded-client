@@ -1,42 +1,42 @@
 package skidded.core.cosmetics;
 
 /**
- * Tout ce que le module cosmétique demande au moteur de rendu du jeu, rien d'autre : le code métier (modèle, animations, auras, effets,
- * skybox) n'appelle jamais Minecraft, il appelle ce pont. Une implémentation par famille de versions, écrite avec le premier rendu réel
- * (Lot 1) qui ajuste ce contrat. Fil de rendu seulement.
+ * Everything the cosmetics module asks of the game's render engine, nothing else: the business code (model, animations, auras, effects,
+ * skybox) never calls Minecraft, it calls this bridge. One implementation per version family, written with the first real render
+ * (Lot 1) which adjusts this contract. Render thread only.
  *
- * <p>Isolation de l'état GL : toute section de dessin tient entre {@link #begin()} et {@link #end()}, et {@code end()} restaure exactement
- * ce que {@code begin()} a trouvé (mélange, profondeur, culling, éclairage, texture liée, programme, matrices), même quand le dessin a
- * levé une exception : {@link SafeRender} l'impose. Compatible shaders (Iris, OptiFine) actifs ou non : le pont n'installe ni ne lit
- * aucun programme du jeu.
+ * <p>GL state isolation: every drawing section sits between {@link #begin()} and {@link #end()}, and {@code end()} restores exactly
+ * what {@code begin()} found (blend, depth, culling, lighting, bound texture, program, matrices), even when the drawing
+ * threw an exception: {@link SafeRender} enforces it. Compatible with shaders (Iris, OptiFine) active or not: the bridge neither installs nor reads
+ * any game program.
  */
 public interface RenderBridge {
-    /** Dessin additif (lueurs, auras, particules). */
+    /** Additive drawing (glows, auras, particles). */
     int ADDITIVE = 1;
-    /** Sans éclairage du jeu : la couleur de la texture telle quelle. */
+    /** Without the game's lighting: the texture color as is. */
     int UNLIT = 2;
 
-    /** Sauve l'état GL et ouvre une section de dessin. */
+    /** Saves the GL state and opens a drawing section. */
     void begin();
 
-    /** Restaure l'état sauvé par {@link #begin()}. */
+    /** Restores the state saved by {@link #begin()}. */
     void end();
 
-    /** Charge une texture PNG sous cet identifiant (ou la retrouve) ; renvoie un handle opaque, 0 si indisponible. Rare : au chargement, jamais par image. */
+    /** Loads a PNG texture under this identifier (or finds it again); returns an opaque handle, 0 if unavailable. Rare: at load time, never per frame. */
     int texture(String id, byte[] png);
 
     /**
-     * Un seul appel de dessin : indexCount indices dans idx sur les sommets de pos (x, y, z), nrm (x, y, z) et uv (u, v) ; model est une
-     * matrice 4x4 en colonnes, de l'espace du modèle à l'espace de la caméra ; flags : {@link #ADDITIVE}, {@link #UNLIT}.
+     * A single draw call: indexCount indices in idx over the vertices of pos (x, y, z), nrm (x, y, z) and uv (u, v); model is a
+     * column-major 4x4 matrix, from model space to camera space; flags: {@link #ADDITIVE}, {@link #UNLIT}.
      */
     void draw(float[] pos, float[] nrm, float[] uv, short[] idx, int indexCount, int texture, float[] model, int flags);
 
-    /** Appels de dessin depuis le dernier {@link #resetCounters()} : le budget de 12 par avatar se mesure ici. */
+    /** Draw calls since the last {@link #resetCounters()}: the budget of 12 per avatar is measured here. */
     int drawCalls();
 
     void resetCounters();
 
-    /** Le pont qui ne dessine rien : le module marche sans rendu (tests, version sans pont). */
+    /** The bridge that draws nothing: the module works without rendering (tests, version without a bridge). */
     RenderBridge NONE = new RenderBridge() {
         @Override
         public void begin() {

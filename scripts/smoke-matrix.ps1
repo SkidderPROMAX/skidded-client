@@ -1,34 +1,35 @@
-# Smoke d'une version de la matrice (platform/, docs/p3-matrix.md) : lance `runClient` avec -Pskidded.smoke ; le mod
-# demande l'arret normal du jeu apres l'ecran titre (SmokeMarker). Vert = sortie 0 ET les sept lignes
-# "[skidded-smoke] menu", "[skidded-smoke] packet-port connected=false" (l'hote de la version se charge et repond hors
-# partie), "[skidded-smoke] render rect=ok ... ok" (sonde de rendu : rectangle exact, texte blanc/noir, lu dans le
-# framebuffer), "[skidded-smoke] mixins ... ok" (toutes les cibles de mixins se chargent), "[skidded-smoke] chat-in received=1
-# ok" (un message de chat arrive une fois aux modules : le crochet du chat entrant est applique), "[skidded-smoke] host
-# input=ok idle=ok" (une touche tenue par l'hote se lit tenue puis relachee ; hors partie chaque lecture repond "rien" au
-# lieu de lever) et "[skidded-smoke] modules ... errors=0
-# ticked=yes ok" (le gestionnaire active les modules que leur plage et l'hote permettent, refuse les autres, et le jeu
-# tique). La ligne de rendu est ecrite dans render.txt : le meme texte doit sortir sur toutes les versions. Les quatre
-# dernieres le sont dans modules.txt : propres a chaque version, comparees a docs/p3-gate/modules-<version>.txt par le gate.
-# Log, rapports de crash et latest.log sont archives dans platform/build/smoke/<version>.
+# Smoke test of one version of the matrix (platform/, docs/p3-matrix.md): runs `runClient` with -Pskidded.smoke; the mod
+# requests a normal game shutdown after the title screen (SmokeMarker). Green = exit 0 AND the seven lines
+# "[skidded-smoke] menu", "[skidded-smoke] packet-port connected=false" (the version's host loads and answers outside a
+# game), "[skidded-smoke] render rect=ok ... ok" (render probe: exact rectangle, white/black text, read from the
+# framebuffer), "[skidded-smoke] mixins ... ok" (every mixin target loads), "[skidded-smoke] chat-in received=1
+# ok" (a chat message reaches the modules once: the incoming chat hook is applied), "[skidded-smoke] host
+# input=ok idle=ok" (a key held by the host reads as held then released; outside a game each read answers "nothing"
+# instead of throwing) and "[skidded-smoke] modules ... errors=0
+# ticked=yes ok" (the manager enables the modules that their range and the host allow, refuses the others, and the game
+# ticks). The render line is written to render.txt: the same text must come out on every version. The last four
+# are written to modules.txt: specific to each version, compared by the gate with docs/p3-gate/modules-<version>.txt.
+# The log, crash reports and latest.log are archived in platform/build/smoke/<version>.
 #
-# Le jeu tourne sur un bureau Windows dedie (CreateDesktop), pas sur le votre : aucune fenetre ne s'ouvre chez vous et
-# le smoke ne depend pas du focus. Mesure sur 1.20.4 et 1.21.11 : avec la fenetre derriere une autre application,
-# l'ecran titre n'arrive qu'apres un clic sur la fenetre du jeu (3 a 6 minutes d'attente).
-# Tous les process lances (cmd, Gradle, JVM du jeu) sont dans un objet Job : fin du script ou delai = tout est tue, rien d'autre.
+# The game runs on a dedicated Windows desktop (CreateDesktop), not yours: no window opens on your side and the
+# smoke test does not depend on focus. Measured on 1.20.4 and 1.21.11: with the window behind another application,
+# the title screen only arrives after a click on the game window (3 to 6 minutes of waiting).
+# Every process started (cmd, Gradle, the game's JVM) is in a Job object: end of script or timeout = everything is killed, nothing else.
 #
-# Pour regarder le jeu : `gradlew -p platform :<version>:runClient` (sur votre bureau, donc soumis au focus).
-# usage : scripts/smoke-matrix.ps1 -Version 1.16.5 [-TimeoutSec 900]
-# code de sortie : 0 vert, 1 rouge, 2 delai depasse
-param([Parameter(Mandatory = $true)][string]$Version, [int]$TimeoutSec = 900)
+# To watch the game: `gradlew -p platform :<version>:runClient` (on your desktop, hence subject to focus).
+# usage: scripts/smoke-matrix.ps1 -Version 1.16.5 [-TimeoutSec 900]
+# exit code: 0 green, 1 red, 2 timeout
+param([Parameter(Mandatory = $true)][string]$Version, [int]$TimeoutSec = 900, [string]$ExtraMods = "")
 
 $root = Split-Path -Parent $PSScriptRoot
-$ev = Join-Path $root "platform\build\smoke\$Version"
+$tag = if ($ExtraMods) { "$Version-extra" } else { $Version }   # an experiment never overwrites the evidence the gate reads
+$ev = Join-Path $root "platform\build\smoke\$tag"
 $log = Join-Path $ev "gradle.log"
 New-Item -ItemType Directory -Force $ev | Out-Null
 Remove-Item $log, "$log.err", (Join-Path $ev "*") -Recurse -ErrorAction SilentlyContinue
 
 if (-not ('SmokeProc' -as [type])) {
-    # C# 5 (Add-Type de Windows PowerShell 5.1) : pas de =>, ?. ni interpolation
+    # C# 5 (Add-Type of Windows PowerShell 5.1): no =>, ?. or interpolation
     Add-Type -TypeDefinition @"
 using System; using System.ComponentModel; using System.Runtime.InteropServices; using System.Text;
 public sealed class SmokeProc : IDisposable {
@@ -51,7 +52,7 @@ public sealed class SmokeProc : IDisposable {
 
     IntPtr desktop, job, process;
 
-    // Le process naît suspendu, entre dans le Job, puis démarre : aucun fils n'y échappe.
+    // The process is born suspended, joins the Job, then starts: no child escapes it.
     public static SmokeProc Start(string commandLine, string workDir, string desktopName) {
         SmokeProc r = new SmokeProc();
         r.desktop = CreateDesktopW(desktopName, IntPtr.Zero, IntPtr.Zero, 0, 0x10000000, IntPtr.Zero);
@@ -81,7 +82,7 @@ public sealed class SmokeProc : IDisposable {
     public bool WaitExit(int ms) { return WaitForSingleObject(process, (uint)ms) == 0; }
     public uint ExitCode { get { uint c; GetExitCodeProcess(process, out c); return c; } }
 
-    // Fermer le Job tue tout l'arbre ; le bureau se ferme ensuite, une fois ses process partis.
+    // Closing the Job kills the whole tree; the desktop closes afterwards, once its processes are gone.
     public void Dispose() {
         if (job != IntPtr.Zero) { CloseHandle(job); job = IntPtr.Zero; }
         if (process != IntPtr.Zero) { WaitForSingleObject(process, 10000); CloseHandle(process); process = IntPtr.Zero; }
@@ -93,6 +94,7 @@ public sealed class SmokeProc : IDisposable {
 
 $gradlew = Join-Path $root "gradlew.bat"
 $gradleArgs = "-p platform :${Version}:runClient -Pskidded.smoke --console=plain --no-daemon"
+if ($ExtraMods) { $gradleArgs += " -Pskidded.extraMods=$ExtraMods" }
 $cmdLine = "`"$env:ComSpec`" /d /s /c `"`"$gradlew`" $gradleArgs > `"$log`" 2> `"$log.err`"`""
 $proc = [SmokeProc]::Start($cmdLine, $root, "skidded-smoke-$PID")
 
@@ -108,7 +110,7 @@ try {
         $reached = ($txt -match "\[skidded-smoke\] menu") -and ($txt -match "\[skidded-smoke\] packet-port connected=false")
         $m = [regex]::Match($txt, "\[skidded-smoke\] render (rect=ok text-pixels=\d+ text-other=0 text-hash=[0-9a-f]+ ok)")
         if ($m.Success) { $renderLine = $m.Groups[1].Value; Set-Content (Join-Path $ev "render.txt") $renderLine -Encoding ascii }
-        # [^\r\n]* : une ligne entiere ; le "ok" final est la seule issue verte (KO sinon), errors=0 et ticked=yes sont exiges
+        # [^\r\n]* : a whole line; the final "ok" is the only green outcome (KO otherwise), errors=0 and ticked=yes are required
         $mx = [regex]::Match($txt, "\[skidded-smoke\] (mixins [^\r\n]* ok)(\r|\n|$)")
         $md = [regex]::Match($txt, "\[skidded-smoke\] (modules version=[^\r\n]* errors=0 ticked=yes ok)(\r|\n|$)")
         $mc = [regex]::Match($txt, "\[skidded-smoke\] (chat-in received=1 ok)(\r|\n|$)")
@@ -123,5 +125,5 @@ try {
 $run = Join-Path $root "platform\versions\$Version\run"
 Copy-Item (Join-Path $run "logs\latest.log") $ev -ErrorAction SilentlyContinue
 Copy-Item (Join-Path $run "crash-reports\*") $ev -ErrorAction SilentlyContinue
-"verdict=$verdict (0 vert, 1 rouge, 2 delai) : $Version : render $renderLine : $(if (Test-Path (Join-Path $ev 'modules.txt')) { 'mixins+modules ok' } else { 'mixins/modules absents' }) : $ev" | Tee-Object -FilePath (Join-Path $ev "verdict.txt")
+"verdict=$verdict (0 green, 1 red, 2 timeout) : $Version : render $renderLine : $(if (Test-Path (Join-Path $ev 'modules.txt')) { 'mixins+modules ok' } else { 'mixins/modules missing' }) : $ev" | Tee-Object -FilePath (Join-Path $ev "verdict.txt")
 exit $verdict

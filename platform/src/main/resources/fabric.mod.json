@@ -3,7 +3,7 @@
   "id": "${id}",
   "version": "${version}",
   "name": "${name}",
-  "description": "Couche plateforme de Skidded Client (P3).",
+  "description": "Platform layer of Skidded Client (P3).",
   "license": "GPL-3.0-only",
   "environment": "client",
   "entrypoints": {

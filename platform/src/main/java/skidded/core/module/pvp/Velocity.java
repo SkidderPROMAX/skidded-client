@@ -9,10 +9,10 @@ import skidded.core.net.PacketEvent;
 import skidded.core.net.VelocityPacket;
 
 /**
- * Réduit le recul que le serveur impose au joueur : chaque paquet de vélocité est multiplié par velocity.horizontal et velocity.vertical
- * (pourcentages, 0 par défaut : pas de recul). À 0 et 0 le paquet est ignoré.
+ * Reduces the knockback the server imposes on the player: each velocity packet is multiplied by velocity.horizontal and velocity.vertical
+ * (percentages, 0 by default: no knockback). At 0 and 0 the packet is ignored.
  *
- * <p>shortcut : seul le paquet de vélocité du joueur est visé ; le recul des explosions passe par un autre paquet et reste intact.
+ * <p>shortcut: only the player's velocity packet is targeted; explosion knockback goes through another packet and stays intact.
  */
 @Supported(from = "1.8.9")
 public final class Velocity extends Module {

@@ -1,10 +1,10 @@
 package skidded.core.render;
 
 /**
- * Sonde de rendu : dessine un rectangle magenta et un texte blanc sur fond noir, puis vérifie sur les pixels réellement affichés
- * que le rectangle est exact et que le texte est net (blanc ou noir, rien entre les deux). Le texte est résumé par un nombre de
- * pixels et une empreinte : deux versions qui affichent « identiquement » donnent la même ligne. Le coeur ne sait ni dessiner ni
- * lire l'écran : il reçoit un {@link Renderer2D} et une {@link PixelGrid}.
+ * Render probe: draws a magenta rectangle and white text on a black background, then checks on the pixels actually displayed
+ * that the rectangle is exact and that the text is crisp (white or black, nothing in between). The text is summarized by a pixel
+ * count and a fingerprint: two versions that display "identically" give the same line. The core can neither draw nor
+ * read the screen: it receives a {@link Renderer2D} and a {@link PixelGrid}.
  */
 public final class RenderProbe {
     public static final int RECT_RGB = 0xFF00FF;
@@ -23,7 +23,7 @@ public final class RenderProbe {
     private RenderProbe() {
     }
 
-    /** Ce qui a été dessiné, en pixels GUI, pour savoir où regarder à l'écran. */
+    /** What was drawn, in GUI pixels, to know where to look on screen. */
     public static final class Plan {
         public final int scale;
         public final int boxWidth;
@@ -51,7 +51,7 @@ public final class RenderProbe {
             this.textHash = textHash;
         }
 
-        /** La ligne que le smoke compare d'une version à l'autre. */
+        /** The line the smoke compares from one version to the next. */
         public String line() {
             return "render rect=" + (rectOk ? "ok" : "KO") + " text-pixels=" + textPixels + " text-other=" + otherPixels
                     + " text-hash=" + Long.toHexString(textHash) + " " + (ok ? "ok" : "KO");
@@ -60,7 +60,7 @@ public final class RenderProbe {
 
     public static Plan draw(Renderer2D r) {
         int scale = r.guiScale();
-        if (scale < 1) throw new IllegalArgumentException("echelle GUI invalide : " + scale);
+        if (scale < 1) throw new IllegalArgumentException("invalid GUI scale: " + scale);
         int boxWidth = r.textWidth(TEXT) + 2 * PAD;
         int boxHeight = r.fontHeight() + 2 * PAD;
         r.fillRect(RECT_X, RECT_Y, RECT_W, RECT_H, 0xFF000000 | RECT_RGB);
@@ -84,7 +84,7 @@ public final class RenderProbe {
 
         int text = 0;
         int other = 0;
-        long hash = 0xcbf29ce484222325L;   // FNV-1a 64 bits sur le masque du texte, ligne par ligne, taille comprise
+        long hash = 0xcbf29ce484222325L;   // FNV-1a 64-bit over the text mask, row by row, size included
         hash = (hash ^ plan.boxWidth) * 0x100000001b3L;
         hash = (hash ^ plan.boxHeight) * 0x100000001b3L;
         for (int y = BOX_Y * s; y < (BOX_Y + plan.boxHeight) * s; y++) {

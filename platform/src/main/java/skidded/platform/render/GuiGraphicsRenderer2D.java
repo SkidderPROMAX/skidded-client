@@ -7,8 +7,8 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import skidded.core.render.Renderer2D;
 
-// Moteur de rendu de 1.20 et apres : le GuiGraphics du rendu en cours est passe par le crochet. Sous 1.21.6 et apres il
-// accumule des commandes que le jeu dessine en fin d'image : c'est la lecture des pixels en fin d'image qui le prouve.
+// Renderer for 1.20 and later: the GuiGraphics of the current render is passed by the hook. Under 1.21.6 and later it
+// accumulates commands that the game draws at the end of the frame: it is the end-of-frame pixel read that proves it.
 public final class GuiGraphicsRenderer2D implements Renderer2D {
     private final GuiGraphics graphics;
     private final Font font;

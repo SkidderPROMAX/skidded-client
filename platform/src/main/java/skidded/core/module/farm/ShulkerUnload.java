@@ -10,12 +10,12 @@ import skidded.core.module.Module;
 import skidded.core.module.Supported;
 
 /**
- * Vide dans l'inventaire la boîte de shulker ouverte : le titre de l'écran contient shulkerunload.title (« shulker », sans tenir compte de
- * la casse), et le module déplace une pile à la fois, d'un clic rapide, toutes les shulkerunload.delay ticks. Si l'inventaire est plein
- * (le clic ne déplace rien), il s'arrête après deux passes et le dit.
+ * Empties the open shulker box into the inventory: the screen title contains shulkerunload.title ("shulker", case-insensitive),
+ * and the module moves one stack at a time, with a quick click, every shulkerunload.delay ticks. If the inventory is full
+ * (the click moves nothing), it stops after two passes and says so.
  *
- * <p>Les shulkers n'existent qu'à partir de 1.11 : le module est refusé en 1.8.9. shortcut : le titre est celui de l'écran dans la langue du
- * client ; une langue dont le mot ne contient pas « shulker » demande de régler shulkerunload.title.
+ * <p>Shulkers only exist from 1.11: the module is refused on 1.8.9. shortcut: the title is the screen's title in the client's
+ * language; a language whose word does not contain "shulker" requires setting shulkerunload.title.
  */
 @Supported(from = "1.11")
 public final class ShulkerUnload extends Module {

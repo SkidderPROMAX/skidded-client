@@ -41,8 +41,8 @@ public class MixinPlugin implements IMixinConfigPlugin {
         isLithiumPresent = FabricLoader.getInstance().isModLoaded("lithium");
         isIrisPresent = FabricLoader.getInstance().isModLoaded("iris");
         isVFPPresent = FabricLoader.getInstance().isModLoaded("viafabricplus");
-        // Meme critere que PathManagers (presence de la classe, pas l'id du mod : Baritone existe sous plusieurs ids),
-        // mais sans la charger : on est encore dans le bootstrap de Mixin.
+        // Same criterion as PathManagers (class presence, not the mod id: Baritone exists under several ids),
+        // but without loading it: we are still in the Mixin bootstrap.
         isBaritonePresent = MixinPlugin.class.getClassLoader().getResource("baritone/api/BaritoneAPI.class") != null;
 
         if (isSodiumPresent) isSodiumFluidTargetPresent = checkSodium();
@@ -50,10 +50,10 @@ public class MixinPlugin implements IMixinConfigPlugin {
         loaded = true;
     }
 
-    // Sodium 0.9.4 n'a plus isFluidSideExposed(BlockState, BlockState, Direction, float), cible de SodiumDefaultFluidRendererMixin.
-    // Applique sans cette cible, le mixin echoue a moitie et la classe garde un handler fusionne invalide : VerifyError, plantage
-    // a la jonction d'un monde (observe avec 0.9.4). Sonde plutot que comparaison de versions : la cible decide, pas le numero.
-    // shortcut: descripteur en noms Mojang, valable sans remappage au runtime (26.2) ; le shim par version de Sodium le remplace.
+    // Sodium 0.9.4 no longer has isFluidSideExposed(BlockState, BlockState, Direction, float), the target of SodiumDefaultFluidRendererMixin.
+    // Applied without that target, the mixin half-fails and the class keeps an invalid merged handler: VerifyError, crash
+    // when joining a world (seen with 0.9.4). A probe rather than a version comparison: the target decides, not the number.
+    // shortcut: descriptor in Mojang names, valid without runtime remapping (26.2); the per-Sodium-version shim replaces it.
     private static boolean checkSodium() {
         var loader = FabricLoader.getInstance();
         var log = LoggerFactory.getLogger(loader.getModContainer(MeteorClient.MOD_ID).orElseThrow().getMetadata().getName());
@@ -68,7 +68,7 @@ public class MixinPlugin implements IMixinConfigPlugin {
         return present;
     }
 
-    // Lit le .class sans le charger : on est encore dans le bootstrap de Mixin.
+    // Reads the .class without loading it: we are still in the Mixin bootstrap.
     private static boolean hasMethod(String internalName, String nameAndDesc) {
         try (InputStream in = MixinPlugin.class.getClassLoader().getResourceAsStream(internalName + ".class")) {
             if (in == null) return false;

@@ -8,13 +8,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import skidded.platform.SmokeMarker;
 
-/** Mixin propre à 1.16.5 (noms Mojang) : juste avant l'échange des tampons, l'image de la fenêtre est complète. */
+/** Mixin specific to 1.16.5 (Mojang names): just before the buffer swap, the window image is complete. */
 @Mixin(Window.class)
 public abstract class DisplayMixin {
     @Inject(method = "updateDisplay", at = @At("HEAD"))
     private void skidded$frameEnd(CallbackInfo ci) {
         Window window = (Window) (Object) this;
-        // arret normal du jeu (fermeture du son et de la fenetre) : halt provoque un plantage natif sous LWJGL 3
+        // normal game shutdown (closing the sound and the window): halt causes a native crash under LWJGL 3
         if (SmokeMarker.frameEnd(window.getWidth(), window.getHeight())) Minecraft.getInstance().stop();
     }
 }

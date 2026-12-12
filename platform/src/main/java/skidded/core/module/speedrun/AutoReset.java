@@ -9,11 +9,11 @@ import skidded.core.module.Supported;
 import skidded.core.module.WorldWatch;
 
 /**
- * Quitte la partie et revient à l'écran titre, pour recommencer une run : sur la commande « .reset » (avec un décompte qu'on peut
- * annuler), après un temps passé en partie, ou quand la vie passe sous un seuil. Les trois déclencheurs sont indépendants.
+ * Leaves the game and returns to the title screen, to restart a run: on the ".reset" command (with a countdown that can be
+ * cancelled), after a time spent in game, or when health drops below a threshold. The three triggers are independent.
  *
- * <p>shortcut : le module ne crée pas le monde suivant (l'hôte sait quitter, pas créer) ; il ne lit ni biome ni structure, donc
- * pas de « reset si le spawn est mauvais ». Le temps en partie se compte en ticks du jeu, il ne tient pas compte des à-coups du serveur.
+ * <p>shortcut: the module does not create the next world (the host can quit, not create); it reads neither biome nor structure, so
+ * no "reset if the spawn is bad". Time in game is counted in game ticks, it does not account for server lag spikes.
  */
 @Supported(from = "1.8.9")
 public final class AutoReset extends Module {

@@ -1,0 +1,5 @@
+# Pins the compiler for local builds and CI. The Rust equivalent of verifyPins: bump it on purpose, in its own commit.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

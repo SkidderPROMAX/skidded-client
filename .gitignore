@@ -9,13 +9,21 @@ run
 bin
 logs
 .github/builds/node_modules
-.github/moderation/node_modules
 *.iws
 *.ipr
 *.iml
-.idea/*
-!.idea/copyright/*
-!.idea/scopes/*
-# jar du client copie a la main depuis build/libs, voir launcher/README.md
-launcher/mods/
 __pycache__/
+
+# 3D models of the catalog: only catalog.json and ATTRIBUTION.md are versioned
+catalog/models/
+
+# IDE
+.idea/
+.vscode/
+
+# Kotlin and Rust build output, packaging artifacts
+.kotlin/
+target/
+*.msi
+*.AppImage
+*.deb

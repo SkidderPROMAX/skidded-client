@@ -64,10 +64,10 @@ import skidded.core.module.PlayerView;
 import skidded.core.net.PacketPort;
 import skidded.platform.Platform;
 
-// Hote des versions a noms Mojang, 1.16 a 1.21 (verifie sur 1.16.1, 1.16.5, 1.20.4 et 1.21.11 : une version intermediaire doit
-// rechoisir les seuils, la compilation le dit). 1.8.9 (noms Feather) a son propre fichier du meme nom dans versions/1.8.9 :
-// sous 1.8.9, ce fichier-ci est tout entier inactif. Pas de Javadoc dans les blocs conditionnels.
-// Les lectures et l'affichage local sont branches ; capabilities() ne declare que ce qui l'est.
+// Host of the Mojang-named versions, 1.16 to 1.21 (verified on 1.16.1, 1.16.5, 1.20.4 and 1.21.11: an intermediate version must
+// re-pick the thresholds, compilation says so). 1.8.9 (Feather names) has its own file of the same name in versions/1.8.9:
+// under 1.8.9, this file is entirely inactive. No Javadoc inside conditional blocks.
+// Reads and local display are wired; capabilities() declares only what is.
 public final class ClientHost implements Host {
     private static final Set<Capability> CAPABILITIES = Collections.unmodifiableSet(EnumSet.of(
             Capability.CHAT_SEND, Capability.CHAT_RECEIVE, Capability.COMMANDS, Capability.PRINT, Capability.PLAYER, Capability.ENTITIES,
@@ -164,7 +164,7 @@ public final class ClientHost implements Host {
 
     @Override
     public void print(String line) {
-        Platform.ownOutput(true);   // l'affichage repasse par le crochet du chat : les modules ne relisent pas leur propre sortie
+        Platform.ownOutput(true);   // the display goes back through the chat hook: modules do not read back their own output
         try {
             show(line);
         } finally {
@@ -172,7 +172,7 @@ public final class ClientHost implements Host {
         }
     }
 
-    // Pour le smoke : une ligne non encadree arrive au crochet du chat entrant comme un message du serveur.
+    // For the smoke: an unbracketed line reaches the incoming chat hook as a server message.
     public void probeChat(String line) {
         show(line);
     }
@@ -185,7 +185,7 @@ public final class ClientHost implements Host {
         //?}
     }
 
-    // --- differences de nom entre versions
+    // --- name differences between versions
 
     private static Inventory inventory(LocalPlayer p) {
         //? if >=1.20 {
@@ -271,10 +271,10 @@ public final class ClientHost implements Host {
                 living == null ? 0 : living.getHealth(), living == null ? 0 : living.hurtTime, baby, canBreed, shearable, e.getName().getString());
     }
 
-    // --- capacites pas encore branchees
+    // --- capabilities not wired yet
 
     private static UnsupportedOperationException missing(Capability c) {
-        return new UnsupportedOperationException("capacite non branchee : " + c);
+        return new UnsupportedOperationException("capability not wired: " + c);
     }
 
     // --- actions
@@ -301,11 +301,11 @@ public final class ClientHost implements Host {
             case SPRINT:
                 return o.keySprint;
             default:
-                throw new IllegalArgumentException("touche inconnue : " + key);
+                throw new IllegalArgumentException("unknown key: " + key);
         }
     }
 
-    // le jeu ne donne pas la touche liee a une action : on la relit par son nom, ce qui sert aussi aux boutons de la souris
+    // the game does not give the key bound to an action: we re-read it by name, which also serves the mouse buttons
     private static InputConstants.Key bound(Key key) {
         return InputConstants.getKey(binding(key).saveString());
     }
@@ -318,7 +318,7 @@ public final class ClientHost implements Host {
     @Override
     public boolean isKeyDown(String name) {
         Minecraft mc = Minecraft.getInstance();
-        // InputConstants.isKeyDown prend la fenetre elle-meme depuis 1.21.9 (seuil non verifie entre 1.20.4 et 1.21.11), son identifiant avant
+        // InputConstants.isKeyDown takes the window itself since 1.21.9 (threshold not verified between 1.20.4 and 1.21.11), its handle before
         //? if >=1.21.9 {
         /*return InputConstants.isKeyDown(mc.getWindow(), Keys.glfw(name));
         *///?} else {
@@ -338,11 +338,11 @@ public final class ClientHost implements Host {
 
     @Override
     public void selectSlot(int slot) {
-        if (slot < 0 || slot > 8) throw new IllegalArgumentException("case de la barre : 0 a 8, pas " + slot);
+        if (slot < 0 || slot > 8) throw new IllegalArgumentException("hotbar slot: 0 to 8, not " + slot);
         //? if >=1.21.5 {
-        /*inventory(requirePlayer()).setSelectedSlot(slot);   // le jeu envoie le changement au serveur au tick suivant
+        /*inventory(requirePlayer()).setSelectedSlot(slot);   // the game sends the change to the server on the next tick
         *///?} else {
-        inventory(requirePlayer()).selected = slot;   // le jeu envoie le changement au serveur au tick suivant
+        inventory(requirePlayer()).selected = slot;   // the game sends the change to the server on the next tick
         //?}
     }
 
@@ -363,14 +363,14 @@ public final class ClientHost implements Host {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = requirePlayer();
         Entity target = mc.level.getEntity(entityId);
-        if (target == null) throw new IllegalArgumentException("entite absente : " + entityId);
-        mc.gameMode.attack(p, target);   // comme le clic du jeu : l'attaque d'abord, puis le geste
+        if (target == null) throw new IllegalArgumentException("entity not found: " + entityId);
+        mc.gameMode.attack(p, target);   // like the game's click: the attack first, then the swing
         p.swing(InteractionHand.MAIN_HAND);
     }
 
     private static LocalPlayer requirePlayer() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null) throw new IllegalStateException("hors partie");
+        if (mc.player == null || mc.level == null) throw new IllegalStateException("not in game");
         return mc.player;
     }
 
@@ -379,7 +379,7 @@ public final class ClientHost implements Host {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = requirePlayer();
         net.minecraft.core.BlockPos at = new net.minecraft.core.BlockPos(pos.x, pos.y, pos.z);
-        // comme le jeu : le premier appel commence a casser, les suivants continuent (un bloc de durete nulle tombe au premier)
+        // like the game: the first call starts breaking, the following ones continue (a block of zero hardness breaks on the first)
         if (mc.gameMode.isDestroying()) mc.gameMode.continueDestroyBlock(at, Direction.UP);
         else mc.gameMode.startDestroyBlock(at, Direction.UP);
         p.swing(InteractionHand.MAIN_HAND);
@@ -389,7 +389,7 @@ public final class ClientHost implements Host {
     public void useBlock(BlockPos pos) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = requirePlayer();
-        // face du dessus, au centre : c'est celle qu'on vise pour planter ou ouvrir
+        // top face, at the center: the one aimed at to plant or open
         BlockHitResult hit = new BlockHitResult(new net.minecraft.world.phys.Vec3(pos.x + 0.5, pos.y + 1.0, pos.z + 0.5), Direction.UP,
                 new net.minecraft.core.BlockPos(pos.x, pos.y, pos.z), false);
         //? if >=1.20 {
@@ -405,7 +405,7 @@ public final class ClientHost implements Host {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = requirePlayer();
         Entity target = mc.level.getEntity(entityId);
-        if (target == null) throw new IllegalArgumentException("entite absente : " + entityId);
+        if (target == null) throw new IllegalArgumentException("entity not found: " + entityId);
         mc.gameMode.interact(p, target, InteractionHand.MAIN_HAND);
     }
 
@@ -426,7 +426,7 @@ public final class ClientHost implements Host {
     @Override
     public void clickSlot(int slot, int button, ClickType type) {
         LocalPlayer p = requirePlayer();
-        if (p.containerMenu == null || p.containerMenu == p.inventoryMenu) throw new IllegalStateException("aucun conteneur ouvert");
+        if (p.containerMenu == null || p.containerMenu == p.inventoryMenu) throw new IllegalStateException("no container open");
         Minecraft.getInstance().gameMode.handleInventoryMouseClick(p.containerMenu.containerId, slot, button,
                 type == ClickType.QUICK_MOVE ? net.minecraft.world.inventory.ClickType.QUICK_MOVE : net.minecraft.world.inventory.ClickType.PICKUP, p);
     }
@@ -434,8 +434,8 @@ public final class ClientHost implements Host {
     @Override
     public void resetWorld() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null) throw new IllegalStateException("hors partie");
-        // le menu "Sauvegarder et quitter" du jeu, sans l'ecran d'attente : quitter le monde (arrete aussi le serveur integre), titre
+        if (mc.level == null) throw new IllegalStateException("not in game");
+        // the game's "Save and Quit to Title" menu, without the waiting screen: leave the world (also stops the integrated server), title
         //? if >=1.21 {
         /*mc.level.disconnect(ClientLevel.DEFAULT_QUIT_MESSAGE);
         mc.disconnect(new TitleScreen(), false);

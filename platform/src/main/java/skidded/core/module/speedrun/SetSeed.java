@@ -11,11 +11,11 @@ import skidded.core.net.ChatPacket;
 import skidded.core.net.PacketEvent;
 
 /**
- * Lit la graine du monde dans la réponse du serveur à /seed (ligne « Seed: [n] » depuis 1.13, « Seed: n » en 1.8.9) ou la prend à
- * la main avec « .seed ». La graine est rangée dans le gestionnaire, d'où BastionLocator la lit. Elle est oubliée quand on quitte la partie.
+ * Reads the world seed from the server's reply to /seed ("Seed: [n]" line since 1.13, "Seed: n" in 1.8.9) or takes it by
+ * hand with ".seed". The seed is stored in the manager, from where BastionLocator reads it. It is forgotten when leaving the game.
  *
- * <p>shortcut : seule la ligne entière « Seed: … » compte, donc un joueur qui écrit « [nom] Seed: 5 » ne la change pas ; un serveur
- * qui reformate le chat sans cette forme n'est pas lu (alors « .seed n »).
+ * <p>shortcut: only the whole line "Seed: ..." counts, so a player writing "[name] Seed: 5" does not change it; a server
+ * that reformats the chat without this form is not read (then use ".seed n").
  */
 @Supported(from = "1.8.9")
 public final class SetSeed extends Module {
@@ -27,7 +27,7 @@ public final class SetSeed extends Module {
                 Capability.CHAT_RECEIVE, Capability.COMMANDS, Capability.PRINT);
     }
 
-    /** La graine que Minecraft tire d'un texte : le nombre lui-même, sinon le hachage Java du texte (comme l'écran de création de monde). */
+    /** The seed Minecraft derives from a text: the number itself, otherwise the Java hash of the text (like the world creation screen). */
     public static long parseSeed(String text) {
         try {
             return Long.parseLong(text.trim());
@@ -59,7 +59,7 @@ public final class SetSeed extends Module {
         try {
             store(Long.parseLong(m.group(1)));
         } catch (NumberFormatException tooBig) {
-            // 19 chiffres qui dépassent un long : ce n'est pas une graine
+            // 19 digits that overflow a long: not a seed
         }
     }
 

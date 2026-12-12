@@ -11,13 +11,13 @@ import skidded.core.module.Supported;
 import skidded.core.module.Targets;
 
 /**
- * Attaque la cible que le regard touche au-delà de la portée du jeu (3 blocs), jusqu'à reach.distance. Au clic, si le réticule n'a rien
- * (le jeu n'attaque donc pas), le module cherche sur le rayon du regard une cible dont la boîte est à moins de reach.distance, sans bloc plein
- * entre elle et l'oeil, et l'attaque. La portée est bornée à 6 blocs : c'est ce que le serveur d'origine de 1.8.9 et de 1.16.5 accepte
- * (distance au carré 36 ; 9 sans ligne de vue en 1.8.9, relevé dans le bytecode) ; 1.20.4 et 1.21.11 n'ont pas été chiffrées.
+ * Attacks the target the gaze touches beyond the game's reach (3 blocks), up to reach.distance. On click, if the crosshair has nothing
+ * (so the game does not attack), the module searches along the gaze ray for a target whose box is within reach.distance, with no solid block
+ * between it and the eye, and attacks it. The range is capped at 6 blocks: that is what the vanilla 1.8.9 and 1.16.5 server accepts
+ * (squared distance 36; 9 without line of sight in 1.8.9, read from the bytecode); 1.20.4 and 1.21.11 were not measured.
  *
- * <p>shortcut : un serveur avec anti-triche refuse ou signale les coups au-delà de 3 blocs ; ce module ne cache rien. Un clic par appui, pas de
- * répétition tant que le bouton reste enfoncé (utiliser AutoClicker pour cela).
+ * <p>shortcut: a server with anti-cheat refuses or flags hits beyond 3 blocks; this module hides nothing. One click per press, no
+ * repeat while the button stays down (use AutoClicker for that).
  */
 @Supported(from = "1.8.9")
 public final class Reach extends Module {

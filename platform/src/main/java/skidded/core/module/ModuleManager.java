@@ -18,9 +18,9 @@ import skidded.core.render.Renderer3D;
 import skidded.core.schedule.Scheduler;
 
 /**
- * Le registre des modules d'une version. Il connaît l'hôte (donc la version et ses capacités) et applique la règle de la matrice :
- * un module ne s'active que dans sa plage {@link Supported} et si l'hôte fournit les capacités qu'il déclare. Une exception levée
- * par un module le désactive et se compte dans {@link #errorCount()} ; elle ne sort jamais du gestionnaire.
+ * The module registry of a version. It knows the host (hence the version and its capabilities) and applies the matrix rule:
+ * a module only enables within its {@link Supported} range and if the host provides the capabilities it declares. An exception thrown
+ * by a module disables it and is counted in {@link #errorCount()}; it never escapes the manager.
  */
 public final class ModuleManager {
     private final Host host;
@@ -51,7 +51,7 @@ public final class ModuleManager {
         this(host, bus, config, random, null);
     }
 
-    /** dataDir : le dossier des fichiers du client (config/skidded), ou null pour ne rien lire ni écrire (smoke, tests). */
+    /** dataDir: the folder of the client's files (config/skidded), or null to read and write nothing (smoke, tests). */
     public ModuleManager(Host host, EventBus bus, Config config, Random random, Path dataDir) {
         this.dataDir = dataDir;
         this.host = host;
@@ -75,7 +75,7 @@ public final class ModuleManager {
         return dataDir;
     }
 
-    /** Appelé après chaque activation ou désactivation par touche (la plateforme y sauve les réglages, comme après une commande). */
+    /** Called after each enable or disable by key (the platform saves the settings there, as after a command). */
     public void onKeyToggle(Runnable action) {
         this.onKeyToggle = action;
     }
@@ -100,7 +100,7 @@ public final class ModuleManager {
         return version;
     }
 
-    /** La graine du monde, partagée entre modules (SetSeed la lit dans le chat, BastionLocator l'utilise) ; null tant qu'elle est inconnue. */
+    /** The world seed, shared between modules (SetSeed reads it from the chat, BastionLocator uses it); null while unknown. */
     public Long seed() {
         return seed;
     }
@@ -113,17 +113,17 @@ public final class ModuleManager {
         return errors;
     }
 
-    // --- registre
+    // --- registry
 
     public void register(Module module) {
         String name = module.name();
-        if (!name.matches("[A-Za-z][A-Za-z0-9]*")) throw new IllegalArgumentException("nom de module invalide : '" + name + "'");
+        if (!name.matches("[A-Za-z][A-Za-z0-9]*")) throw new IllegalArgumentException("invalid module name: '" + name + "'");
         String key = name.toLowerCase(Locale.ROOT);
-        if (modules.containsKey(key)) throw new IllegalArgumentException("module deja enregistre : " + name);
+        if (modules.containsKey(key)) throw new IllegalArgumentException("module already registered: " + name);
         Supported range = module.getClass().getAnnotation(Supported.class);
-        if (range == null) throw new IllegalArgumentException("module sans @Supported : " + name);
+        if (range == null) throw new IllegalArgumentException("module without @Supported: " + name);
         McVersion from = McVersion.parse(range.from());
-        if (!range.to().isEmpty() && McVersion.parse(range.to()).compareTo(from) < 0) throw new IllegalArgumentException("plage inversee : " + name);
+        if (!range.to().isEmpty() && McVersion.parse(range.to()).compareTo(from) < 0) throw new IllegalArgumentException("inverted range: " + name);
         module.attach(this, config.register(Setting.bool(key + ".enabled", false)));
         modules.put(key, module);
     }
@@ -136,7 +136,7 @@ public final class ModuleManager {
         return Collections.unmodifiableList(new ArrayList<Module>(modules.values()));
     }
 
-    /** « 1.8.9..1.8.9 », « 1.16.1.. » (sans borne haute). */
+    /** "1.8.9..1.8.9", "1.16.1.." (no upper bound). */
     public String range(Module module) {
         Supported s = module.getClass().getAnnotation(Supported.class);
         return s.from() + ".." + s.to();
@@ -147,7 +147,7 @@ public final class ModuleManager {
         return version.isAtLeast(McVersion.parse(s.from())) && (s.to().isEmpty() || version.isAtMost(McVersion.parse(s.to())));
     }
 
-    /** Pourquoi le module ne peut pas s'activer sur cette version et cet hôte, ou null s'il le peut. */
+    /** Why the module cannot enable on this version and host, or null if it can. */
     public String refusal(Module module) {
         if (!inRange(module)) return "hors plage (" + range(module) + ", version " + version + ")";
         List<String> missing = new ArrayList<String>();
@@ -159,7 +159,7 @@ public final class ModuleManager {
 
     // --- activation
 
-    /** Active le module ; renvoie null si c'est fait (ou déjà fait), sinon la raison du refus. */
+    /** Enables the module; returns null if done (or already done), otherwise the reason for the refusal. */
     public String enable(String name) {
         Module m = find(name);
         if (m == null) return "module inconnu : " + name;
@@ -187,7 +187,7 @@ public final class ModuleManager {
         }
     }
 
-    /** Active les modules que le fichier de config marque actifs (à appeler après Config.load) ; renvoie les refus. */
+    /** Enables the modules the config file marks as active (to call after Config.load); returns the refusals. */
     public List<String> restoreFromConfig() {
         List<String> refused = new ArrayList<String>();
         for (Module m : all()) {
@@ -212,7 +212,7 @@ public final class ModuleManager {
         try {
             m.disableNow();
         } catch (RuntimeException ignored) {
-            // le module est déjà en faute : sa désactivation ne doit pas en faire une seconde
+            // the module is already faulty: disabling it must not cause a second fault
         }
         try {
             host.print("[skidded] " + m.name() + " desactive (" + phase + ") : " + m.lastError());
@@ -221,24 +221,24 @@ public final class ModuleManager {
         }
     }
 
-    // --- touches liées
+    // --- bound keys
 
     void bind(Module module, String key) {
         if (key == null || key.isEmpty()) {
             binds.remove(module);
             return;
         }
-        if (!Keys.valid(key)) throw new IllegalArgumentException("touche inconnue : " + key + " (permises : " + Keys.names() + ")");
+        if (!Keys.valid(key)) throw new IllegalArgumentException("unknown key: " + key + " (allowed: " + Keys.names() + ")");
         KeyBind b = binds.get(module);
         if (b == null) binds.put(module, new KeyBind(module, key));
-        else b.key = key;   // wasDown reste : changer de touche pendant qu'elle est tenue ne la rejoue pas
+        else b.key = key;   // wasDown stays: changing key while it is held does not replay it
     }
 
-    /** Front montant de chaque touche liée : le module bascule, qu'il soit actif ou non. Une faute de l'hôte coupe les touches, jamais le jeu. */
+    /** Rising edge of each bound key: the module toggles, whether it is active or not. A host fault cuts the keys, never the game. */
     private void pollKeys() {
         if (binds.isEmpty() || !host.capabilities().contains(Capability.KEYBOARD)) return;
         try {
-            for (KeyBind b : new ArrayList<KeyBind>(binds.values())) {   // un module qui change sa touche pendant la bascule modifie binds
+            for (KeyBind b : new ArrayList<KeyBind>(binds.values())) {   // a module that changes its key during the toggle modifies binds
                 boolean down = host.isKeyDown(b.key);
                 boolean pressed = down && !b.wasDown;
                 b.wasDown = down;
@@ -249,11 +249,11 @@ public final class ModuleManager {
         } catch (RuntimeException | LinkageError e) {
             errors++;
             binds.clear();
-            System.err.println("[skidded] touches liees coupees : " + e);
+            System.err.println("[skidded] bound keys cut: " + e);
         }
     }
 
-    // --- cycle de jeu
+    // --- game cycle
 
     public void tick() {
         pollKeys();
@@ -301,9 +301,9 @@ public final class ModuleManager {
         }
     }
 
-    // --- commandes du joueur : « .toggle nom », « .modules », « .set cle valeur », puis celles des modules actifs
+    // --- player commands: ".toggle name", ".modules", ".set key value", then those of the active modules
 
-    /** Traite une ligne tapée par le joueur ; vrai si c'est une commande (l'hôte ne l'envoie alors pas au serveur). */
+    /** Handles a line typed by the player; true if it is a command (the host then does not send it to the server). */
     public boolean command(String line) {
         if (line == null || line.length() < 2 || line.charAt(0) != '.' || !Character.isLetter(line.charAt(1))) return false;
         String[] tokens = line.substring(1).trim().split("\\s+");
@@ -388,9 +388,9 @@ public final class ModuleManager {
         host.print("commande inconnue : ." + name + " (.help)");
     }
 
-    // --- smoke : la règle de la matrice, vérifiée sur le vrai hôte de la version
+    // --- smoke: the matrix rule, checked on the version's real host
 
-    /** Active tout ce qui peut l'être (sans écrire la config) et compare au calcul indépendant de la plage ; finish() désactive et rend la ligne du smoke. */
+    /** Enables everything that can be (without writing the config) and compares with the independent range computation; finish() disables and returns the smoke line. */
     public SelfTest selfTest() {
         return new SelfTest();
     }
@@ -413,7 +413,7 @@ public final class ModuleManager {
             }
         }
 
-        // Recalcul volontairement séparé de refusal() : la plage relue de l'annotation, les capacités de l'hôte.
+        // Deliberately separate recomputation from refusal(): the range re-read from the annotation, the host's capabilities.
         private boolean allowedByDeclaration(Module m) {
             Supported s = m.getClass().getAnnotation(Supported.class);
             McVersion v = McVersion.parse(host.mcVersion());
@@ -421,7 +421,7 @@ public final class ModuleManager {
             return inside && host.capabilities().containsAll(m.requires());
         }
 
-        /** Désactive ce que le test a activé et renvoie la ligne : ok seulement si activation et plage concordent, sans erreur, et si le jeu a bien tické. */
+        /** Disables what the test enabled and returns the line: ok only if enabling and range agree, with no error, and if the game did tick. */
         public String finish(boolean ticked) {
             for (Module m : all()) {
                 if (m.isEnabled() && !wasEnabled.contains(m.name())) disable(m.name());

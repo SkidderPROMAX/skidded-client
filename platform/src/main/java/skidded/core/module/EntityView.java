@@ -2,7 +2,7 @@ package skidded.core.module;
 
 import skidded.core.math.Vec3;
 
-/** Une entité chargée, vivante, autre que le joueur local. */
+/** A loaded, living entity other than the local player. */
 public final class EntityView {
     public final int id;
     public final EntityKind kind;
@@ -37,7 +37,7 @@ public final class EntityView {
         return pos.add(0, height / 2, 0);
     }
 
-    /** La même entité vue à une autre position (position prédite par LagCompensation). */
+    /** The same entity seen at another position (position predicted by LagCompensation). */
     public EntityView withPos(Vec3 newPos) {
         return new EntityView(id, kind, newPos, velocity, width, height, health, hurtTime, baby, canBreed, shearable, name);
     }

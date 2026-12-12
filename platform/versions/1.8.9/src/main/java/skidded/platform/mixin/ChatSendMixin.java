@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import skidded.platform.Platform;
 
-/** Mixin propre à 1.8.9 (noms Feather) : une ligne tapée par le joueur, avant l'envoi ; une commande « .nom » est traitée ici et ne part pas au serveur. */
+/** Mixin specific to 1.8.9 (Feather names): a line typed by the player, before sending; a ".name" command is handled here and does not go to the server. */
 @Mixin(LocalClientPlayerEntity.class)
 public abstract class ChatSendMixin {
     @Inject(method = "sendChat", at = @At("HEAD"), cancellable = true)

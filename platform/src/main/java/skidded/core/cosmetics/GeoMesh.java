@@ -3,14 +3,14 @@ package skidded.core.cosmetics;
 import skidded.core.model.Mat4;
 
 /**
- * Le maillage d'une {@link Geometry} : des tableaux plats, sommets rangés par face (quatre par face, deux triangles), un os par sommet
- * (rigide : un sommet suit un seul os). Construit une fois puis conservé dans le {@link MeshCache} ; ne pas modifier les tableaux.
- * Triangles dans le sens antihoraire vu de l'extérieur ; v des uv compte vers le bas (origine en haut à gauche de la texture, comme
- * un fichier PNG), à retourner côté rendu si l'API graphique compte vers le haut.
+ * The mesh of a {@link Geometry}: flat arrays, vertices stored per face (four per face, two triangles), one bone per vertex
+ * (rigid: a vertex follows a single bone). Built once then kept in the {@link MeshCache}; do not modify the arrays.
+ * Triangles are counter-clockwise seen from outside; uv v counts downward (origin at the top left of the texture, like
+ * a PNG file), to be flipped on the render side if the graphics API counts upward.
  */
 public final class GeoMesh {
-    // Les quatre coins d'une face dans l'ordre haut-gauche, haut-droit, bas-droit, bas-gauche, vue de l'extérieur : 0 = bord minimal de
-    // l'axe, 1 = bord maximal, par axe x, y, z. Dessus : le devant (+Z) est en bas de la face ; dessous : le devant est en haut.
+    // The four corners of a face in the order top-left, top-right, bottom-right, bottom-left, seen from outside: 0 = minimal edge of
+    // the axis, 1 = maximal edge, per axis x, y, z. Top: the front (+Z) is at the bottom of the face; bottom: the front is at the top.
     private static final int[][][] CORNERS = {
         {{1, 1, 0}, {0, 1, 0}, {0, 0, 0}, {1, 0, 0}},   // north
         {{0, 1, 1}, {1, 1, 1}, {1, 0, 1}, {0, 0, 1}},   // south
@@ -25,17 +25,17 @@ public final class GeoMesh {
 
     public final int vertexCount;
     public final int triangleCount;
-    /** x, y, z par sommet, en pixels de modèle (16 = un bloc). */
+    /** x, y, z per vertex, in model pixels (16 = one block). */
     public final float[] pos;
     public final float[] nrm;
-    /** u, v normalisés (0 à 1) par sommet. */
+    /** Normalized u, v (0 to 1) per vertex. */
     public final float[] uv;
     public final short[] idx;
-    /** L'os de chaque sommet. */
+    /** The bone of each vertex. */
     public final byte[] bone;
     public final String[] boneNames;
     public final int[] boneParent;
-    /** x, y, z du pivot de chaque os. */
+    /** x, y, z of each bone's pivot. */
     public final float[] bonePivot;
 
     private GeoMesh(int vertexCount, float[] pos, float[] nrm, float[] uv, short[] idx, byte[] bone, Geometry g) {
@@ -51,7 +51,7 @@ public final class GeoMesh {
         this.bonePivot = g.bonePivot;
     }
 
-    /** lod 0 : tous les cubes ; lod 1 : sans les cubes « detail » (le modèle basse définition). */
+    /** lod 0: all the cubes; lod 1: without the "detail" cubes (the low-definition model). */
     public static GeoMesh build(Geometry g, int lod) {
         int faces = g.triangles(lod) / 2;
         float[] pos = new float[faces * 12];
@@ -96,7 +96,7 @@ public final class GeoMesh {
                     bone[v] = (byte) c.bone;
                     v++;
                 }
-                int base = v - 4;   // (haut-gauche, bas-gauche, bas-droit) puis (haut-gauche, bas-droit, haut-droit)
+                int base = v - 4;   // (top-left, bottom-left, bottom-right) then (top-left, bottom-right, top-right)
                 idx[t++] = (short) base;
                 idx[t++] = (short) (base + 3);
                 idx[t++] = (short) (base + 2);
@@ -108,7 +108,7 @@ public final class GeoMesh {
         return new GeoMesh(v, pos, nrm, uv, idx, bone, g);
     }
 
-    /** Taille approximative en mémoire, pour le budget du {@link MeshCache}. */
+    /** Approximate size in memory, for the {@link MeshCache} budget. */
     public int bytes() {
         return 4 * (pos.length + nrm.length + uv.length) + 2 * idx.length + bone.length;
     }

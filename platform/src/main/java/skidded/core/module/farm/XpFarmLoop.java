@@ -10,13 +10,13 @@ import skidded.core.module.PlayerView;
 import skidded.core.module.Supported;
 
 /**
- * La boucle d'une ferme à expérience où le joueur reste en place : toutes les xpfarmloop.delay ticks (12 : le rythme d'une épée en 1.9+),
- * le module attaque le monstre vivant le plus proche à moins de xpfarmloop.range blocs. Il s'arrête seul, avec un message, quand la vie du
- * joueur tombe à xpfarmloop.minhealth ou en dessous (6, trois coeurs) ou après xpfarmloop.minutes minutes (30) : un joueur qui tourne sans
- * surveillance ne doit pas mourir ni rester branché indéfiniment.
+ * The loop of an experience farm where the player stays in place: every xpfarmloop.delay ticks (12: the pace of a sword in 1.9+),
+ * the module attacks the nearest living monster within xpfarmloop.range blocks. It stops by itself, with a message, when the player's
+ * health drops to xpfarmloop.minhealth or below (6, three hearts) or after xpfarmloop.minutes minutes (30): a player running
+ * unattended must not die nor stay plugged in indefinitely.
  *
- * <p>shortcut : seuls les monstres sont attaqués (ni joueurs ni animaux) ; le module n'oriente pas le joueur, ne se soigne pas et ne ramasse
- * rien ; la durée est comptée en ticks du module actif, pas en temps réel (un jeu qui rame dure plus longtemps).
+ * <p>shortcut: only monsters are attacked (no players or animals); the module does not orient the player, does not heal and does not pick up
+ * anything; the duration is counted in ticks of the active module, not real time (a laggy game lasts longer).
  */
 @Supported(from = "1.8.9")
 public final class XpFarmLoop extends Module {

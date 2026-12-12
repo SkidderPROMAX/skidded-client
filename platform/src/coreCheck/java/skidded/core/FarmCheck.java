@@ -38,7 +38,7 @@ import skidded.core.module.farm.ShulkerUnload;
 import skidded.core.module.farm.Tools;
 import skidded.core.module.farm.XpFarmLoop;
 
-/** Contrôles des modules de ferme : la barre d'objets, puis chaque module contre un monde simulé, puis leurs plages. */
+/** Checks of the farm modules: the hotbar, then each module against a simulated world, then their ranges. */
 final class FarmCheck {
     private FarmCheck() {
     }
@@ -60,7 +60,7 @@ final class FarmCheck {
         registry();
     }
 
-    // --- aides
+    // --- helpers
 
     static PlayerView me(double x, double y, double z, int slot, int food, double health, ItemView[] hotbar) {
         return new PlayerView(new Vec3(x, y, z), Rotation.of(0, 0), Vec3.ZERO, true, false, false, false, health, food, 1.62, slot, Dimension.OVERWORLD, hotbar);
@@ -78,7 +78,7 @@ final class FarmCheck {
         host.blocks.put(new BlockPos(x, y, z), new BlockView(id, age));
     }
 
-    /** Change la faim du joueur du FakeHost sans toucher au reste. */
+    /** Changes the FakeHost player's hunger without touching anything else. */
     private static void food(FakeHost host, int food) {
         PlayerView p = host.player;
         ItemView[] bar = new ItemView[9];
@@ -86,7 +86,7 @@ final class FarmCheck {
         host.player = new PlayerView(p.pos, p.rotation, p.velocity, p.onGround, p.inWater, p.sprinting, p.sneaking, p.health, food, p.eyeHeight, p.selectedSlot, p.dimension, bar);
     }
 
-    /** Remplace le contenu d'une case de la barre. */
+    /** Replaces the content of a hotbar slot. */
     private static void hold(FakeHost host, int slot, String id) {
         PlayerView p = host.player;
         ItemView[] bar = new ItemView[9];
@@ -94,7 +94,7 @@ final class FarmCheck {
         host.player = new PlayerView(p.pos, p.rotation, p.velocity, p.onGround, p.inWater, p.sprinting, p.sneaking, p.health, p.food, p.eyeHeight, p.selectedSlot, p.dimension, bar);
     }
 
-    /** Fait tiquer n fois ; chaque casse d'un module retire le bloc, chaque pose de semis met une jeune pousse (le monde simule repond aux gestes). */
+    /** Ticks n times; each break by a module removes the block, each seed placement puts a young sprout (the simulated world responds to the gestures). */
     private static void tickWorld(ModuleManager m, FakeHost host, int n) {
         for (int i = 0; i < n; i++) {
             int before = host.actions.size();
@@ -117,7 +117,7 @@ final class FarmCheck {
         return new int[] {Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), Integer.parseInt(parts[2])};
     }
 
-    /** Un conteneur : les identifiants donnés dans l'ordre (« » : case vide), chaque pile de la taille de son rang + 1, puis l'inventaire vide. */
+    /** A container: the ids given in order ("": empty slot), each stack of size its rank + 1, then the empty inventory. */
     private static ContainerView chest(String title, int slots, String... ids) {
         ItemView[] items = new ItemView[slots + 36];
         for (int i = 0; i < items.length; i++) items[i] = i < ids.length && !ids[i].isEmpty() ? new ItemView(ids[i], i + 1) : ItemView.EMPTY;
@@ -133,7 +133,7 @@ final class FarmCheck {
         return list;
     }
 
-    /** Les identifiants par ordre croissant, puis plus que des cases vides. */
+    /** The ids in ascending order, then only empty slots. */
     private static boolean sortedOrder(ContainerView c) {
         String previous = "";
         boolean ended = false;
@@ -162,29 +162,29 @@ final class FarmCheck {
     private static void hotbar() {
         PlayerView p = me(0, 64, 0, 0, 20, 20, FakeHost.hotbar("stick", "", "apple", "", "bread"));
         check(Hotbar.find(p, id -> id.equals("apple")) == 2 && Hotbar.find(p, id -> id.startsWith("b")) == 4 && Hotbar.find(p, id -> id.equals("nope")) == -1,
-                "recherche dans la barre : premiere case qui convient, cases vides ignorees");
+                "hotbar search: first matching slot, empty slots ignored");
         FakeHost host = new FakeHost("1.16.5");
         host.player = p;
         Hotbar h = new Hotbar();
-        check(!h.active(), "rien de retenu au depart");
+        check(!h.active(), "nothing remembered at the start");
         h.select(host, host.player, 0);
-        check(host.actions.isEmpty() && !h.active(), "deja sur la case : aucun geste");
+        check(host.actions.isEmpty() && !h.active(), "already on the slot: no gesture");
         h.select(host, host.player, 3);
-        check(host.did("slot 3") && h.active() && host.player.selectedSlot == 3, "prend la case 3");
+        check(host.did("slot 3") && h.active() && host.player.selectedSlot == 3, "takes slot 3");
         h.select(host, host.player, 5);
-        check(host.did("slot 5") && host.count("slot") == 2, "puis la 5");
+        check(host.did("slot 5") && host.count("slot") == 2, "then slot 5");
         h.restore(host, host.player);
-        check(host.player.selectedSlot == 0 && !h.active(), "rend la case d'origine (0), pas celle d'entre-deux");
+        check(host.player.selectedSlot == 0 && !h.active(), "gives back the original slot (0), not the in-between one");
         h.select(host, host.player, 3);
-        host.selectSlot(6);   // le joueur prend une autre case
+        host.selectSlot(6);   // the player picks another slot
         int gestures = host.count("slot");
         h.restore(host, host.player);
-        check(host.count("slot") == gestures && host.player.selectedSlot == 6 && !h.active(), "case changee par le joueur : rien n'est rendu");
+        check(host.count("slot") == gestures && host.player.selectedSlot == 6 && !h.active(), "slot changed by the player: nothing is given back");
         h.select(host, host.player, 3);
         host.selectSlot(1);
         h.select(host, host.player, 5);
         h.restore(host, host.player);
-        check(host.player.selectedSlot == 1, "le joueur change de case entre deux prises : on lui rend la sienne (1)");
+        check(host.player.selectedSlot == 1, "the player changes slot between two takes: theirs (1) is given back");
     }
 
     // --- Tools
@@ -195,13 +195,13 @@ final class FarmCheck {
                 {"oak_log", "axe"}, {"oak_planks", "axe"}, {"chest", "axe"}, {"crafting_table", "axe"}, {"oak_door", "axe"},
                 {"dirt", "shovel"}, {"grass_block", "shovel"}, {"sand", "shovel"}, {"gravel", "shovel"}, {"soul_sand", "shovel"},
                 {"white_wool", "shears"}, {"oak_leaves", "shears"}, {"cobweb", "shears"}};
-        for (String[] k : kinds) check(Tools.kind(k[0]).equals(k[1]), k[0] + " : " + k[1] + " attendu, " + Tools.kind(k[0]) + " obtenu");
+        for (String[] k : kinds) check(Tools.kind(k[0]).equals(k[1]), k[0] + " : " + k[1] + " expected, " + Tools.kind(k[0]) + " got");
         PlayerView p = me(0, 64, 0, 0, 20, 20, FakeHost.hotbar("apple", "wooden_pickaxe", "iron_pickaxe", "diamond_axe", "stone_pickaxe", "golden_pickaxe", "shears"));
-        check(Tools.best(p, "stone") == 2, "le meilleur materiau : fer avant pierre, or et bois");
-        check(Tools.best(p, "oak_log") == 3 && Tools.best(p, "white_wool") == 6, "hache de diamant, cisailles");
-        check(Tools.best(p, "dirt") == -1, "pas de pelle : -1");
+        check(Tools.best(p, "stone") == 2, "best material: iron before stone, gold and wood");
+        check(Tools.best(p, "oak_log") == 3 && Tools.best(p, "white_wool") == 6, "diamond axe, shears");
+        check(Tools.best(p, "dirt") == -1, "no shovel: -1");
         p = me(0, 64, 0, 0, 20, 20, FakeHost.hotbar("netherite_pickaxe", "diamond_pickaxe", "iron_pickaxe_x", "stick"));
-        check(Tools.best(p, "stone") == 0, "netherite avant diamant, un objet qui finit autrement n'est pas une pioche");
+        check(Tools.best(p, "stone") == 0, "netherite before diamond, an item that ends differently is not a pickaxe");
     }
 
     // --- AutoFarm
@@ -217,28 +217,28 @@ final class FarmCheck {
         block(host, 2, 64, 2, "stone", -1);
         ModuleManager m = with(host, new AutoFarm());
         m.tick();
-        check(host.did("break 1,64,0") && host.count("break") == 1, "recolte la culture mure la plus proche : " + host.actions);
+        check(host.did("break 1,64,0") && host.count("break") == 1, "harvests the nearest ripe crop: " + host.actions);
         host.blocks.remove(new BlockPos(1, 64, 0));
         m.tick();
-        check(host.count("break") == 1, "autofarm.delay 2 : un tick de pause");
+        check(host.count("break") == 1, "autofarm.delay 2: one tick of pause");
         m.tick();
-        check(host.did("break -3,64,0") && host.count("break") == 2, "puis la betterave (mure a l'age 3)");
+        check(host.did("break -3,64,0") && host.count("break") == 2, "then the beetroot (ripe at age 3)");
         host.blocks.remove(new BlockPos(-3, 64, 0));
         ticks(m, 10);
-        check(host.count("break") == 2, "ni le ble jeune (age 3), ni la verrue (age 2), ni la pierre, ni la carotte a 5 blocs : " + host.actions);
+        check(host.count("break") == 2, "neither the young wheat (age 3), nor the wart (age 2), nor the stone, nor the carrot at 5 blocks: " + host.actions);
         set(m, "autofarm.range", "6");
         m.tick();
-        check(host.did("break 5,64,0") && host.count("break") == 3, "autofarm.range 6 : la carotte est a portee");
+        check(host.did("break 5,64,0") && host.count("break") == 3, "autofarm.range 6: the carrot is in range");
         host.blocks.remove(new BlockPos(5, 64, 0));
         set(m, "autofarm.delay", "1");
         block(host, 1, 64, 1, "wheat", 7);
         block(host, -1, 64, 1, "potatoes", 7);
         tickWorld(m, host, 4);
-        check(host.count("break") == 5, "autofarm.delay 1 : un bloc par tick");
+        check(host.count("break") == 5, "autofarm.delay 1: one block per tick");
         block(host, 2, 64, 0, "wheat", 7);
         host.inWorld = false;
         ticks(m, 5);
-        check(host.count("break") == 5, "hors partie : rien");
+        check(host.count("break") == 5, "outside a game: nothing");
     }
 
     // --- AutoReplant
@@ -250,32 +250,32 @@ final class FarmCheck {
         block(host, 1, 64, 0, "air", -1);
         ModuleManager m = with(host, new AutoReplant());
         m.tick();
-        check(host.did("slot 3") && host.count("useBlock") == 0, "prend les graines avant de planter : " + host.actions);
+        check(host.did("slot 3") && host.count("useBlock") == 0, "takes the seeds before planting: " + host.actions);
         m.tick();
-        check(host.did("useBlock 1,63,0") && host.count("useBlock") == 1, "plante sur la terre labouree");
+        check(host.did("useBlock 1,63,0") && host.count("useBlock") == 1, "plants on the tilled soil");
         block(host, 1, 64, 0, "wheat", 0);
         ticks(m, 2);
-        check(!host.did("slot 0") && host.player.selectedSlot == 3, "la case n'est pas rendue tout de suite");
+        check(!host.did("slot 0") && host.player.selectedSlot == 3, "the slot is not given back right away");
         ticks(m, 8);
-        check(host.did("slot 0") && host.player.selectedSlot == 0, "plus rien a planter : la case d'origine est rendue");
+        check(host.did("slot 0") && host.player.selectedSlot == 0, "nothing left to plant: the original slot is given back");
         block(host, 0, 63, 1, "soul_sand", -1);
         block(host, 0, 64, 1, "air", -1);
         ticks(m, 2);
-        check(host.did("slot 5") && host.did("useBlock 0,63,1"), "verrue du Nether sur le sable des ames : " + host.actions);
+        check(host.did("slot 5") && host.did("useBlock 0,63,1"), "Nether wart on soul sand: " + host.actions);
 
         FakeHost noSeed = new FakeHost("1.16.5");
         noSeed.player = me(0.5, 64, 0.5, 0, 20, 20, FakeHost.hotbar("iron_sword", "nether_wart"));
         block(noSeed, 1, 63, 0, "farmland", 0);
         block(noSeed, 1, 64, 0, "air", -1);
         ticks(with(noSeed, new AutoReplant()), 5);
-        check(noSeed.actions.isEmpty(), "terre labouree mais seulement des verrues dans la barre : rien");
+        check(noSeed.actions.isEmpty(), "tilled soil but only warts in the hotbar: nothing");
 
         FakeHost inHand = new FakeHost("1.16.5");
         inHand.player = me(0.5, 64, 0.5, 0, 20, 20, FakeHost.hotbar("wheat_seeds", "carrot"));
         block(inHand, 1, 63, 0, "farmland", 0);
         block(inHand, 1, 64, 0, "air", -1);
         with(inHand, new AutoReplant()).tick();
-        check(inHand.did("useBlock 1,63,0") && inHand.count("slot") == 0, "semis deja en main : on plante tout de suite");
+        check(inHand.did("useBlock 1,63,0") && inHand.count("slot") == 0, "seed already in hand: plants right away");
 
         FakeHost blocked = new FakeHost("1.16.5");
         blocked.player = me(0.5, 64, 0.5, 0, 20, 20, FakeHost.hotbar("wheat_seeds"));
@@ -288,7 +288,7 @@ final class FarmCheck {
         block(blocked, 2, 63, 0, "dirt", -1);
         block(blocked, 2, 64, 0, "air", -1);
         ticks(with(blocked, new AutoReplant()), 5);
-        check(blocked.actions.isEmpty(), "eau ou culture au-dessus, sol hors de portee, terre non labouree : rien : " + blocked.actions);
+        check(blocked.actions.isEmpty(), "water or crop above, soil out of range, untilled soil: nothing: " + blocked.actions);
 
         FakeHost two = new FakeHost("1.16.5");
         two.player = me(0.5, 64, 0.5, 0, 20, 20, FakeHost.hotbar("wheat_seeds"));
@@ -298,10 +298,10 @@ final class FarmCheck {
         block(two, -2, 64, 0, "air", -1);
         ModuleManager mt = with(two, new AutoReplant());
         ticks(mt, 3);
-        check(two.count("useBlock") == 2, "autoreplant.delay 2 : un geste, une pause, un geste : " + two.actions);
+        check(two.count("useBlock") == 2, "autoreplant.delay 2: a gesture, a pause, a gesture: " + two.actions);
     }
 
-    /** AutoFarm et AutoReplant ensemble sur un champ de 24 plants mûrs : chacun est récolté puis replanté, une fois. */
+    /** AutoFarm and AutoReplant together on a field of 24 ripe plants: each one is harvested then replanted, once. */
     private static void farmCycle() {
         FakeHost host = new FakeHost("1.16.5");
         host.player = me(0.5, 64, 0.5, 0, 20, 20, FakeHost.hotbar("iron_hoe", "wheat_seeds"));
@@ -314,9 +314,9 @@ final class FarmCheck {
         }
         ModuleManager m = with(host, new AutoFarm());
         m.register(new AutoReplant());
-        check(m.enable("AutoReplant") == null, "AutoReplant s'active avec AutoFarm");
+        check(m.enable("AutoReplant") == null, "AutoReplant enables alongside AutoFarm");
         tickWorld(m, host, 250);
-        check(host.count("break") == 24 && host.count("useBlock") == 24, "24 plants : 24 recoltes, 24 plantations : " + host.count("break") + " / " + host.count("useBlock"));
+        check(host.count("break") == 24 && host.count("useBlock") == 24, "24 plants: 24 harvests, 24 plantings: " + host.count("break") + " / " + host.count("useBlock"));
         boolean all = true;
         for (int x = -2; x <= 2; x++) {
             for (int z = -2; z <= 2; z++) {
@@ -324,8 +324,8 @@ final class FarmCheck {
                 if (!(x == 0 && z == 0) && (above == null || !above.id.equals("wheat") || above.age != 0)) all = false;
             }
         }
-        check(all, "chaque case porte une jeune pousse");
-        check(host.player.selectedSlot == 0, "la barre revient sur la case d'origine");
+        check(all, "every cell holds a young sprout");
+        check(host.player.selectedSlot == 0, "the hotbar returns to the original slot");
     }
 
     // --- AutoTool
@@ -341,27 +341,27 @@ final class FarmCheck {
         host.crosshairBlock = new BlockPos(2, 64, 0);
         ModuleManager m = with(host, new AutoTool());
         ticks(m, 3);
-        check(host.count("slot") == 0, "bouton d'attaque relache : on ne touche pas a la barre");
+        check(host.count("slot") == 0, "attack button released: the hotbar is left alone");
         host.down.put(Key.ATTACK, true);
         m.tick();
-        check(host.did("slot 2") && host.count("slot") == 1, "pierre : la pioche de fer");
+        check(host.did("slot 2") && host.count("slot") == 1, "stone: the iron pickaxe");
         ticks(m, 3);
-        check(host.count("slot") == 1, "pas de geste en plus tant que le bloc est le meme");
+        check(host.count("slot") == 1, "no extra gesture while the block stays the same");
         host.crosshairBlock = new BlockPos(3, 64, 0);
         m.tick();
-        check(host.did("slot 3"), "buche : la hache");
+        check(host.did("slot 3"), "log: the axe");
         host.crosshairBlock = new BlockPos(4, 64, 0);
         m.tick();
-        check(host.did("slot 4"), "terre : la pelle");
+        check(host.did("slot 4"), "dirt: the shovel");
         host.crosshairBlock = new BlockPos(5, 64, 0);
         m.tick();
-        check(host.did("slot 5"), "laine : les cisailles");
+        check(host.did("slot 5"), "wool: the shears");
         host.crosshairBlock = new BlockPos(6, 64, 0);
         host.down.put(Key.ATTACK, false);
         ticks(m, 4);
-        check(!host.did("slot 0"), "pas rendue avant cinq ticks");
+        check(!host.did("slot 0"), "not given back before five ticks");
         m.tick();
-        check(host.did("slot 0") && host.player.selectedSlot == 0, "cinq ticks apres la fin de l'attaque : la case d'origine");
+        check(host.did("slot 0") && host.player.selectedSlot == 0, "five ticks after the attack ends: the original slot");
 
         FakeHost none = new FakeHost("1.16.5");
         none.player = me(0.5, 64, 0.5, 0, 20, 20, FakeHost.hotbar("apple"));
@@ -369,7 +369,7 @@ final class FarmCheck {
         none.crosshairBlock = new BlockPos(2, 64, 0);
         none.down.put(Key.ATTACK, true);
         ticks(with(none, new AutoTool()), 5);
-        check(none.actions.isEmpty(), "aucun outil dans la barre : rien");
+        check(none.actions.isEmpty(), "no tool in the hotbar: nothing");
 
         FakeHost air = new FakeHost("1.16.5");
         air.player = me(0.5, 64, 0.5, 0, 20, 20, FakeHost.hotbar("apple", "iron_pickaxe"));
@@ -377,7 +377,7 @@ final class FarmCheck {
         air.crosshairBlock = new BlockPos(2, 64, 0);
         air.down.put(Key.ATTACK, true);
         ticks(with(air, new AutoTool()), 3);
-        check(air.actions.isEmpty(), "bloc d'air vise : rien");
+        check(air.actions.isEmpty(), "air block targeted: nothing");
 
         FakeHost keep = new FakeHost("1.16.5");
         keep.player = me(0.5, 64, 0.5, 0, 20, 20, FakeHost.hotbar("apple", "wooden_pickaxe", "iron_pickaxe"));
@@ -389,7 +389,7 @@ final class FarmCheck {
         mk.tick();
         keep.down.put(Key.ATTACK, false);
         ticks(mk, 10);
-        check(keep.player.selectedSlot == 2 && keep.count("slot") == 1, "autotool.restore faux : la pioche reste en main");
+        check(keep.player.selectedSlot == 2 && keep.count("slot") == 1, "autotool.restore false: the pickaxe stays in hand");
 
         FakeHost user = new FakeHost("1.16.5");
         user.player = me(0.5, 64, 0.5, 0, 20, 20, FakeHost.hotbar("apple", "wooden_pickaxe", "iron_pickaxe"));
@@ -402,7 +402,7 @@ final class FarmCheck {
         user.down.put(Key.ATTACK, false);
         int gestures = user.count("slot");
         ticks(mu, 10);
-        check(user.count("slot") == gestures && user.player.selectedSlot == 1, "le joueur a pris une autre case : le module ne la lui reprend pas");
+        check(user.count("slot") == gestures && user.player.selectedSlot == 1, "the player picked another slot: the module does not take it back");
     }
 
     // --- AutoEat
@@ -412,63 +412,63 @@ final class FarmCheck {
         host.player = me(0.5, 64, 0.5, 0, 10, 20, FakeHost.hotbar("stone_pickaxe", "", "bread", "", "cooked_beef"));
         ModuleManager m = with(host, new AutoEat());
         m.tick();
-        check(host.did("slot 4") && !host.isDown(Key.USE), "faim 10 : prend la meilleure nourriture de la liste (viande avant pain)");
+        check(host.did("slot 4") && !host.isDown(Key.USE), "hunger 10: takes the best food in the list (meat before bread)");
         m.tick();
-        check(host.isDown(Key.USE), "puis maintient le clic droit");
+        check(host.isDown(Key.USE), "then holds right-click");
         ticks(m, 5);
-        check(host.isDown(Key.USE), "tant que la faim reste basse, il mange");
+        check(host.isDown(Key.USE), "while hunger stays low, it eats");
         food(host, 18);
         m.tick();
-        check(!host.isDown(Key.USE) && host.did("hold USE false") && host.player.selectedSlot == 0, "faim 18 : relache et rend la case d'origine");
+        check(!host.isDown(Key.USE) && host.did("hold USE false") && host.player.selectedSlot == 0, "hunger 18: releases and gives back the original slot");
         ticks(m, 5);
-        check(host.count("hold USE true") == 1, "repu : il ne remange pas");
+        check(host.count("hold USE true") == 1, "full: it does not eat again");
         food(host, 15);
         ticks(m, 3);
-        check(host.count("hold USE true") == 1, "faim 15 : au-dessus du seuil 14");
+        check(host.count("hold USE true") == 1, "hunger 15: above the threshold of 14");
         food(host, 14);
         ticks(m, 3);
-        check(host.count("hold USE true") == 2, "faim 14 : au seuil, il mange");
+        check(host.count("hold USE true") == 2, "hunger 14: at the threshold, it eats");
         food(host, 20);
         m.tick();
-        // la faim ne remonte pas : la limite de 40 ticks relache quand meme
+        // hunger does not rise: the 40-tick limit releases anyway
         food(host, 10);
         int releases = host.count("hold USE false");
         ticks(m, 50);
-        check(host.count("hold USE false") > releases, "la faim ne remonte pas : relache au bout de 40 ticks");
+        check(host.count("hold USE false") > releases, "hunger does not rise: releases after 40 ticks");
 
         FakeHost listed = new FakeHost("1.16.5");
         listed.player = me(0.5, 64, 0.5, 0, 10, 20, FakeHost.hotbar("stone_pickaxe", "", "bread", "", "cooked_beef"));
         ModuleManager ml = with(listed, new AutoEat());
         set(ml, "autoeat.foods", "bread");
         ml.tick();
-        check(listed.did("slot 2"), "autoeat.foods : seulement du pain");
+        check(listed.did("slot 2"), "autoeat.foods: bread only");
 
         FakeHost noFood = new FakeHost("1.16.5");
         noFood.player = me(0.5, 64, 0.5, 0, 3, 20, FakeHost.hotbar("stone_pickaxe", "rotten_flesh", "golden_apple"));
         ticks(with(noFood, new AutoEat()), 5);
-        check(noFood.actions.isEmpty(), "ni chair putrefiee ni pomme d'or dans la liste : rien");
+        check(noFood.actions.isEmpty(), "neither rotten flesh nor golden apple in the list: nothing");
 
         FakeHost swapped = new FakeHost("1.16.5");
         swapped.player = me(0.5, 64, 0.5, 0, 10, 20, FakeHost.hotbar("stone_pickaxe", "bread"));
         ModuleManager ms = with(swapped, new AutoEat());
         ticks(ms, 3);
-        check(swapped.isDown(Key.USE), "il mange");
+        check(swapped.isDown(Key.USE), "it eats");
         hold(swapped, 1, "stick");
         ms.tick();
-        check(!swapped.isDown(Key.USE) && swapped.player.selectedSlot == 0, "l'objet en main n'est plus de la nourriture : relache");
+        check(!swapped.isDown(Key.USE) && swapped.player.selectedSlot == 0, "the held item is no longer food: releases");
 
         FakeHost off = new FakeHost("1.16.5");
         off.player = me(0.5, 64, 0.5, 0, 10, 20, FakeHost.hotbar("stone_pickaxe", "bread"));
         ModuleManager mo = with(off, new AutoEat());
         ticks(mo, 3);
         mo.disable("AutoEat");
-        check(!off.isDown(Key.USE) && off.player.selectedSlot == 0, "module coupe en mangeant : relache et rend la case");
+        check(!off.isDown(Key.USE) && off.player.selectedSlot == 0, "module cut while eating: releases and gives back the slot");
 
         FakeHost away = new FakeHost("1.16.5");
         away.player = me(0.5, 64, 0.5, 0, 3, 20, FakeHost.hotbar("bread"));
         away.inWorld = false;
         ticks(with(away, new AutoEat()), 5);
-        check(away.actions.isEmpty(), "hors partie : rien");
+        check(away.actions.isEmpty(), "outside a game: nothing");
     }
 
     // --- AutoFish
@@ -478,18 +478,18 @@ final class FarmCheck {
         host.player = me(0, 64, 0, 0, 20, 20, FakeHost.hotbar("fishing_rod"));
         ModuleManager m = with(host, new AutoFish());
         m.tick();
-        check(host.count("click USE") == 1, "canne en main, pas de flotteur : il lance");
+        check(host.count("click USE") == 1, "rod in hand, no bobber: it casts");
         host.entities = list(bobber(9, 3, 63.0, 3));
         ticks(m, 45);
-        check(host.count("click USE") == 1, "flotteur stable : rien");
+        check(host.count("click USE") == 1, "steady bobber: nothing");
         host.entities = list(bobber(9, 3, 62.7, 3));
         m.tick();
-        check(host.count("click USE") == 2, "le flotteur plonge de 0,3 : il releve");
+        check(host.count("click USE") == 2, "the bobber dips by 0.3: it reels in");
         host.entities = list();
         ticks(m, 19);
-        check(host.count("click USE") == 2, "pas de relance avant autofish.delay (20) ticks");
+        check(host.count("click USE") == 2, "no recast before autofish.delay (20) ticks");
         m.tick();
-        check(host.count("click USE") == 3, "puis il relance");
+        check(host.count("click USE") == 3, "then it recasts");
 
         FakeHost flight = new FakeHost("1.16.5");
         flight.player = me(0, 64, 0, 0, 20, 20, FakeHost.hotbar("fishing_rod"));
@@ -501,18 +501,18 @@ final class FarmCheck {
             mf.tick();
             y -= 0.7;
         }
-        check(flight.count("click USE") == 0, "le flotteur tombe en vol : ce n'est pas une touche");
+        check(flight.count("click USE") == 0, "the bobber falls in flight: that is not a bite");
         flight.entities = list(bobber(10, 3, 63.0, 3));
         ticks(mf, 40);
         flight.entities = list(bobber(10, 3, 62.5, 3));
         mf.tick();
-        check(flight.count("click USE") == 1, "puis, pose sur l'eau, il reagit a la touche");
+        check(flight.count("click USE") == 1, "then, settled on the water, it reacts to the bite");
         set(mf, "autofish.threshold", "0.5");
         flight.entities = list(bobber(10, 3, 63.0, 3));
         ticks(mf, 40);
         flight.entities = list(bobber(10, 3, 62.7, 3));
         mf.tick();
-        check(flight.count("click USE") == 1, "autofish.threshold 0,5 : une baisse de 0,3 ne suffit pas");
+        check(flight.count("click USE") == 1, "autofish.threshold 0.5: a drop of 0.3 is not enough");
 
         FakeHost far = new FakeHost("1.16.5");
         far.player = me(0, 64, 0, 0, 20, 20, FakeHost.hotbar("fishing_rod"));
@@ -522,19 +522,19 @@ final class FarmCheck {
         ticks(mr, 45);
         far.entities = list(bobber(11, 60, 62.0, 0), bobber(12, 3, 63.0, 3));
         mr.tick();
-        check(far.count("click USE") == 0, "le flotteur le plus proche est celui qui compte (l'autre est a 60 blocs)");
+        check(far.count("click USE") == 0, "the nearest bobber is the one that counts (the other is 60 blocks away)");
 
         FakeHost norod = new FakeHost("1.16.5");
         norod.player = me(0, 64, 0, 0, 20, 20, FakeHost.hotbar("stick"));
         ticks(with(norod, new AutoFish()), 30);
-        check(norod.actions.isEmpty(), "pas de canne en main : pas de lancer");
+        check(norod.actions.isEmpty(), "no rod in hand: no cast");
 
         FakeHost nocast = new FakeHost("1.16.5");
         nocast.player = me(0, 64, 0, 0, 20, 20, FakeHost.hotbar("fishing_rod"));
         ModuleManager mn = with(nocast, new AutoFish());
         set(mn, "autofish.cast", "false");
         ticks(mn, 30);
-        check(nocast.actions.isEmpty(), "autofish.cast faux : pas de lancer");
+        check(nocast.actions.isEmpty(), "autofish.cast false: no cast");
     }
 
     // --- AutoBreed
@@ -547,18 +547,18 @@ final class FarmCheck {
                 animal(9, EntityKind.ANIMAL, 0, 64, 10, false, true, false), animal(10, EntityKind.MONSTER, 0, 64, 1, false, true, false));
         ModuleManager m = with(host, new AutoBreed());
         m.tick();
-        check(host.did("slot 4") && host.count("useEntity") == 0, "prend le ble : " + host.actions);
+        check(host.did("slot 4") && host.count("useEntity") == 0, "takes the wheat: " + host.actions);
         m.tick();
-        check(host.did("useEntity 5") && host.count("useEntity") == 1, "nourrit la vache la plus proche");
+        check(host.did("useEntity 5") && host.count("useEntity") == 1, "feeds the nearest cow");
         ticks(m, 9);
-        check(host.count("useEntity") == 1, "autobreed.delay 10 : pas avant");
+        check(host.count("useEntity") == 1, "autobreed.delay 10: not before");
         m.tick();
-        check(host.did("useEntity 6") && host.count("useEntity") == 2, "puis la suivante : la premiere est en pause");
+        check(host.did("useEntity 6") && host.count("useEntity") == 2, "then the next one: the first is on pause");
         ticks(m, 100);
-        check(host.count("useEntity") == 2, "ni le veau, ni l'animal qui ne peut pas, ni celui a 10 blocs, ni le monstre ; aucune vache retentee : " + host.actions);
-        check(host.did("slot 0") && host.player.selectedSlot == 0, "plus personne a nourrir : la case d'origine est rendue");
+        check(host.count("useEntity") == 2, "neither the calf, nor the animal that cannot, nor the one 10 blocks away, nor the monster; no cow retried: " + host.actions);
+        check(host.did("slot 0") && host.player.selectedSlot == 0, "no one left to feed: the original slot is given back");
         ticks(m, 500);
-        check(host.count("useEntity") > 2, "autobreed.cooldown 600 ticks passes : les vaches sont retentees");
+        check(host.count("useEntity") > 2, "autobreed.cooldown 600 ticks elapsed: the cows are retried");
 
         FakeHost wrong = new FakeHost("1.20.4");
         wrong.player = me(0, 64, 0, 0, 20, 20, FakeHost.hotbar("iron_sword", "wheat"));
@@ -566,10 +566,10 @@ final class FarmCheck {
         ModuleManager mw = with(wrong, new AutoBreed());
         set(mw, "autobreed.item", "carrot");
         ticks(mw, 5);
-        check(wrong.actions.isEmpty(), "autobreed.item carotte, du ble seulement dans la barre : rien");
+        check(wrong.actions.isEmpty(), "autobreed.item carrot, only wheat in the hotbar: nothing");
         hold(wrong, 1, "carrot");
         ticks(mw, 2);
-        check(wrong.did("useEntity 5"), "la carotte est la : il nourrit");
+        check(wrong.did("useEntity 5"), "the carrot is there: it feeds");
 
         FakeHost fast = new FakeHost("1.20.4");
         fast.player = me(0, 64, 0, 0, 20, 20, FakeHost.hotbar("wheat"));
@@ -577,7 +577,7 @@ final class FarmCheck {
         ModuleManager mq = with(fast, new AutoBreed());
         set(mq, "autobreed.delay", "1");
         ticks(mq, 2);
-        check(fast.count("useEntity") == 2, "autobreed.delay 1 : un animal par tick, un mouton compte");
+        check(fast.count("useEntity") == 2, "autobreed.delay 1: one animal per tick, a sheep counts");
     }
 
     // --- AutoShear
@@ -589,19 +589,19 @@ final class FarmCheck {
                 animal(5, EntityKind.ANIMAL, 0, 64, 1, false, false, true), animal(6, EntityKind.SHEEP, 0, 64, 9, false, false, true));
         ModuleManager m = with(host, new AutoShear());
         m.tick();
-        check(host.did("slot 1") && host.count("useEntity") == 0, "prend les cisailles");
+        check(host.did("slot 1") && host.count("useEntity") == 0, "takes the shears");
         m.tick();
-        check(host.did("useEntity 3") && host.count("useEntity") == 1, "tond le mouton tondable le plus proche");
+        check(host.did("useEntity 3") && host.count("useEntity") == 1, "shears the nearest shearable sheep");
         ticks(m, 15);
-        check(host.count("useEntity") == 1, "ni le mouton tondu, ni la vache, ni le mouton a 9 blocs ; le meme mouton n'est pas retente avant 20 ticks");
+        check(host.count("useEntity") == 1, "neither the sheared sheep, nor the cow, nor the sheep 9 blocks away; the same sheep is not retried before 20 ticks");
         ticks(m, 10);
-        check(host.count("useEntity") == 2, "autoshear.cooldown 20 ticks passes : retente tant qu'il est tondable");
+        check(host.count("useEntity") == 2, "autoshear.cooldown 20 ticks elapsed: retried while it is shearable");
 
         FakeHost none = new FakeHost("1.16.5");
         none.player = me(0, 64, 0, 0, 20, 20, FakeHost.hotbar("iron_sword"));
         none.entities = list(animal(3, EntityKind.SHEEP, 0, 64, 2, false, false, true));
         ticks(with(none, new AutoShear()), 5);
-        check(none.actions.isEmpty(), "pas de cisailles : rien");
+        check(none.actions.isEmpty(), "no shears: nothing");
     }
 
     // --- ChestOrganizer
@@ -613,33 +613,33 @@ final class FarmCheck {
         List<String> before = stacks(host.container);
         ModuleManager m = with(host, new ChestOrganizer());
         for (int guard = 0; guard < 600 && !printed(host, "ChestOrganizer : trie"); guard++) m.tick();
-        check(printed(host, "ChestOrganizer : trie"), "le tri se termine et le dit");
-        check(sortedOrder(host.container) && host.cursor.isEmpty(), "identifiants croissants puis cases vides, curseur vide");
-        check(stacks(host.container).equals(before), "aucune pile perdue, aucune fusionnee (deux piles de dirt restent deux) : " + stacks(host.container) + " / " + before);
+        check(printed(host, "ChestOrganizer : trie"), "the sort finishes and says so");
+        check(sortedOrder(host.container) && host.cursor.isEmpty(), "ids ascending then empty slots, empty cursor");
+        check(stacks(host.container).equals(before), "no stack lost, none merged (two dirt stacks stay two): " + stacks(host.container) + " / " + before);
         int clicks = host.count("clickSlot");
         ticks(m, 50);
-        check(host.count("clickSlot") == clicks && printedCount(host, "trie") == 1, "fini : plus de clic, une seule ligne");
+        check(host.count("clickSlot") == clicks && printedCount(host, "trie") == 1, "done: no more clicks, a single line");
 
         FakeHost sorted = new FakeHost("1.20.4");
         sorted.simulateClicks = true;
         sorted.container = chest("Barrel", 27, "apple", "dirt", "stone");
         ticks(with(sorted, new ChestOrganizer()), 5);
-        check(sorted.count("clickSlot") == 0 && printed(sorted, "ChestOrganizer : trie"), "deja trie : aucun clic, une ligne");
+        check(sorted.count("clickSlot") == 0 && printed(sorted, "ChestOrganizer : trie"), "already sorted: no click, one line");
 
         FakeHost dup = new FakeHost("1.20.4");
         dup.simulateClicks = true;
         dup.container = chest("Chest", 27, "stone", "dirt", "dirt", "stone");
         ticks(with(dup, new ChestOrganizer()), 60);
-        check(sortedOrder(dup.container) && dup.count("clickSlot") == 3, "doublons : un seul echange (3 clics), la pile deja bien placee n'est pas reprise : " + dup.count("clickSlot"));
+        check(sortedOrder(dup.container) && dup.count("clickSlot") == 3, "duplicates: a single swap (3 clicks), the already well-placed stack is not picked up: " + dup.count("clickSlot"));
 
         FakeHost small = new FakeHost("1.20.4");
         small.simulateClicks = true;
         small.container = chest("Hopper", 5, "stone", "apple");
         ticks(with(small, new ChestOrganizer()), 20);
-        check(small.actions.isEmpty() && small.printed.isEmpty(), "un entonnoir (5 cases) n'est pas trie");
+        check(small.actions.isEmpty() && small.printed.isEmpty(), "a hopper (5 slots) is not sorted");
         small.container = chest("Odd", 20, "stone", "apple");
         ticks(with(small, new ChestOrganizer()), 20);
-        check(small.actions.isEmpty(), "ni un conteneur dont la taille n'est pas un multiple de 9");
+        check(small.actions.isEmpty(), "nor a container whose size is not a multiple of 9");
 
         String[] reversed = new String[54];
         for (int k = 0; k < 54; k++) reversed[k] = String.format("item%02d", 53 - k);
@@ -650,15 +650,15 @@ final class FarmCheck {
         ModuleManager mb = with(big, new ChestOrganizer());
         set(mb, "chestorganizer.delay", "1");
         for (int guard = 0; guard < 3000 && !printed(big, "ChestOrganizer : trie"); guard++) mb.tick();
-        check(printed(big, "ChestOrganizer : trie") && sortedOrder(big.container) && big.cursor.isEmpty(), "coffre double a l'envers : trie");
-        check(stacks(big.container).equals(bigBefore), "54 piles intactes");
+        check(printed(big, "ChestOrganizer : trie") && sortedOrder(big.container) && big.cursor.isEmpty(), "double chest upside down: sorted");
+        check(stacks(big.container).equals(bigBefore), "54 stacks intact");
         check(big.count("clickSlot") <= 3 * 27 && big.count("clickSlot ") == big.count("clickSlot") && big.actions.size() == big.count("clickSlot"),
-                "27 echanges de trois clics au plus : " + big.count("clickSlot"));
+                "27 swaps of three clicks at most: " + big.count("clickSlot"));
         boolean pickupOnly = true;
         for (String a : big.actions) {
             if (!a.endsWith(" 0 PICKUP")) pickupOnly = false;
         }
-        check(pickupOnly, "clics gauches de ramassage seulement");
+        check(pickupOnly, "left pickup clicks only");
 
         FakeHost cut = new FakeHost("1.20.4");
         cut.simulateClicks = true;
@@ -671,20 +671,20 @@ final class FarmCheck {
         ticks(mc, 3);
         cut.container = saved;
         for (int guard = 0; guard < 600 && !printed(cut, "ChestOrganizer : trie"); guard++) mc.tick();
-        check(sortedOrder(cut.container) && cut.cursor.isEmpty() && printedCount(cut, "trie") == 1, "ferme puis rouvert en cours de route : repart de ce qu'il voit et finit");
+        check(sortedOrder(cut.container) && cut.cursor.isEmpty() && printedCount(cut, "trie") == 1, "closed then reopened midway: restarts from what it sees and finishes");
 
         FakeHost deaf = new FakeHost("1.20.4");
         deaf.container = chest("Chest", 27, "stone", "dirt", "apple");
         ModuleManager md = with(deaf, new ChestOrganizer());
         set(md, "chestorganizer.delay", "1");
         ticks(md, 1500);
-        check(printedCount(deaf, "abandon") == 1 && deaf.count("clickSlot") <= 3 * 81, "des clics sans effet : abandon au bout de 3 echanges par case, une seule fois : " + deaf.count("clickSlot"));
+        check(printedCount(deaf, "abandon") == 1 && deaf.count("clickSlot") <= 3 * 81, "clicks with no effect: gives up after 3 swaps per slot, only once: " + deaf.count("clickSlot"));
         deaf.container = null;
         ticks(md, 2);
         deaf.container = chest("Chest", 27, "stone", "dirt", "apple");
         int deafClicks = deaf.count("clickSlot");
         ticks(md, 10);
-        check(deaf.count("clickSlot") > deafClicks, "a la reouverture, il essaie de nouveau");
+        check(deaf.count("clickSlot") > deafClicks, "on reopening, it tries again");
     }
 
     // --- ShulkerUnload
@@ -700,18 +700,18 @@ final class FarmCheck {
         host.container = new ContainerView("Shulker Box", 27, items);
         ModuleManager m = with(host, new ShulkerUnload());
         m.tick();
-        check(host.did("clickSlot 0 0 QUICK_MOVE") && host.count("clickSlot") == 1, "deplace la premiere pile d'un clic rapide");
+        check(host.did("clickSlot 0 0 QUICK_MOVE") && host.count("clickSlot") == 1, "moves the first stack with a quick click");
         m.tick();
-        check(host.count("clickSlot") == 1, "shulkerunload.delay 2 : un tick de pause");
+        check(host.count("clickSlot") == 1, "shulkerunload.delay 2: one tick of pause");
         ticks(m, 10);
-        check(host.did("clickSlot 5 0 QUICK_MOVE") && host.did("clickSlot 9 0 QUICK_MOVE") && host.count("clickSlot") == 3, "puis les deux autres, dans l'ordre des cases : " + host.actions);
+        check(host.did("clickSlot 5 0 QUICK_MOVE") && host.did("clickSlot 9 0 QUICK_MOVE") && host.count("clickSlot") == 3, "then the other two, in slot order: " + host.actions);
         boolean empty = true;
         for (int i = 0; i < 27; i++) {
             if (!host.container.slot(i).isEmpty()) empty = false;
         }
-        check(empty && !host.container.slot(27).isEmpty(), "la boite est vide, l'inventaire a recu les piles");
+        check(empty && !host.container.slot(27).isEmpty(), "the box is empty, the inventory received the stacks");
         ticks(m, 20);
-        check(host.count("clickSlot") == 3, "vide : plus de clic");
+        check(host.count("clickSlot") == 3, "empty: no more clicks");
 
         FakeHost named = new FakeHost("1.20.4");
         named.simulateClicks = true;
@@ -721,15 +721,15 @@ final class FarmCheck {
         named.container = new ContainerView("Chest", 27, one);
         ModuleManager mn = with(named, new ShulkerUnload());
         ticks(mn, 5);
-        check(named.count("clickSlot") == 0, "un coffre n'est pas une boite de shulker");
+        check(named.count("clickSlot") == 0, "a chest is not a shulker box");
         set(mn, "shulkerunload.title", "chest");
         ticks(mn, 3);
-        check(named.count("clickSlot") == 1, "shulkerunload.title : le titre se regle");
+        check(named.count("clickSlot") == 1, "shulkerunload.title: the title is configurable");
         named.container = new ContainerView("Boîte de SHULKER grise", 27, one);
         named.simulateClicks = false;
         set(mn, "shulkerunload.title", "shulker");
-        mn.tick();   // les clics ne changent plus rien : un seul tick, sinon la pile serait reprise
-        check(named.count("clickSlot") == 2, "le titre se lit sans tenir compte de la casse, accents autour compris");
+        mn.tick();   // clicks no longer change anything: a single tick, otherwise the stack would be picked up again
+        check(named.count("clickSlot") == 2, "the title is read case-insensitively, surrounding accents included");
 
         FakeHost full = new FakeHost("1.20.4");
         full.simulateClicks = true;
@@ -739,23 +739,23 @@ final class FarmCheck {
         full.container = new ContainerView("Shulker Box", 27, crowded);
         ModuleManager mf = with(full, new ShulkerUnload());
         ticks(mf, 300);
-        check(full.count("clickSlot") == 54 && printedCount(full, "inventaire plein") == 1, "inventaire plein : abandon apres deux passes, une seule ligne : " + full.count("clickSlot"));
+        check(full.count("clickSlot") == 54 && printedCount(full, "inventaire plein") == 1, "full inventory: gives up after two passes, a single line: " + full.count("clickSlot"));
         full.container = null;
         ticks(mf, 2);
         full.container = new ContainerView("Shulker Box", 27, crowded);
         ticks(mf, 10);
-        check(full.count("clickSlot") > 54, "reouverture : il recommence");
+        check(full.count("clickSlot") > 54, "reopening: it starts again");
 
         FakeHost old = new FakeHost("1.8.9");
         ModuleManager mo = ModuleCheck.manager(old);
         mo.register(new ShulkerUnload());
         String why = mo.enable("ShulkerUnload");
-        check(why != null && why.startsWith("hors plage (1.11"), "refuse en 1.8.9 : " + why);
-        check(ModuleCheck.manager(new FakeHost("1.16.1")).enable("ShulkerUnload") != null, "(sans le module enregistre : inconnu)");
+        check(why != null && why.startsWith("hors plage (1.11"), "refused on 1.8.9: " + why);
+        check(ModuleCheck.manager(new FakeHost("1.16.1")).enable("ShulkerUnload") != null, "(without the registered module: unknown)");
         FakeHost ok = new FakeHost("1.16.1");
         ModuleManager mk = ModuleCheck.manager(ok);
         mk.register(new ShulkerUnload());
-        check(mk.enable("ShulkerUnload") == null, "accepte des 1.16.1");
+        check(mk.enable("ShulkerUnload") == null, "accepted from 1.16.1");
     }
 
     // --- XpFarmLoop
@@ -767,46 +767,46 @@ final class FarmCheck {
                 FakeHost.entity(7, EntityKind.MONSTER, 0, 64, 8));
         ModuleManager m = with(host, new XpFarmLoop());
         ticks(m, 25);
-        check(host.count("attack") == 3 && host.count("attack 4") == 3, "un coup au 1er, 13e et 25e tick (delay 12), sur le monstre a portee seulement : " + host.actions);
-        check(host.player.health == 20 && m.find("XpFarmLoop").isEnabled(), "(vie pleine : tourne)");
+        check(host.count("attack") == 3 && host.count("attack 4") == 3, "one hit on the 1st, 13th and 25th tick (delay 12), on the monster in range only: " + host.actions);
+        check(host.player.health == 20 && m.find("XpFarmLoop").isEnabled(), "(full health: runs)");
         host.player = me(0, 64, 0, 0, 20, 6.0, FakeHost.hotbar());
         m.tick();
-        check(!m.find("XpFarmLoop").isEnabled() && printed(host, "XpFarmLoop : arret (vie basse)") && host.count("attack") == 3, "vie 6 : arret, une ligne, pas de coup");
-        check(m.enable("XpFarmLoop") == null, "reactive");
+        check(!m.find("XpFarmLoop").isEnabled() && printed(host, "XpFarmLoop : arret (vie basse)") && host.count("attack") == 3, "health 6: stop, one line, no hit");
+        check(m.enable("XpFarmLoop") == null, "re-enabled");
         m.tick();
-        check(!m.find("XpFarmLoop").isEnabled() && printedCount(host, "vie basse") == 2, "vie toujours basse : s'arrete de nouveau");
+        check(!m.find("XpFarmLoop").isEnabled() && printedCount(host, "vie basse") == 2, "health still low: stops again");
 
         FakeHost timed = new FakeHost("1.20.4");
         timed.player = me(0, 64, 0, 0, 20, 20, FakeHost.hotbar());
         ModuleManager mt = with(timed, new XpFarmLoop());
         set(mt, "xpfarmloop.minutes", "1");
         ticks(mt, 1199);
-        check(mt.find("XpFarmLoop").isEnabled(), "1199 ticks : encore en route");
+        check(mt.find("XpFarmLoop").isEnabled(), "1199 ticks: still running");
         mt.tick();
-        check(!mt.find("XpFarmLoop").isEnabled() && printed(timed, "XpFarmLoop : arret (duree maximale)"), "1200 ticks : duree maximale");
+        check(!mt.find("XpFarmLoop").isEnabled() && printed(timed, "XpFarmLoop : arret (duree maximale)"), "1200 ticks: maximum duration");
 
         FakeHost dead = new FakeHost("1.20.4");
         dead.player = me(0, 64, 0, 0, 20, 20, FakeHost.hotbar());
         dead.entities = list(new EntityView(4, EntityKind.MONSTER, new Vec3(0, 64, 2), Vec3.ZERO, 0.6, 1.8, 0, 0, false, false, false, "mort"));
         ticks(with(dead, new XpFarmLoop()), 5);
-        check(dead.count("attack") == 0, "un monstre mort n'est pas frappe");
+        check(dead.count("attack") == 0, "a dead monster is not hit");
         FakeHost near = new FakeHost("1.20.4");
         near.player = me(0, 64, 0, 0, 20, 20, FakeHost.hotbar());
         near.entities = list(FakeHost.entity(4, EntityKind.MONSTER, 0, 64, 2));
         ModuleManager mn = with(near, new XpFarmLoop());
         set(mn, "xpfarmloop.range", "1.5");
         ticks(mn, 5);
-        check(near.count("attack") == 0, "xpfarmloop.range 1,5 : le monstre a 2 blocs est trop loin");
+        check(near.count("attack") == 0, "xpfarmloop.range 1.5: the monster 2 blocks away is too far");
         set(mn, "xpfarmloop.delay", "1");
         set(mn, "xpfarmloop.range", "3");
         ticks(mn, 3);
-        check(near.count("attack") == 3, "xpfarmloop.delay 1 : un coup par tick");
+        check(near.count("attack") == 3, "xpfarmloop.delay 1: one hit per tick");
         near.inWorld = false;
         ticks(mn, 5);
-        check(near.count("attack") == 3, "hors partie : rien");
+        check(near.count("attack") == 3, "outside a game: nothing");
     }
 
-    // --- plages
+    // --- ranges
 
     private static void registry() {
         String[] everywhere = {"AutoFarm", "AutoReplant", "AutoTool", "AutoEat", "AutoFish", "AutoBreed", "AutoShear", "ChestOrganizer", "XpFarmLoop"};
@@ -820,12 +820,12 @@ final class FarmCheck {
                 ticks(m, 10);
                 m.render2D(new RecordingRenderer());
                 String line = t.finish(true);
-                String where = v + (inWorld ? " en partie" : " hors partie") + " : ";
+                String where = v + (inWorld ? " in game" : " outside a game") + " : ";
                 int from = line.indexOf("enabled=[") + "enabled=[".length();
                 List<String> enabled = Arrays.asList(line.substring(from, line.indexOf(']', from)).split(", "));
                 boolean legacy = v.equals("1.8.9");
-                check(line.contains("ShulkerUnload:range") == legacy && enabled.contains("ShulkerUnload") == !legacy, where + "ShulkerUnload refuse en 1.8.9 seulement : " + line);
-                for (String name : everywhere) check(enabled.contains(name), where + name + " actif : " + line);
+                check(line.contains("ShulkerUnload:range") == legacy && enabled.contains("ShulkerUnload") == !legacy, where + "ShulkerUnload refused on 1.8.9 only: " + line);
+                for (String name : everywhere) check(enabled.contains(name), where + name + " active: " + line);
                 check(line.contains("errors=0 ticked=yes ok"), where + line);
             }
         }

@@ -4,14 +4,14 @@ import skidded.core.module.Host;
 import skidded.core.module.Key;
 import skidded.core.schedule.Scheduler;
 
-/** Les touches forcées un instant par WTap, STap, BlockHit et CritAura. */
+/** Keys forced for an instant by WTap, STap, BlockHit and CritAura. */
 final class Taps {
     private Taps() {
     }
 
     /**
-     * Force la touche à value pendant ticks ticks, puis la remet comme elle était. Rien à faire si elle est déjà ainsi.
-     * shortcut : si le joueur relâche la touche pendant l'impulsion, elle reste enfoncée jusqu'à sa prochaine pression.
+     * Forces the key to value for ticks ticks, then restores it as it was. Nothing to do if it is already so.
+     * shortcut: if the player releases the key during the pulse, it stays down until its next press.
      */
     static void pulse(final Host host, Scheduler scheduler, final Key key, boolean value, int ticks) {
         final boolean before = host.isDown(key);

@@ -1,8 +1,8 @@
-"""Controles de convert.py : python -I tools/cosmetics/test_convert.py (bibliotheque standard seulement).
+"""Checks for convert.py: python -I tools/cosmetics/test_convert.py (standard library only).
 
-Les fichiers sources sont fabriques ici (squelette de type Mixamo en T, regard vers +Z ou -Z, en metres ou en centimetres) : aucun
-fichier telecharge n'est necessaire. Deux controles lisent des donnees reelles et sont sautes si elles manquent : les GLB de catalog/models
-et un FBX produit par Blender (qui doit etre installe).
+The source files are built here (Mixamo-style T-pose skeleton, facing +Z or -Z, in meters or centimeters): no downloaded
+file is needed. Two checks read real data and are skipped when it is missing: the GLBs in catalog/models
+and an FBX produced by Blender (which must be installed).
 """
 import json
 import math
@@ -21,7 +21,7 @@ import convert as C  # noqa: E402
 REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
 IDENT = (0.0, 0.0, 0.0, 1.0)
 
-# nom -> (parent, position monde au repos en metres) : T-pose, regard vers +Z, sa gauche du cote +X
+# name -> (parent, world position at rest in meters): T-pose, facing +Z, its left on the +X side
 _LEFT = {
     "mixamorig:LeftShoulder": ("mixamorig:Spine2", (0.05, 1.45, 0)),
     "mixamorig:LeftArm": ("mixamorig:LeftShoulder", (0.20, 1.45, 0)),
@@ -58,8 +58,8 @@ def pack_glb(doc, blob):
 
 
 def make_gltf(anims, back=False, small=False, interp="LINEAR", sketchfab=False):
-    """(doc, blob) : le squelette REST sous un noeud 'Armature' (retourne de 180 degres si back, a l'echelle 0,01 en centimetres si small).
-    anims : [(nom, [(os, 'rotation'|'translation', temps, valeurs)])] ; les translations sont donnees en metres du personnage."""
+    """(doc, blob): the REST skeleton under an 'Armature' node (turned 180 degrees if back, scaled by 0.01 in centimeters if small).
+    anims: [(name, [(bone, 'rotation'|'translation', times, values)])]; translations are given in character meters."""
     unit = 100.0 if small else 1.0
     names = ["Armature"] + list(REST)
     index = {n: i for i, n in enumerate(names)}
@@ -149,8 +149,8 @@ class Maths(unittest.TestCase):
             v = tuple(rnd.uniform(-2, 2) for _ in range(3))
             m = C.m_from_trs((0, 0, 0), q, (1, 1, 1))
             mv = tuple(sum(m[c * 4 + r] * v[c] for c in range(3)) for r in range(3))
-            self.assertTrue(near(C.q_rotate(q, v), mv, 1e-9), "rotation de vecteur != matrice")
-            self.assertTrue(same_rotation(C.m_quat(m), q, 1e-3), "matrice -> quaternion")
+            self.assertTrue(near(C.q_rotate(q, v), mv, 1e-9), "vector rotation != matrix")
+            self.assertTrue(same_rotation(C.m_quat(m), q, 1e-3), "matrix -> quaternion")
             t, qq, s = C.m_decompose(C.m_from_trs((1, 2, 3), q, (2, 3, 4)))
             self.assertTrue(near(t, (1, 2, 3), 1e-9) and near(s, (2, 3, 4), 1e-9) and same_rotation(qq, q, 1e-3))
 
@@ -160,7 +160,7 @@ class Maths(unittest.TestCase):
             u = C.vnorm(tuple(rnd.uniform(-1, 1) for _ in range(3)))
             v = C.vnorm(tuple(rnd.uniform(-1, 1) for _ in range(3)))
             self.assertTrue(near(C.q_rotate(C.q_from_to(u, v), u), v, 1e-9))
-        for u in ((1.0, 0, 0), (0, 1.0, 0), (0, 0, -1.0)):   # demi-tour : l'axe est quelconque mais perpendiculaire
+        for u in ((1.0, 0, 0), (0, 1.0, 0), (0, 0, -1.0)):   # half-turn: the axis is arbitrary but perpendicular
             back = tuple(-c for c in u)
             self.assertTrue(near(C.q_rotate(C.q_from_to(u, back), u), back, 1e-9))
         self.assertTrue(near(C.q_from_to((0, 1, 0), (0, 2, 0)), IDENT))
@@ -168,7 +168,7 @@ class Maths(unittest.TestCase):
     def test_slerp(self):
         a, b = qz(0), qz(90)
         self.assertTrue(same_rotation(C.q_slerp(a, b, 0.5), qz(45), 1e-3))
-        self.assertTrue(same_rotation(C.q_slerp(a, tuple(-c for c in b), 0.5), qz(45), 1e-3), "hemisphere oppose")
+        self.assertTrue(same_rotation(C.q_slerp(a, tuple(-c for c in b), 0.5), qz(45), 1e-3), "opposite hemisphere")
         self.assertAlmostEqual(C.q_angle(qz(10), qz(-30)), 40.0, 4)
         self.assertAlmostEqual(C.q_angle(qz(10), tuple(-c for c in qz(10))), 0.0, 4)
 
@@ -180,25 +180,25 @@ class Sampling(unittest.TestCase):
         self.assertEqual(ch.sample(-1), (0.0, 0.0, 0.0))
         self.assertEqual(ch.sample(9), (2.0, 4.0, 6.0))
         self.assertEqual(C.Channel(0, "translation", ch.times, ch.values, "STEP").sample(0.99), (0.0, 0.0, 0.0))
-        zero = (0.0, 0.0, 0.0)   # tangentes nulles : Hermite au milieu = moyenne
+        zero = (0.0, 0.0, 0.0)   # zero tangents: Hermite at the midpoint = average
         cubic = C.Channel(0, "translation", [0.0, 1.0], [zero, (0.0, 0.0, 0.0), zero, zero, (2.0, 4.0, 6.0), zero], "CUBICSPLINE")
         self.assertTrue(near(cubic.sample(0.5), (1.0, 2.0, 3.0), 1e-9))
         rot = C.Channel(0, "rotation", [0.0, 1.0], [IDENT, qz(90)], "LINEAR")
         self.assertTrue(same_rotation(rot.sample(0.5), qz(45), 1e-3))
 
     def test_reduction_bound(self):
-        frames = list(range(121))   # 4 s, une oscillation de 40 degres par 2 s
+        frames = list(range(121))   # 4 s, a 40-degree oscillation every 2 s
         vals = [qz(40 * math.sin(2 * math.pi * f / 60)) for f in frames]
         keep = C.reduce_track(frames, vals, 0.5, C.q_angle, C.q_slerp)
-        self.assertLess(len(keep), 60, "la sinusoide doit etre reduite de moitie : %d cles" % len(keep))
+        self.assertLess(len(keep), 60, "the sine wave must be reduced by half: %d keys" % len(keep))
         self.assertEqual((keep[0], keep[-1]), (0, 120))
-        for f in frames:   # l'interpolation entre cles gardees reste a moins de la tolerance
+        for f in frames:   # interpolation between kept keys stays within the tolerance
             hi = next(k for k in keep if k >= f)
             lo = max(k for k in keep if k <= f)
             got = vals[f] if hi == lo else C.q_slerp(vals[lo], vals[hi], (f - lo) / (hi - lo))
-            self.assertLessEqual(C.q_angle(got, vals[f]), 0.5 + 1e-6, "image %d" % f)
+            self.assertLessEqual(C.q_angle(got, vals[f]), 0.5 + 1e-6, "frame %d" % f)
         straight = C.reduce_track(frames, [qz(f * 0.5) for f in frames], 0.5, C.q_angle, C.q_slerp)
-        self.assertEqual(straight, [0, 120], "une rampe se reduit a ses deux extremites")
+        self.assertEqual(straight, [0, 120], "a ramp reduces to its two endpoints")
 
 
 class Gltf(unittest.TestCase):
@@ -212,14 +212,14 @@ class Gltf(unittest.TestCase):
     def test_rejects_broken_files(self):
         path = write_glb(self.dir, [ARMS_DOWN])
         raw = rb(path)
-        for label, data in (("tronque", raw[:60]), ("longueur", raw[:8] + struct.pack("<I", len(raw) + 99) + raw[12:]), ("version", raw[:4] + struct.pack("<I", 1) + raw[8:])):
+        for label, data in (("truncated", raw[:60]), ("length", raw[:8] + struct.pack("<I", len(raw) + 99) + raw[12:]), ("version", raw[:4] + struct.pack("<I", 1) + raw[8:])):
             bad = os.path.join(self.dir, label + ".glb")
             wb(bad, data)
             with self.assertRaises((C.ConvertError, struct.error, ValueError), msg=label):
                 C.Scene(C.load_gltf(bad))
         doc, blob = make_gltf([ARMS_DOWN])
-        doc["accessors"][0]["count"] = 10 ** 6   # deborde du tampon
-        bad = os.path.join(self.dir, "deborde.glb")
+        doc["accessors"][0]["count"] = 10 ** 6   # overflows the buffer
+        bad = os.path.join(self.dir, "overflow.glb")
         wb(bad, pack_glb(doc, blob))
         with self.assertRaises(C.ConvertError):
             C.Scene(C.load_gltf(bad)).clips()
@@ -230,16 +230,16 @@ class Gltf(unittest.TestCase):
         with self.assertRaises(C.ConvertError):
             C.Scene(C.load_gltf(bad))
         doc, blob = make_gltf([ARMS_DOWN])
-        doc["buffers"][0]["uri"] = "../dehors.bin"   # un uri ne sort pas du dossier
+        doc["buffers"][0]["uri"] = "../outside.bin"   # a uri does not leave the folder
         bad = os.path.join(self.dir, "uri.gltf")
         wb(bad, json.dumps(doc), "w")
         with self.assertRaises(C.ConvertError):
             C.load_gltf(bad)
 
     def test_reads_clips(self):
-        path = write_glb(self.dir, [ARMS_DOWN, ("autre", [("mixamorig:Head", "rotation", [0.0, 2.0], [IDENT, qz(20)])])])
+        path = write_glb(self.dir, [ARMS_DOWN, ("other", [("mixamorig:Head", "rotation", [0.0, 2.0], [IDENT, qz(20)])])])
         clips = C.Scene(C.load_gltf(path)).clips()
-        self.assertEqual([c[0] for c in clips], ["arms_down", "autre"])
+        self.assertEqual([c[0] for c in clips], ["arms_down", "other"])
         self.assertEqual(len(clips[0][1]), 2)
 
     def test_mapping(self):
@@ -250,7 +250,7 @@ class Gltf(unittest.TestCase):
         self.assertEqual(scene.nodes[rt.mapping["chest"]]["name"], "mixamorig:Spine2")
         self.assertEqual(scene.nodes[rt.mapping["arm.R"]]["name"], "mixamorig:RightArm")
         scene, rt = retargeter(write_glb(self.dir, [ARMS_DOWN], name="sketchfab.glb", sketchfab=True))
-        self.assertEqual(len(rt.mapping), 19, "noms suffixes par Sketchfab (mixamorig:Hips_01)")
+        self.assertEqual(len(rt.mapping), 19, "names suffixed by Sketchfab (mixamorig:Hips_01)")
         self.assertTrue(scene.nodes[rt.mapping["hips"]]["name"].startswith("mixamorig:Hips_"))
 
 
@@ -273,14 +273,14 @@ class Retarget(unittest.TestCase):
         first = lambda b, k: doc["bones"][b][k][0][1:]
         last = lambda b, k: doc["bones"][b][k][-1][1:]
         self.assertEqual(doc["length"], 30)
-        self.assertTrue(same_rotation(first("arm.L", "rot"), qz(90), 1), "T-pose source = T-pose du rig a l'image 0 : %s" % (first("arm.L", "rot"),))
-        self.assertTrue(same_rotation(last("arm.L", "rot"), IDENT, 1), "bras le long du corps a la fin : %s" % (last("arm.L", "rot"),))
+        self.assertTrue(same_rotation(first("arm.L", "rot"), qz(90), 1), "source T-pose = rig T-pose at frame 0: %s" % (first("arm.L", "rot"),))
+        self.assertTrue(same_rotation(last("arm.L", "rot"), IDENT, 1), "arms along the body at the end: %s" % (last("arm.L", "rot"),))
         self.assertTrue(same_rotation(first("arm.R", "rot"), qz(-90), 1))
         self.assertTrue(same_rotation(last("arm.R", "rot"), IDENT, 1))
-        self.assertEqual(len(doc["bones"]["arm.L"]["rot"]), 2, "une rampe ne garde que ses extremites")
+        self.assertEqual(len(doc["bones"]["arm.L"]["rot"]), 2, "a ramp keeps only its endpoints")
         for quiet in ("spine", "chest", "neck", "thigh.L", "shin.R", "clavicle.L", "forearm.L"):
-            self.assertNotIn(quiet, doc["bones"], quiet + " ne bouge pas : pas de piste")
-        self.assertNotIn("hips", doc["bones"], "hanches immobiles : pas de piste")
+            self.assertNotIn(quiet, doc["bones"], quiet + " does not move: no track")
+        self.assertNotIn("hips", doc["bones"], "hips still: no track")
 
     def test_arms_down(self):
         rt, doc, _ = self.convert([ARMS_DOWN])
@@ -295,7 +295,7 @@ class Retarget(unittest.TestCase):
             self.check_arms_down(doc)
 
     def test_forward_kinematics(self):
-        """Pour des poses quelconques, chaque os du rig pointe dans la meme direction que son os source."""
+        """For arbitrary poses, each rig bone points in the same direction as its source bone."""
         rnd = random.Random(11)
         driven = ["Spine", "Spine2", "Neck", "Head", "LeftArm", "LeftForeArm", "RightArm", "RightForeArm", "LeftUpLeg", "LeftLeg", "RightUpLeg", "RightLeg"]
 
@@ -325,25 +325,25 @@ class Retarget(unittest.TestCase):
                     m, c = src[rt.mapping[b]], src[rt.mapping[child]]
                     d_src = C.q_rotate(rt.facing, (c[12] - m[12], c[13] - m[13], c[14] - m[14]))
                     ang = math.degrees(math.acos(max(-1, min(1, sum(x * y for x, y in zip(C.vnorm(d_rig), C.vnorm(d_src)))))))
-                    self.assertLess(ang, 0.5, "%s a t=%s (dos=%s) : %.2f degres d'ecart" % (b, t, back, ang))
+                    self.assertLess(ang, 0.5, "%s at t=%s (back=%s): %.2f degrees off" % (b, t, back, ang))
                     checked += 1
             self.assertGreaterEqual(checked, 16)
 
     def test_hips_scale_and_drift(self):
         times = [0.0, 1.0]
         squat = ("squat", [("mixamorig:Hips", "translation", times, [(0.0, 1.0, 0.0), (0.0, 0.8, 0.5)])])
-        scale = 14.0 / (1.0 - 0.05)   # hauteur des hanches du rig / hauteur des hanches au-dessus des pieds du fichier
+        scale = 14.0 / (1.0 - 0.05)   # rig hip height / hip height above the feet in the file
         for kw in ({}, {"small": True}, {"back": True}):
             rt, doc, _ = self.convert([squat], **kw)
             self.assertAlmostEqual(rt.scale, scale, 3)
             keys = doc["bones"]["hips"]["pos"]
             self.assertTrue(near(keys[0][1:], (0, 14, 0), 1e-3), keys[0])
-            self.assertTrue(near(keys[-1][1:], (0, 14 - 0.2 * scale, 0), 5e-3), "pas de derive horizontale, hauteur mise a l'echelle : %s" % (keys[-1],))
+            self.assertTrue(near(keys[-1][1:], (0, 14 - 0.2 * scale, 0), 5e-3), "no horizontal drift, height scaled: %s" % (keys[-1],))
         rt, doc, _ = self.convert([squat], keep_root=True)
-        self.assertTrue(near(doc["bones"]["hips"]["pos"][-1][1:], (0, 14 - 0.2 * scale, 0.5 * scale), 5e-3), "--keep-root-motion garde la derive")
+        self.assertTrue(near(doc["bones"]["hips"]["pos"][-1][1:], (0, 14 - 0.2 * scale, 0.5 * scale), 5e-3), "--keep-root-motion keeps the drift")
         sway = ("sway", [("mixamorig:Hips", "translation", [0.0, 0.5, 1.0], [(0.0, 1.0, 0.0), (0.1, 1.0, 0.0), (0.0, 1.0, 0.0)])])
         rt, doc, _ = self.convert([sway])
-        self.assertTrue(near(doc["bones"]["hips"]["pos"][1][1:], (0.1 * scale, 14, 0), 5e-3), "le balancement des hanches reste : %s" % (doc["bones"]["hips"]["pos"],))
+        self.assertTrue(near(doc["bones"]["hips"]["pos"][1][1:], (0.1 * scale, 14, 0), 5e-3), "the hip sway stays: %s" % (doc["bones"]["hips"]["pos"],))
 
     def test_validation(self):
         rt, doc, _ = self.convert([ARMS_DOWN])
@@ -357,50 +357,50 @@ class Retarget(unittest.TestCase):
             "format": lambda d: d.update(format="x"),
             "fps": lambda d: d.update(fps=24),
             "length": lambda d: d.update(length=0),
-            "boucle": lambda d: d.update(loop=1),
-            "nom": lambda d: d.update(name="Bras Bas"),
-            "os inconnu": lambda d: d["bones"].update({"queue": {"rot": [[0, 0, 0, 0, 1]]}}),
-            "piste inconnue": lambda d: d["bones"]["arm.L"].update(scale=[[0, 1, 1, 1]]),
-            "largeur": lambda d: d["bones"]["arm.L"]["rot"].__setitem__(0, [0, 0, 0, 1]),
-            "ordre": lambda d: d["bones"]["arm.L"]["rot"].__setitem__(1, [0] + d["bones"]["arm.L"]["rot"][1][1:]),
-            "hors duree": lambda d: d["bones"]["arm.L"]["rot"].__setitem__(1, [31] + d["bones"]["arm.L"]["rot"][1][1:]),
-            "non unitaire": lambda d: d["bones"]["arm.L"]["rot"].__setitem__(0, [0, 0, 0, 0, 2]),
-            "debut": lambda d: d["bones"]["arm.L"]["rot"].pop(0),
+            "loop": lambda d: d.update(loop=1),
+            "name": lambda d: d.update(name="Bras Bas"),
+            "unknown bone": lambda d: d["bones"].update({"queue": {"rot": [[0, 0, 0, 0, 1]]}}),
+            "unknown track": lambda d: d["bones"]["arm.L"].update(scale=[[0, 1, 1, 1]]),
+            "width": lambda d: d["bones"]["arm.L"]["rot"].__setitem__(0, [0, 0, 0, 1]),
+            "order": lambda d: d["bones"]["arm.L"]["rot"].__setitem__(1, [0] + d["bones"]["arm.L"]["rot"][1][1:]),
+            "beyond duration": lambda d: d["bones"]["arm.L"]["rot"].__setitem__(1, [31] + d["bones"]["arm.L"]["rot"][1][1:]),
+            "non-unit": lambda d: d["bones"]["arm.L"]["rot"].__setitem__(0, [0, 0, 0, 0, 2]),
+            "start": lambda d: d["bones"]["arm.L"]["rot"].pop(0),
             "nan": lambda d: d["bones"]["arm.L"]["rot"].__setitem__(0, [0, float("nan"), 0, 0, 1]),
         }
         for label, edit in cases.items():
-            self.assertTrue(broken(edit), "refus attendu : " + label)
+            self.assertTrue(broken(edit), "rejection expected: " + label)
 
     def test_cli(self):
-        path = write_glb(self.dir, [ARMS_DOWN], name="salut.glb")
-        out = os.path.join(self.dir, "sortie")
+        path = write_glb(self.dir, [ARMS_DOWN], name="hello.glb")
+        out = os.path.join(self.dir, "output")
         self.assertEqual(C.main([path, "-o", out]), 0)
-        produced = os.path.join(out, "salut.anim.json")
-        self.assertTrue(os.path.isfile(produced), "un seul clip : le fichier prend le nom du source")
+        produced = os.path.join(out, "hello.anim.json")
+        self.assertTrue(os.path.isfile(produced), "a single clip: the file takes the source name")
         self.assertEqual(C.main(["--validate", produced]), 0)
         data = rb(produced)
         self.assertTrue(data.endswith(b"}\n") and b"\r" not in data)
         self.assertEqual(C.main([path, "-o", out, "--fps", "24"]), 1)
-        self.assertEqual(C.main([path, "-o", out, "--clip", "inconnu"]), 1)
-        bad = write_glb(self.dir, [("x", [("mixamorig:Head", "rotation", [0.0, 1.0], [IDENT, qz(30)])])], name="sans.glb")
+        self.assertEqual(C.main([path, "-o", out, "--clip", "unknown"]), 1)
+        bad = write_glb(self.dir, [("x", [("mixamorig:Head", "rotation", [0.0, 1.0], [IDENT, qz(30)])])], name="without.glb")
         doc, blob = make_gltf([("x", [("mixamorig:Head", "rotation", [0.0, 1.0], [IDENT, qz(30)])])])
         for node in doc["nodes"]:
             if node["name"] == "mixamorig:Hips":
-                node["name"] = "Bassin_inconnu"
+                node["name"] = "Unknown_pelvis"
         wb(bad, pack_glb(doc, blob))
-        self.assertEqual(C.main([bad, "-o", out]), 1, "sans os hips : erreur lisible, pas de trace")
-        two = write_glb(self.dir, [ARMS_DOWN, ("autre", [("mixamorig:Head", "rotation", [0.0, 1.0], [IDENT, qz(30)])])], name="deux.glb")
+        self.assertEqual(C.main([bad, "-o", out]), 1, "without a hips bone: readable error, no traceback")
+        two = write_glb(self.dir, [ARMS_DOWN, ("other", [("mixamorig:Head", "rotation", [0.0, 1.0], [IDENT, qz(30)])])], name="two.glb")
         self.assertEqual(C.main([two, "-o", out]), 0)
-        self.assertTrue(os.path.isfile(os.path.join(out, "arms_down.anim.json")) and os.path.isfile(os.path.join(out, "autre.anim.json")))
+        self.assertTrue(os.path.isfile(os.path.join(out, "arms_down.anim.json")) and os.path.isfile(os.path.join(out, "other.anim.json")))
 
 
 class RealData(unittest.TestCase):
     def test_catalog_models_do_not_crash(self):
-        """Les GLB telecharges (catalog/models, hors depot) : lecture sans erreur ; conversion si un squelette Mixamo y est."""
+        """The downloaded GLBs (catalog/models, outside the repo): read without error; conversion if a Mixamo skeleton is in them."""
         folder = os.path.join(REPO, "catalog", "models")
         files = sorted(f for f in os.listdir(folder) if f.endswith(".glb")) if os.path.isdir(folder) else []
         if not files:
-            self.skipTest("catalog/models absent")
+            self.skipTest("catalog/models missing")
         for f in files:
             scene = C.Scene(C.load_gltf(os.path.join(folder, f)))
             scene.clips()
@@ -409,26 +409,26 @@ class RealData(unittest.TestCase):
         try:
             blender = C.find_blender()
         except C.ConvertError:
-            self.skipTest("Blender absent")
+            self.skipTest("Blender missing")
         with tempfile.TemporaryDirectory() as tmp:
             script = os.path.join(tmp, "make_fbx.py")
-            fbx = os.path.join(tmp, "geste.fbx")
+            fbx = os.path.join(tmp, "gesture.fbx")
             with open(script, "w", encoding="utf-8") as f:
                 f.write(MAKE_FBX)
             r = subprocess.run([blender, "-b", "--factory-startup", "--python", script, "--", fbx], capture_output=True, text=True, timeout=300)
-            self.assertTrue(os.path.isfile(fbx), "Blender n'a pas ecrit le FBX : " + (r.stdout + r.stderr)[-500:])
+            self.assertTrue(os.path.isfile(fbx), "Blender did not write the FBX: " + (r.stdout + r.stderr)[-500:])
             out = os.path.join(tmp, "out")
             written, _ = C.convert_file(fbx, out, blender=blender)
             self.assertEqual(len(written), 1)
             doc = written[0][1]
-            self.assertEqual(doc["name"], "geste")
+            self.assertEqual(doc["name"], "gesture")
             self.assertEqual(C.validate_anim(doc, C.load_rig()[1]), [])
-            self.assertIn("arm.L", doc["bones"], "le bras anime dans Blender doit donner une piste")
-            self.assertGreaterEqual(C.q_angle(doc["bones"]["arm.L"]["rot"][0][1:], doc["bones"]["arm.L"]["rot"][-1][1:]), 60, "bras leve puis baisse de 90 degres")
+            self.assertIn("arm.L", doc["bones"], "the arm animated in Blender must give a track")
+            self.assertGreaterEqual(C.q_angle(doc["bones"]["arm.L"]["rot"][0][1:], doc["bones"]["arm.L"]["rot"][-1][1:]), 60, "arm raised then lowered by 90 degrees")
 
 
-# Blender : armature de type Mixamo en T (Z vers le haut, regard vers -Y de Blender = +Z de glTF ; le retarget detecte de toute facon le regard),
-# bras gauche anime de la T-pose vers le bas en 30 images, exportee en FBX.
+# Blender: Mixamo-style T-pose armature (Z up, facing Blender's -Y = glTF's +Z; the retarget detects the facing anyway),
+# left arm animated from the T-pose downward over 30 frames, exported as FBX.
 MAKE_FBX = r'''
 import sys, math, bpy
 dst = sys.argv[sys.argv.index("--") + 1]
@@ -464,7 +464,7 @@ pb = obj.pose.bones[P + "LeftArm"]
 pb.rotation_mode = "QUATERNION"
 bpy.context.scene.frame_start, bpy.context.scene.frame_end = 1, 31
 for frame, ang in ((1, 0.0), (31, -90.0)):
-    pb.rotation_quaternion = (math.cos(math.radians(ang) / 2), math.sin(math.radians(ang) / 2), 0, 0)   # axe X local d'un os qui pointe vers +X : le bras s'abaisse
+    pb.rotation_quaternion = (math.cos(math.radians(ang) / 2), math.sin(math.radians(ang) / 2), 0, 0)   # local X axis of a bone pointing toward +X: the arm lowers
     pb.keyframe_insert("rotation_quaternion", frame=frame)
 bpy.ops.object.mode_set(mode="OBJECT")
 bpy.ops.export_scene.fbx(filepath=dst, add_leaf_bones=False, bake_anim=True, bake_anim_use_all_actions=False, bake_anim_use_nla_strips=False)

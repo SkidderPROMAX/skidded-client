@@ -2,7 +2,7 @@ package skidded.core.module;
 
 import skidded.core.event.CancellableEvent;
 
-/** Le joueur local est sur le point d'attaquer une entité (clic ou attaque d'un module). Annuler l'événement supprime l'attaque. */
+/** The local player is about to attack an entity (a click or a module's attack). Cancelling the event suppresses the attack. */
 public final class AttackEvent extends CancellableEvent {
     public final int entityId;
 

@@ -12,11 +12,11 @@ import skidded.core.module.PlayerView;
 import skidded.core.module.Supported;
 
 /**
- * Prend dans la barre l'outil qui convient au bloc visé tant que le bouton d'attaque est maintenu (pioche, hache, pelle ou cisailles, le
- * meilleur matériau d'abord : voir {@link Tools}), puis rend la case d'origine cinq ticks après la fin (autotool.restore).
+ * Takes from the hotbar the tool that suits the targeted block while the attack button is held (pickaxe, axe, shovel or shears, the
+ * best material first: see {@link Tools}), then gives back the original slot five ticks after the end (autotool.restore).
  *
- * <p>shortcut : le choix se lit aux identifiants, il ne mesure pas la vitesse de casse ; en créatif ou à la main nue le module change
- * d'outil pour rien, c'est sans effet. Si le joueur prend lui-même une autre case, le module ne la lui reprend pas.
+ * <p>shortcut: the choice is read from the ids, it does not measure break speed; in creative or bare-handed the module switches
+ * tool for nothing, which is harmless. If the player picks another slot themselves, the module does not take it back from them.
  */
 @Supported(from = "1.8.9")
 public final class AutoTool extends Module {

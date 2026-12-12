@@ -7,13 +7,13 @@ import skidded.core.module.EntityView;
 import skidded.core.module.Supported;
 
 /**
- * Donne l'aliment choisi (autobreed.item, « wheat » par défaut) aux animaux adultes à portée qui peuvent entrer en amour : l'hôte dit
- * « peut se reproduire » pour un adulte qui n'est pas déjà en amour. Un animal nourri n'est pas retouché avant autobreed.cooldown ticks
- * (600, la durée de l'amour), ce qui épargne ceux qui refusent l'aliment.
+ * Gives the chosen food (autobreed.item, "wheat" by default) to adult animals in range that can enter love mode: the host says
+ * "can breed" for an adult that is not already in love. A fed animal is not touched again before autobreed.cooldown ticks
+ * (600, the duration of love mode), which spares those that refuse the food.
  *
- * <p>shortcut : un seul aliment à la fois, à choisir selon l'enclos (blé pour vaches, moutons et champignaches, carotte ou pomme de terre pour
- * les cochons, graines pour les poules) avec « .set autobreed.item carrot » ; le module n'apparie pas les animaux et ne limite pas
- * leur nombre.
+ * <p>shortcut: one food at a time, to choose according to the pen (wheat for cows, sheep and mooshrooms, carrot or potato for
+ * pigs, seeds for chickens) with ".set autobreed.item carrot"; the module does not pair animals up and does not limit
+ * their number.
  */
 @Supported(from = "1.8.9")
 public final class AutoBreed extends UseOnAnimals {

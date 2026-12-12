@@ -10,11 +10,11 @@ import skidded.core.module.Module;
 import skidded.core.module.Supported;
 
 /**
- * N'attaque pas une cible encore sonnée par un coup : si son temps de blessure (hurtTime, 10 ticks après un coup, 0 quand elle est prête)
- * dépasse hitselect.maxhurt, l'attaque est annulée avant de partir. Évite de gaspiller les clics sur une cible protégée par sa fenêtre
- * d'invulnérabilité, et garde le rythme des coups qui font reculer.
+ * Does not attack a target still stunned by a hit: if its hurt time (hurtTime, 10 ticks after a hit, 0 when it is ready)
+ * exceeds hitselect.maxhurt, the attack is cancelled before it goes out. Avoids wasting clicks on a target protected by its
+ * invulnerability window, and keeps the rhythm of the hits that cause knockback.
  *
- * <p>shortcut : le temps de blessure est celui du dernier tick vu ; une cible absente de la liste des entités (hors de portée du rendu) n'est pas filtrée.
+ * <p>shortcut: the hurt time is that of the last tick seen; a target absent from the entity list (out of render range) is not filtered.
  */
 @Supported(from = "1.8.9")
 public final class HitSelect extends Module {

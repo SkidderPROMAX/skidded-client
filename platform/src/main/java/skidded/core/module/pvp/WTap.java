@@ -6,12 +6,12 @@ import skidded.core.module.Key;
 import skidded.core.module.Supported;
 
 /**
- * Remet le sprint juste après chaque coup. Un coup donné en sprintant coupe le sprint ; le coup suivant ne fait reculer davantage la cible
- * que si on sprinte de nouveau. Après chaque attaque le module appuie wtap.ticks ticks sur la touche de sprint, ce qui relance le sprint
- * tout de suite si on avance.
+ * Restores sprint right after each hit. A hit landed while sprinting cuts the sprint; the next hit only knocks the target back further
+ * if you sprint again. After each attack the module presses the sprint key for wtap.ticks ticks, which restarts the sprint
+ * right away if moving forward.
  *
- * <p>shortcut : la touche de sprint est forcée, pas relâchée puis ré-appuyée sur W comme à la main ; l'effet côté serveur est le même
- * (sprint relancé avant le coup suivant).
+ * <p>shortcut: the sprint key is forced, not released then re-pressed on W as by hand; the server-side effect is the same
+ * (sprint restarted before the next hit).
  */
 @Supported(from = "1.8.9")
 public final class WTap extends AfterHit {

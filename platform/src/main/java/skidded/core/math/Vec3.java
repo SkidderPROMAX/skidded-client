@@ -1,6 +1,6 @@
 package skidded.core.math;
 
-/** Vecteur immuable de trois doubles. Java 8 strict, sans type Minecraft : les hôtes de version convertissent aux frontières. */
+/** Immutable vector of three doubles. Strict Java 8, no Minecraft type: version hosts convert at the boundaries. */
 public final class Vec3 {
     public static final Vec3 ZERO = new Vec3(0, 0, 0);
 
@@ -50,7 +50,7 @@ public final class Vec3 {
         return Math.sqrt(lengthSquared());
     }
 
-    /** Longueur dans le plan horizontal (x, z). */
+    /** Length in the horizontal plane (x, z). */
     public double horizontalLength() {
         return Math.sqrt(x * x + z * z);
     }
@@ -63,7 +63,7 @@ public final class Vec3 {
         return subtract(o).lengthSquared();
     }
 
-    /** Vecteur unitaire de même direction ; le vecteur nul reste nul. */
+    /** Unit vector of the same direction; the zero vector stays zero. */
     public Vec3 normalize() {
         double length = length();
         return length < 1.0E-9 ? ZERO : new Vec3(x / length, y / length, z / length);

@@ -1,44 +1,44 @@
 package skidded.core.module;
 
 /**
- * Ce que l'hôte d'une version sait faire. Un module déclare celles dont il a besoin ; il ne s'active que si l'hôte de la version
- * les fournit toutes. Une capacité qu'une version ne peut pas fournir restreint donc la plage des modules qui en dépendent.
+ * What the host of a version can do. A module declares the ones it needs; it only activates if the version's host provides them
+ * all. A capability a version cannot provide therefore narrows the range of the modules that depend on it.
  */
 public enum Capability {
-    /** Envoyer une ligne de chat ou une commande au serveur. */
+    /** Send a chat line or a command to the server. */
     CHAT_SEND,
-    /** Recevoir le texte des lignes de chat (événement PacketEvent portant un ChatPacket). */
+    /** Receive the text of chat lines (PacketEvent carrying a ChatPacket). */
     CHAT_RECEIVE,
-    /** Intercepter les lignes tapées par le joueur avant l'envoi (commandes « .nom »). */
+    /** Intercept the lines typed by the player before they are sent (".name" commands). */
     COMMANDS,
-    /** Afficher une ligne locale dans le chat, sans l'envoyer. */
+    /** Show a local line in the chat, without sending it. */
     PRINT,
-    /** Lire l'état du joueur local. */
+    /** Read the local player's state. */
     PLAYER,
-    /** Lire les entités chargées. */
+    /** Read the loaded entities. */
     ENTITIES,
-    /** Lire les blocs, et la cible du réticule. */
+    /** Read blocks, and the crosshair target. */
     BLOCKS,
-    /** Attaquer une entité précise. */
+    /** Attack a specific entity. */
     ATTACK,
-    /** Lire, forcer et simuler les touches. */
+    /** Read, force and simulate keys. */
     INPUT,
-    /** Choisir la case de la barre d'objets. */
+    /** Choose the hotbar slot. */
     SLOT,
-    /** Orienter le joueur. */
+    /** Orient the player. */
     ROTATE,
-    /** Casser un bloc, poser ou utiliser un objet sur un bloc, utiliser un objet sur une entité. */
+    /** Break a block, place or use an item on a block, use an item on an entity. */
     INTERACT,
-    /** Lire et manipuler le conteneur ouvert. */
+    /** Read and manipulate the open container. */
     CONTAINER,
-    /** Quitter la partie pour revenir à l'écran titre. */
+    /** Leave the game and return to the title screen. */
     RESET,
-    /** Recevoir les paquets de vélocité du joueur (événement PacketEvent portant un VelocityPacket, modifiable). */
+    /** Receive the player's velocity packets (PacketEvent carrying a VelocityPacket, modifiable). */
     VELOCITY,
-    /** Lire la latence du joueur. */
+    /** Read the player's latency. */
     PING,
-    /** Dessiner dans le HUD en jeu (Module.render2D). */
+    /** Draw in the in-game HUD (Module.render2D). */
     HUD,
-    /** Lire l'état d'une touche du clavier par son nom portable (Host.isKeyDown, voir Keys). */
+    /** Read the state of a keyboard key by its portable name (Host.isKeyDown, see Keys). */
     KEYBOARD
 }

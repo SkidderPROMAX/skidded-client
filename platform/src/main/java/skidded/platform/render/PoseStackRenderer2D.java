@@ -8,7 +8,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
 import skidded.core.render.Renderer2D;
 
-// Moteur de rendu de 1.16 a 1.19 : la pile de matrices (PoseStack) du rendu en cours est passee par le crochet.
+// Renderer for 1.16 to 1.19: the matrix stack (PoseStack) of the current render is passed by the hook.
 public final class PoseStackRenderer2D implements Renderer2D {
     private final PoseStack pose;
     private final Font font;

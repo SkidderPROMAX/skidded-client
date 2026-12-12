@@ -1,12 +1,12 @@
 package skidded.core.config;
 
 /**
- * Un réglage typé, identifié par une clé « module.reglage » ([a-z0-9._-]). La valeur reste dans ses bornes : une valeur hors
- * bornes est ramenée à la borne, y compris quand elle vient d'un fichier. Les fabriques couvrent les types dont les modules ont
- * besoin ; un autre type s'ajoute avec un Codec.
+ * A typed setting, identified by a "module.setting" key ([a-z0-9._-]). The value stays within its bounds: an out-of-bounds
+ * value is clamped to the bound, including when it comes from a file. The factories cover the types the modules
+ * need; another type is added with a Codec.
  */
 public final class Setting<T> {
-    /** Lecture, écriture et normalisation d'un type de réglage. parse() renvoie null si le texte est invalide. */
+    /** Reading, writing and normalization of a setting type. parse() returns null if the text is invalid. */
     interface Codec<T> {
         T parse(String text);
 
@@ -21,7 +21,7 @@ public final class Setting<T> {
     private volatile T value;
 
     private Setting(String key, T defaultValue, Codec<T> codec) {
-        if (!validKey(key)) throw new IllegalArgumentException("cle invalide : " + key);
+        if (!validKey(key)) throw new IllegalArgumentException("invalid key: " + key);
         this.key = key;
         this.codec = codec;
         this.defaultValue = codec.normalize(defaultValue);
@@ -50,7 +50,7 @@ public final class Setting<T> {
     }
 
     public void set(T newValue) {
-        if (newValue == null) throw new IllegalArgumentException("valeur nulle pour " + key);
+        if (newValue == null) throw new IllegalArgumentException("null value for " + key);
         value = codec.normalize(newValue);
     }
 
@@ -66,7 +66,7 @@ public final class Setting<T> {
         return codec.format(value);
     }
 
-    /** Lit une valeur écrite par serialize() ; false (et valeur inchangée) si le texte est invalide. */
+    /** Reads a value written by serialize(); false (and value unchanged) if the text is invalid. */
     public boolean deserialize(String text) {
         T parsed = codec.parse(text);
         if (parsed == null) return false;
@@ -96,7 +96,7 @@ public final class Setting<T> {
     }
 
     public static Setting<Integer> integer(String key, int defaultValue, final int min, final int max) {
-        if (min > max) throw new IllegalArgumentException("bornes inversees pour " + key);
+        if (min > max) throw new IllegalArgumentException("reversed bounds for " + key);
         return new Setting<Integer>(key, defaultValue, new Codec<Integer>() {
             @Override
             public Integer parse(String text) {
@@ -120,7 +120,7 @@ public final class Setting<T> {
     }
 
     public static Setting<Double> decimal(String key, double defaultValue, final double min, final double max) {
-        if (!(min <= max)) throw new IllegalArgumentException("bornes invalides pour " + key);
+        if (!(min <= max)) throw new IllegalArgumentException("invalid bounds for " + key);
         return new Setting<Double>(key, defaultValue, new Codec<Double>() {
             @Override
             public Double parse(String text) {
@@ -163,7 +163,7 @@ public final class Setting<T> {
         });
     }
 
-    /** Un choix parmi les constantes d'une énumération, écrit par son nom. */
+    /** A choice among the constants of an enumeration, written by its name. */
     public static <E extends Enum<E>> Setting<E> choice(String key, final E defaultValue) {
         final Class<E> type = defaultValue.getDeclaringClass();
         return new Setting<E>(key, defaultValue, new Codec<E>() {

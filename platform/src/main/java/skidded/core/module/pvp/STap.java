@@ -6,10 +6,10 @@ import skidded.core.module.Key;
 import skidded.core.module.Supported;
 
 /**
- * Recule d'un pas après chaque coup : lâche la marche avant et appuie sur la marche arrière stap.ticks ticks, pour casser la distance et
- * éviter la riposte, puis remet les touches comme elles étaient.
+ * Steps back after each hit: releases forward and presses backward for stap.ticks ticks, to break the distance and
+ * avoid the riposte, then restores the keys as they were.
  *
- * <p>shortcut : voir {@link Taps#pulse} pour les touches relâchées pendant l'impulsion.
+ * <p>shortcut: see {@link Taps#pulse} for the keys released during the pulse.
  */
 @Supported(from = "1.8.9")
 public final class STap extends AfterHit {

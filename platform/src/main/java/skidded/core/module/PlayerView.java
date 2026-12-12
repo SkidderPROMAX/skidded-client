@@ -3,7 +3,7 @@ package skidded.core.module;
 import skidded.core.math.Rotation;
 import skidded.core.math.Vec3;
 
-/** L'état du joueur local à un instant : une valeur, pas une référence vers le jeu. */
+/** The local player's state at one instant: a value, not a reference into the game. */
 public final class PlayerView {
     public final Vec3 pos;
     public final Rotation rotation;
@@ -19,11 +19,11 @@ public final class PlayerView {
     public final Dimension dimension;
     private final ItemView[] hotbar;
 
-    /** hotbar : les neuf cases de la barre d'objets, ItemView.EMPTY pour une case vide. */
+    /** hotbar: the nine hotbar slots, ItemView.EMPTY for an empty slot. */
     public PlayerView(Vec3 pos, Rotation rotation, Vec3 velocity, boolean onGround, boolean inWater, boolean sprinting,
                       boolean sneaking, double health, int food, double eyeHeight, int selectedSlot, Dimension dimension,
                       ItemView[] hotbar) {
-        if (hotbar == null || hotbar.length != 9) throw new IllegalArgumentException("la barre d'objets a neuf cases");
+        if (hotbar == null || hotbar.length != 9) throw new IllegalArgumentException("the hotbar has nine slots");
         this.pos = pos;
         this.rotation = rotation;
         this.velocity = velocity;
@@ -47,7 +47,7 @@ public final class PlayerView {
         return hotbar[selectedSlot];
     }
 
-    /** Position des yeux : les pieds plus la hauteur des yeux que donne l'hote (elle change quand le joueur s'accroupit). */
+    /** Eye position: the feet plus the eye height the host gives (it changes when the player sneaks). */
     public Vec3 eye() {
         return pos.add(0, eyeHeight, 0);
     }

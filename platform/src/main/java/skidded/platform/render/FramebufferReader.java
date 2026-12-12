@@ -7,9 +7,9 @@ import org.lwjgl.opengl.GL30;
 import skidded.core.render.PixelGrid;
 
 /**
- * Pixels du tampon d'image avant (celui qui est affiché), lus d'un coup avec glReadPixels. Commun aux cinq versions :
- * org.lwjgl.opengl.GL11 a la même signature sous LWJGL 2 (1.8.9) et LWJGL 3 (1.16 à 1.21). À appeler juste avant l'échange des
- * tampons, une fois l'image complète (après la copie du tampon principal vers la fenêtre).
+ * Pixels of the front framebuffer (the one that is displayed), read in one go with glReadPixels. Shared by all five versions:
+ * org.lwjgl.opengl.GL11 has the same signature under LWJGL 2 (1.8.9) and LWJGL 3 (1.16 to 1.21). To be called just before the
+ * buffer swap, once the frame is complete (after the main framebuffer is copied to the window).
  */
 public final class FramebufferReader implements PixelGrid {
     private final int width;
@@ -38,7 +38,7 @@ public final class FramebufferReader implements PixelGrid {
         return height;
     }
 
-    /** glReadPixels part du bas de l'image : la ligne 0 de la grille est la dernière ligne lue. */
+    /** glReadPixels starts from the bottom of the image: row 0 of the grid is the last row read. */
     @Override
     public int rgb(int x, int y) {
         int i = ((height - 1 - y) * width + x) * 4;

@@ -7,8 +7,8 @@ import net.minecraft.client.render.Window;
 import skidded.core.render.Renderer2D;
 
 /**
- * Moteur de rendu de 1.8.9 : fonction fixe, l'état OpenGL est global (rien à passer depuis le crochet). Rectangle par
- * GuiElement.fill (drawRect), texte par TextRenderer (FontRenderer).
+ * Renderer for 1.8.9: fixed function, the OpenGL state is global (nothing to pass from the hook). Rectangle via
+ * GuiElement.fill (drawRect), text via TextRenderer (FontRenderer).
  */
 public final class LegacyRenderer2D implements Renderer2D {
     private final TextRenderer font;

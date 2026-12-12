@@ -29,35 +29,35 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * Smoke test : lancement, connexion a un serveur dedicated local, ouverture du GUI en jeu par le keybind.
- * Lance par `./gradlew runClientGameTest`, captures dans run/screenshots.
- * Mods tiers au runtime : -Psmoke.sodium, -Psmoke.vfp, -Psmoke.baritone. Sans eux, aucun des trois n'est charge.
+ * Smoke test: launch, connection to a local dedicated server, opening the GUI in game through the keybind.
+ * Run by `./gradlew runClientGameTest`, screenshots in run/screenshots.
+ * Third-party mods at runtime: -Psmoke.sodium, -Psmoke.vfp, -Psmoke.baritone. Without them, none of the three is loaded.
  */
 public class SmokeGameTest implements FabricClientGameTest {
     private static final int TIMEOUT = 20 * 30;
-    // Les configs de mixins des mods tiers sont required:false : un echec n'y plante pas, seul le log le dit.
-    // Les erreurs de liaison sont ce que donne une API tierce qui a change sous un pont compile contre une autre version.
+    // The mixin configs of third-party mods are required:false: a failure does not crash there, only the log says so.
+    // Linkage errors are what a third-party API that changed under a bridge compiled against another version produces.
     private static final Pattern LOG_FAILURE = Pattern.compile(
         "Mixin apply for mod meteor-client failed|Critical injection failure|NullPointerException|NoClassDefFoundError|NoSuchMethodError|AbstractMethodError");
 
     @Override
     public void runTest(ClientGameTestContext context) {
-        // 1. Lancement : le mod est charge et le client atteint l'ecran titre
+        // 1. Launch: the mod is loaded and the client reaches the title screen
         context.waitForScreen(TitleScreen.class);
-        check(FabricLoader.getInstance().isModLoaded("meteor-client"), "le mod meteor-client n'est pas charge");
-        check(MeteorClient.INSTANCE != null, "MeteorClient.INSTANCE est null apres l'initialisation");
-        check(Modules.get().getAll().size() > 100, "le registre de modules est vide ou incomplet");
-        context.takeScreenshot("01-titre");
+        check(FabricLoader.getInstance().isModLoaded("meteor-client"), "the meteor-client mod is not loaded");
+        check(MeteorClient.INSTANCE != null, "MeteorClient.INSTANCE is null after initialization");
+        check(Modules.get().getAll().size() > 100, "the module registry is empty or incomplete");
+        context.takeScreenshot("01-title");
         checkPathing();
         checkSodium();
 
-        // Connu : ouvrir EmberClickGui depuis l'ecran titre plante (ItemStack avant liaison des composants,
-        // EmberClickGui.buildPanels). Defaut herite d'Ember, hors perimetre du refactor : le GUI est teste en jeu.
+        // Known: opening EmberClickGui from the title screen crashes (ItemStack before components are bound,
+        // EmberClickGui.buildPanels). Defect inherited from Ember, outside the refactor scope: the GUI is tested in game.
 
-        // Sans monde avec VFP : il intercepte Connection.setupCompression, ce qui casse le serveur dedicated en processus
-        // du gametest (via-encoder absent). Sans monde avec Baritone : son pool de threads, non daemon, est cree a la
-        // jonction d'un monde et empeche la JVM de sortir, le watchdog de fermeture du client plante alors le process.
-        // Dans ces deux modes on valide le demarrage, le filtrage des mixins et les ponts.
+        // No world with VFP: it intercepts Connection.setupCompression, which breaks the in-process dedicated server of
+        // the gametest (via-encoder missing). No world with Baritone: its non-daemon thread pool is created when joining a
+        // world and keeps the JVM from exiting, so the client's shutdown watchdog then crashes the process.
+        // In these two modes we validate startup, mixin filtering and the bridges.
         boolean vfp = FabricLoader.getInstance().isModLoaded("viafabricplus");
         if (vfp) Vfp.checkMixinBridge();
         if (!vfp && !FabricLoader.getInstance().isModLoaded("baritone-meteor")) joinWorldAndOpenGui(context);
@@ -65,19 +65,19 @@ public class SmokeGameTest implements FabricClientGameTest {
     }
 
     private static void joinWorldAndOpenGui(ClientGameTestContext context) {
-        // 2. Connexion a un serveur dedicated local
+        // 2. Connection to a local dedicated server
         try (TestDedicatedServerContext server = context.worldBuilder().createServer()) {
             try (AutoCloseable connection = server.connect()) {
                 context.waitFor(mc -> mc.player != null && mc.level != null, TIMEOUT);
                 context.waitTicks(100);
-                check(server.computeOnServer(s -> s.getPlayerList().getPlayerCount()) == 1, "le serveur ne voit pas exactement un joueur");
-                context.takeScreenshot("01b-en-jeu");
+                check(server.computeOnServer(s -> s.getPlayerList().getPlayerCount()) == 1, "the server does not see exactly one player");
+                context.takeScreenshot("01b-in-game");
 
-                // 3. GUI en jeu, par le vrai keybind
-                openAndCloseGui(context, "02-gui-en-jeu");
+                // 3. GUI in game, through the real keybind
+                openAndCloseGui(context, "02-gui-in-game");
                 context.waitTicks(20);
             } catch (Exception e) {
-                throw new AssertionError("Smoke test : fermeture de la connexion : " + e, e);
+                throw new AssertionError("Smoke test: closing the connection: " + e, e);
             }
         }
     }
@@ -91,25 +91,25 @@ public class SmokeGameTest implements FabricClientGameTest {
         context.waitFor(mc -> !(mc.gui.screen() instanceof TabScreen), TIMEOUT);
     }
 
-    /** Baritone absent : manager "none". Present : manager Baritone, et ComeCommandMixin applique (sa methode est fusionnee dans ComeCommand). */
+    /** Baritone absent: manager "none". Present: Baritone manager, and ComeCommandMixin applied (its method is merged into ComeCommand). */
     private static void checkPathing() {
         boolean present = FabricLoader.getInstance().isModLoaded("baritone-meteor");
         String name = PathManagers.get().getName();
-        check(name.equals(present ? "Baritone" : "none"), "Path Manager = " + name + ", attendu " + (present ? "Baritone" : "none"));
+        check(name.equals(present ? "Baritone" : "none"), "Path Manager = " + name + ", expected " + (present ? "Baritone" : "none"));
         if (!present) return;
         try {
             boolean merged = Arrays.stream(Class.forName("baritone.command.defaults.ComeCommand").getDeclaredMethods())
                 .anyMatch(m -> m.getName().contains("getComeCommandTarget"));
-            check(merged, "Baritone est present mais ComeCommandMixin n'est pas applique : la config Baritone est filtree a tort");
+            check(merged, "Baritone is present but ComeCommandMixin is not applied: the Baritone config is filtered out by mistake");
         } catch (ClassNotFoundException e) {
-            throw new AssertionError("Smoke test : ComeCommand introuvable alors que Baritone est present : " + e, e);
+            throw new AssertionError("Smoke test: ComeCommand not found although Baritone is present: " + e, e);
         }
     }
 
     /**
-     * SodiumDefaultFluidRendererMixin est applique si et seulement si sa cible isFluidSideExposed existe dans le Sodium charge.
-     * Applique sans cible, il laisse une methode invalide (VerifyError a la jonction d'un monde) ; ecarte avec sa cible, le rendu
-     * Xray des fluides disparait sans raison. MixinPlugin tranche, ce controle verifie qu'il tranche juste.
+     * SodiumDefaultFluidRendererMixin is applied if and only if its isFluidSideExposed target exists in the loaded Sodium.
+     * Applied without the target, it leaves an invalid method (VerifyError when joining a world); dropped while the target
+     * exists, Xray fluid rendering disappears for no reason. MixinPlugin decides, this check verifies it decides correctly.
      */
     private static void checkSodium() {
         if (!FabricLoader.getInstance().isModLoaded("sodium")) return;
@@ -119,10 +119,10 @@ public class SmokeGameTest implements FabricClientGameTest {
                 m.getName().equals("isFluidSideExposed") && Arrays.equals(m.getParameterTypes(), new Class<?>[]{BlockState.class, BlockState.class, Direction.class, float.class}));
             boolean merged = Arrays.stream(renderer.getDeclaredMethods()).anyMatch(m -> m.getName().contains("onIsFluidSideExposed"));
             System.out.println("[smoke] Sodium " + FabricLoader.getInstance().getModContainer("sodium").orElseThrow().getMetadata().getVersion().getFriendlyString()
-                + " : cible isFluidSideExposed " + (target ? "presente" : "absente") + ", mixin " + (merged ? "applique" : "non applique"));
-            check(merged == target, "Sodium : cible isFluidSideExposed " + (target ? "presente" : "absente") + " mais SodiumDefaultFluidRendererMixin " + (merged ? "applique" : "non applique"));
+                + ": isFluidSideExposed target " + (target ? "present" : "absent") + ", mixin " + (merged ? "applied" : "not applied"));
+            check(merged == target, "Sodium: isFluidSideExposed target " + (target ? "present" : "absent") + " but SodiumDefaultFluidRendererMixin " + (merged ? "applied" : "not applied"));
         } catch (ClassNotFoundException e) {
-            throw new AssertionError("Smoke test : DefaultFluidRenderer introuvable alors que Sodium est present : " + e, e);
+            throw new AssertionError("Smoke test: DefaultFluidRenderer not found although Sodium is present: " + e, e);
         }
     }
 
@@ -131,22 +131,22 @@ public class SmokeGameTest implements FabricClientGameTest {
         try {
             List<String> hits = new String(Files.readAllBytes(log), StandardCharsets.UTF_8).lines()
                 .filter(line -> LOG_FAILURE.matcher(line).find()).toList();
-            check(hits.isEmpty(), "echecs de mixin ou erreurs de liaison dans latest.log :\n" + String.join("\n", hits));
+            check(hits.isEmpty(), "mixin failures or linkage errors in latest.log:\n" + String.join("\n", hits));
         } catch (IOException e) {
-            throw new AssertionError("Smoke test : latest.log illisible : " + e, e);
+            throw new AssertionError("Smoke test: latest.log unreadable: " + e, e);
         }
     }
 
     private static void check(boolean condition, String message) {
-        if (!condition) throw new AssertionError("Smoke test : " + message);
+        if (!condition) throw new AssertionError("Smoke test: " + message);
     }
 
-    /** Classe a part : les types VFP ne sont charges que si VFP est present. */
+    /** Separate class: the VFP types are only loaded if VFP is present. */
     private static final class Vfp {
         static void checkMixinBridge() {
             Orientation def = ViaFabricPlus.api().settings().general().multiplayerScreenButtonOrientation().defaultValue();
-            System.out.println("[smoke] VFP multiplayerScreenButtonOrientation, defaut observe = " + def);
-            check(def == Orientation.RIGHT_BOTTOM, "orientation VFP par defaut = " + def + ", attendu RIGHT_BOTTOM (GeneralSettingsMixin non applique)");
+            System.out.println("[smoke] VFP multiplayerScreenButtonOrientation, observed default = " + def);
+            check(def == Orientation.RIGHT_BOTTOM, "VFP default orientation = " + def + ", expected RIGHT_BOTTOM (GeneralSettingsMixin not applied)");
         }
     }
 }

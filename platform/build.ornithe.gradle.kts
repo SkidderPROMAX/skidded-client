@@ -1,5 +1,5 @@
-// Script de build des versions Ornithe (1.8.9) : Loom + Ploceus, mappings Feather génération 2.
-// Pas de mappings Mojang avant 1.14.4. Ornithe reste Fabric Loader + Loom ; seul le jeu de mappings change.
+// Build script for the Ornithe versions (1.8.9): Loom + Ploceus, Feather generation 2 mappings.
+// There are no Mojang mappings before 1.14.4. Ornithe is still Fabric Loader + Loom; only the mappings set changes.
 plugins {
     id("net.fabricmc.fabric-loom-remap")
     id("ploceus")
@@ -9,14 +9,14 @@ val mc = sc.current.version
 version = "${sc.properties["mod.version"]}+$mc"
 base.archivesName = "skidded-platform"
 
-// Java du jeu, dérivé de la version Minecraft ; c'est aussi le --release du mod (jamais une constante globale).
+// Game Java version, derived from the Minecraft version; it is also the mod's --release (never a global constant).
 val requiredJava: JavaVersion = when {
     sc.current.parsed >= "1.20.5" -> JavaVersion.VERSION_21
     sc.current.parsed >= "1.18" -> JavaVersion.VERSION_17
     else -> JavaVersion.VERSION_1_8
 }
 
-// Doit précéder toute dépendance Ploceus : la génération choisit les artefacts calamus/feather.
+// Must come before any Ploceus dependency: the generation selects the calamus/feather artifacts.
 ploceus.setIntermediaryGeneration(2)
 
 dependencies {
@@ -34,7 +34,7 @@ apply(from = rootProject.file("gradle/pins.gradle.kts"))
 
 loom {
     runs.named("client") {
-        // -Pskidded.smoke : le jeu s'arrête dès que l'écran titre est atteint (scripts/smoke-matrix.ps1)
+        // -Pskidded.smoke: the game exits as soon as the title screen is reached (scripts/smoke-matrix.ps1)
         if (providers.gradleProperty("skidded.smoke").isPresent) property("skidded.smoke.exit", "true")
     }
 }
@@ -42,12 +42,12 @@ loom {
 java {
     toolchain {
         vendor = JvmVendorSpec.ADOPTIUM
-        // JDK de compilation : jamais le JDK 8 (pas de --release avant JDK 9). Le niveau visé est options.release.
+        // Compilation JDK: never JDK 8 (no --release before JDK 9). The target level is options.release.
         languageVersion = JavaLanguageVersion.of(maxOf(21, requiredJava.majorVersion.toInt()))
     }
 }
 
-// Le jeu tourne sous le Java que Mojang exige pour cette version (8 pour 1.8.9), pas sous le JDK de compilation.
+// The game runs on the Java that Mojang requires for this version (8 for 1.8.9), not on the compilation JDK.
 val gameLauncher = javaToolchains.launcherFor {
     vendor = JvmVendorSpec.ADOPTIUM
     languageVersion = JavaLanguageVersion.of(requiredJava.majorVersion)
@@ -59,14 +59,14 @@ apply(from = rootProject.file("gradle/core.gradle.kts"))
 tasks {
     withType<JavaCompile>().configureEach {
         options.encoding = "UTF-8"
-        if (name != "verifyCore") options.release = requiredJava.majorVersion.toInt()   // verifyCore fixe son propre --release 8
+        if (name != "verifyCore") options.release = requiredJava.majorVersion.toInt()   // verifyCore sets its own --release 8
     }
 
     withType<JavaExec>().configureEach {
         if (name.startsWith("run")) javaLauncher = gameLauncher
     }
 
-    // L'index d'assets 1.8 liste des hashs en double : en parallèle, Loom supprime deux fois le même .lock et échoue.
+    // The 1.8 asset index lists duplicate hashes: in parallel, Loom deletes the same .lock twice and fails.
     withType<net.fabricmc.loom.task.DownloadAssetsTask>().configureEach { downloadThreads = 1 }
 
     processResources {

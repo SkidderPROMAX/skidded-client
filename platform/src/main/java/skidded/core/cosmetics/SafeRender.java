@@ -1,12 +1,12 @@
 package skidded.core.cosmetics;
 
 /**
- * Encadre chaque crochet de rendu du module : section GL isolée par le {@link RenderBridge}, et une exception cosmétique ne sort jamais,
- * elle est comptée. Au-delà de maxErrors le rendu se coupe ({@link #tripped()}) jusqu'au prochain {@link #reset(int)} (le rechargement
- * de la config) : un défaut visuel ne plante jamais le client et ne se répète pas à chaque image.
+ * Wraps each of the module's render hooks: GL section isolated by the {@link RenderBridge}, and a cosmetic exception never escapes,
+ * it is counted. Beyond maxErrors rendering shuts off ({@link #tripped()}) until the next {@link #reset(int)} (the config
+ * reload): a visual defect never crashes the client and does not repeat on every frame.
  */
 public final class SafeRender {
-    /** Un crochet de rendu : à réutiliser d'une image à l'autre pour ne rien allouer. */
+    /** A render hook: to be reused from one frame to the next so as to allocate nothing. */
     public interface Hook {
         void run();
     }
@@ -22,7 +22,7 @@ public final class SafeRender {
         this.maxErrors = maxErrors;
     }
 
-    /** Joue le crochet dans une section isolée ; faux si le rendu est coupé (le crochet n'a alors pas tourné). */
+    /** Runs the hook in an isolated section; false if rendering is shut off (the hook then did not run). */
     public boolean run(String where, Hook hook) {
         if (tripped) return false;
         boolean begun = false;
@@ -62,7 +62,7 @@ public final class SafeRender {
         return lastError;
     }
 
-    /** Remet le compte à zéro et rallume le rendu, avec une nouvelle limite. */
+    /** Resets the count to zero and turns rendering back on, with a new limit. */
     public void reset(int maxErrors) {
         this.maxErrors = maxErrors;
         errors = 0;

@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import skidded.platform.Platform;
 
-/** Mixin propre à 1.16.5 (noms Mojang) : une ligne tapée par le joueur, avant l'envoi ; une commande « .nom » est traitée ici et ne part pas au serveur. */
+/** Mixin specific to 1.16.5 (Mojang names): a line typed by the player, before sending; a ".name" command is handled here and does not go to the server. */
 @Mixin(LocalPlayer.class)
 public abstract class ChatSendMixin {
     @Inject(method = "chat", at = @At("HEAD"), cancellable = true)

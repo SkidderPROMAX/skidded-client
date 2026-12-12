@@ -1,15 +1,15 @@
-# Module Cosmetics : rendu client seulement, aucun paquet, aucun mod serveur (code : skidded.core.cosmetics, module : skidded.core.module.cosmetics)
-config/    config.json (defauts + presets sober et max) et config.schema.json : generes depuis Schema (158 reglages), ne pas les editer a la main dans le depot
-model/     rig.json : rig fige de 24 os (32 px, tete 10 px / corps 22 px, epaules 1,35 x la tete) ; geometrie JSON skidded-geo/1 des le Lot 1
-textures/  dessins de peau (disposition des UV vanille, 4096 px au plus) : Lot 1 ; anims/ : <nom>.anim.json skidded-anim/1, 30 i/s, Lot 3
-vfx/       particules, auras, orbiteurs : Lots 5 et 6 ; skybox/ : ciels : Lot 7 (un dossier vide n'existe pas encore : rien n'est invente)
-Au jeu     touche F9 (toggle_key, F1-F12 ou INSERT) bascule le module ; .cosmetics reload | .cosmetics preset <nom> ; fichier utilise : <dossier config>/skidded/cosmetics/config.json
-Rechargement a chaud : le fichier est relu toutes les reload_poll_ticks (20) ; un fichier invalide est refuse en entier et l'ancien reste actif, avec un message "chemin = valeur : attendu ..."
-Presets    active_preset choisit un preset (un preset ne modifie que ce qu'il nomme, base = defauts) ; les touches, le rechargement et la securite sont globaux, hors preset
-Securite   chaque crochet de rendu passe par SafeRender (section isolee begin/end du pont de rendu) ; apres safety/max_errors (3) exceptions le rendu se coupe jusqu'au rechargement suivant
-Conversion python -I tools/cosmetics/convert.py emote.fbx -o sortie (FBX via Blender, GLB/glTF direct) : retarget sur rig.json, 30 i/s, <nom>.anim.json ; --list, --validate, --clip
-Retarget   retarget_map.json fait correspondre les os d'un squelette (Mixamo, Rigify, CC, Bip01) a ceux du rig ; pas de derive horizontale (un cosmetique ne deplace jamais le joueur)
-Controles  python -I tools/cosmetics/test_convert.py (convertisseur) ; skidded.core.CoreCheck dans la matrice : schema, validation, geometrie, rotations 90 deg, cache, module reel
-Rig gele   un changement de rig se decide puis met a jour RIG_SHA256 dans CosmeticsCheck ; toute animation convertie et tout cosmetique s'appuient sur ses noms et ses parents
-Hypothese  la version visee n'etait pas precisee : matrice de platform/ (1.21.11 reference, 1.20.4, 1.16.5, 1.16.1, 1.8.9), coeur Java 8 sans import Minecraft, ponts par version
-Licences   aucun asset tiers n'est livre dans ce dossier ; chaque modele ou animation ajoute plus tard declare sa source et sa licence avant d'etre livre (CC-BY : attribution conservee)
+# Cosmetics module: client-side rendering only, no packet, no server mod (code: skidded.core.cosmetics, module: skidded.core.module.cosmetics)
+config/    config.json (defaults + sober and max presets) and config.schema.json: generated from Schema (158 settings), do not edit them by hand in the repository
+model/     rig.json: frozen 24-bone rig (32 px, head 10 px / body 22 px, shoulders 1.35 x the head); skidded-geo/1 JSON geometry from Lot 1
+textures/  skin drawings (vanilla UV layout, 4096 px at most): Lot 1; anims/: <name>.anim.json skidded-anim/1, 30 fps, Lot 3
+vfx/       particles, auras, orbiters: Lots 5 and 6; skybox/: skies: Lot 7 (an empty folder does not exist yet: nothing is invented)
+In game    key F9 (toggle_key, F1-F12 or INSERT) toggles the module; .cosmetics reload | .cosmetics preset <nom>; file used: <config folder>/skidded/cosmetics/config.json
+Hot reload: the file is reread every reload_poll_ticks (20); an invalid file is rejected entirely and the old one stays active, with a message "chemin = valeur : attendu ..."
+Presets    active_preset selects a preset (a preset only changes what it names, base = defaults); keys, reload and safety are global, outside presets
+Safety     each render hook goes through SafeRender (isolated begin/end section of the render bridge); after safety/max_errors (3) exceptions rendering shuts off until the next reload
+Conversion python -I tools/cosmetics/convert.py emote.fbx -o output (FBX via Blender, GLB/glTF direct): retarget onto rig.json, 30 fps, <name>.anim.json; --list, --validate, --clip
+Retarget   retarget_map.json maps the bones of a skeleton (Mixamo, Rigify, CC, Bip01) to those of the rig; no horizontal drift (a cosmetic never moves the player)
+Checks     python -I tools/cosmetics/test_convert.py (converter); skidded.core.CoreCheck in the matrix: schema, validation, geometry, 90 deg rotations, cache, real module
+Frozen rig: a rig change is decided, then RIG_SHA256 is updated in CosmeticsCheck; every converted animation and every cosmetic relies on its names and parents
+Assumption: the targeted version was not specified: platform/ matrix (1.21.11 reference, 1.20.4, 1.16.5, 1.16.1, 1.8.9), Java 8 core with no Minecraft import, bridges per version
+Licenses   no third-party asset is shipped in this folder; each model or animation added later declares its source and license before being shipped (CC-BY: attribution kept)

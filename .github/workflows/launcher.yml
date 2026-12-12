@@ -1,0 +1,37 @@
+name: Launcher (Rust)
+
+on:
+  push:
+    branches: [ "main" ]
+    paths: [ "launcher/**", "compat/mods.json", ".github/workflows/launcher.yml" ]
+  pull_request:
+    paths: [ "launcher/**", "compat/mods.json", ".github/workflows/launcher.yml" ]
+
+env:
+  # Keep in step with launcher/rust-toolchain.toml (the pin) and rust-version in launcher/Cargo.toml.
+  RUST_TOOLCHAIN: "1.100.1"
+
+jobs:
+  check:
+    strategy:
+      matrix:
+        os: [ windows-latest, ubuntu-latest ]
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: launcher
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          components: rustfmt, clippy
+      - name: System libraries (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev libgl1-mesa-dev libx11-dev libxcb1-dev
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: cargo build --release --locked

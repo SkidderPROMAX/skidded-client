@@ -1,4 +1,4 @@
-// Conventions communes a tous les jars : nom, manifest, cible bytecode.
+// Conventions shared by all jars: name, manifest, bytecode target.
 import skidded.Matrix
 
 plugins {
@@ -11,8 +11,8 @@ val modVersion = providers.gradleProperty("build_number").getOrElse("local")
 
 fun git(vararg args: String) = runCatching { providers.exec { commandLine("git", *args) }.standardOutput.asText.get().trim() }.getOrNull()
 
-// -Pcommit en CI, sinon HEAD ; "-dirty" si l'arbre a des changements, suivis ou non. shortcut: "unknown" hors depot git
-// (archive des sources), a durcir si un jar sans SHA gene.
+// -Pcommit in CI, otherwise HEAD; "-dirty" if the tree has changes, tracked or not. shortcut: "unknown" outside a git repo
+// (source archive), tighten if a jar without a SHA becomes a problem.
 val head = providers.gradleProperty("commit").orNull ?: git("rev-parse", "HEAD")
 val commit = when {
     head == null -> "unknown"

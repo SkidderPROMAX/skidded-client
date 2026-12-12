@@ -1,4 +1,7 @@
-# SHA-256 des jars de la chaine d'outils de 1.20.4, un par ligne : "<sha256>  <coordonnees>". Lu par verifyPins (gradle/pins.gradle.kts).
-# Chaque valeur est aussi celle du fichier .sha256 publie a cote du jar sur le Maven d'origine.
+# SHA-256 of the toolchain jars of 1.20.4, one per line: "<sha256>  <coordinates>". Read by verifyPins (gradle/pins.gradle.kts).
+# Each value is also the one in the .sha256 file published next to the jar on the original Maven.
 d0c5a082e07410aaff9de7ab196aa6b4236002870f9ba3ad5c1260fcce5110ad  net.fabricmc:fabric-loader:0.20.1
 c2df2c16cfdbf291a748aa937c80e79dc74cf7a3ef6266891d370a0e1f03cc4f  net.fabricmc:intermediary:1.20.4:v2
+6acd49595ee69e1264cfc79898f569452e41bd66985467fcb38d2804191af3cd  maven.modrinth:lithium:nMhjKWVE
+66984ee95c4ab05a83c437b0dd04568a4a2c8e7f219b7498604e25952c4cc125  maven.modrinth:ferrite-core:pguEMpy9
+5eea426af467564618e017e8f3a62f1c5c4224ab32a0a1726313de130a2d783d  maven.modrinth:immediatelyfast:iwYUrQJO

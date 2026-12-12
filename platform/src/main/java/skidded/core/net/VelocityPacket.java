@@ -1,8 +1,8 @@
 package skidded.core.net;
 
 /**
- * La vélocité que le serveur impose au joueur local (INBOUND dans un PacketEvent), en blocs par tick. Un écouteur peut annuler
- * l'événement (la vélocité est ignorée) ou changer le vecteur avec set() : l'hôte applique alors le vecteur modifié.
+ * The velocity the server imposes on the local player (INBOUND in a PacketEvent), in blocks per tick. A listener can cancel
+ * the event (the velocity is ignored) or change the vector with set(): the host then applies the modified vector.
  */
 public final class VelocityPacket {
     private double x;

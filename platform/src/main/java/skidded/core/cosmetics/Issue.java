@@ -1,9 +1,9 @@
 package skidded.core.cosmetics;
 
-/** Un problème trouvé en lisant un fichier du module cosmétique : une erreur le refuse, un avertissement le laisse passer. */
+/** A problem found while reading a cosmetics module file: an error rejects the file, a warning lets it through. */
 public final class Issue {
     public final boolean error;
-    /** L'emplacement dans le fichier : « auras/ground_ring/intensity », « presets/max », « cubes[12] », « » pour la racine. */
+    /** The location in the file: "auras/ground_ring/intensity", "presets/max", "cubes[12]", "" for the root. */
     public final String path;
     public final String message;
 
@@ -15,7 +15,7 @@ public final class Issue {
 
     @Override
     public String toString() {
-        // un message qui commence par « = valeur » se lit « chemin = valeur : ... », les autres « chemin : ... »
+        // a message starting with "= value" reads "path = value : ...", the others "path : ..."
         return (error ? "erreur " : "avertissement ") + (path.isEmpty() ? "" : path + (message.startsWith("= ") ? " " : " : ")) + message;
     }
 }

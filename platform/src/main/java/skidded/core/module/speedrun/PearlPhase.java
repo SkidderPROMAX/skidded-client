@@ -15,16 +15,16 @@ import skidded.core.module.Supported;
 import skidded.core.render.Renderer2D;
 
 /**
- * Simule le vol d'une perle d'ender et annonce où elle atterrit. Physique du jeu, identique de 1.8.9 à 1.21 : à chaque tick la
- * perle avance de sa vitesse, puis la vitesse est multipliée par 0,99 (0,8 dans l'eau) et perd 0,03 en y. Lancée, elle part du
- * regard à la vitesse 1,5 ; depuis 1.9 elle garde en plus l'élan du joueur (en y seulement s'il n'est pas au sol).
+ * Simulates the flight of an ender pearl and announces where it lands. Game physics, identical from 1.8.9 to 1.21: each tick the
+ * pearl advances by its velocity, then the velocity is multiplied by 0.99 (0.8 in water) and loses 0.03 in y. When thrown, it leaves from the
+ * gaze at speed 1.5; since 1.9 it also keeps the player's momentum (in y only if not on the ground).
  *
- * <p>Deux usages : « .pearl » donne l'atterrissage d'un lancer fait maintenant dans la direction du regard ; en vol, la perle du
- * joueur est suivie à chaque tick (phase montée, sommet ou descente, et atterrissage prévu) et affichée dans le HUD.
+ * <p>Two uses: ".pearl" gives the landing of a throw made now in the gaze direction; in flight, the player's pearl is
+ * tracked each tick (rising phase, apex or descent, and predicted landing) and shown in the HUD.
  *
- * <p>shortcut : la perle est un point (sa boîte de 0,25 n'est pas simulée), le départ est celui de 1.16+ (1.8.9 décale de 0,16 bloc),
- * le tirage aléatoire du lancer (environ 1 bloc à 60 ticks) n'est pas prévu, et un bloc sans collision absent de
- * {@link BlockView#passable} arrête la simulation trop tôt.
+ * <p>shortcut: the pearl is a point (its 0.25 box is not simulated), the start is that of 1.16+ (1.8.9 offsets by 0.16 block),
+ * the random draw of the throw (about 1 block at 60 ticks) is not predicted, and a block without collision absent from
+ * {@link BlockView#passable} stops the simulation too early.
  */
 @Supported(from = "1.8.9")
 public final class PearlPhase extends Module {
@@ -36,7 +36,7 @@ public final class PearlPhase extends Module {
     private static final int SUBSTEPS = 4;
     private static final McVersion INHERITS_MOMENTUM_SINCE = McVersion.parse("1.9");
 
-    /** Où la perle atterrit : known faux si la simulation s'est arrêtée sur un chunk non chargé ou dans le vide. */
+    /** Where the pearl lands: known false if the simulation stopped on an unloaded chunk or in the void. */
     public static final class Landing {
         public final Vec3 pos;
         public final int ticks;
@@ -59,7 +59,7 @@ public final class PearlPhase extends Module {
                 Capability.PRINT, Capability.COMMANDS);
     }
 
-    /** Simule la perle depuis pos avec la vitesse motion (celle qu'elle applique au prochain tick), au plus maxTicks ticks. */
+    /** Simulates the pearl from pos with velocity motion (the one it applies on the next tick), at most maxTicks ticks. */
     public static Landing predict(Host host, Vec3 pos, Vec3 motion, int maxTicks) {
         Vec3 p = pos;
         Vec3 m = motion;
@@ -123,7 +123,7 @@ public final class PearlPhase extends Module {
         }
         Vec3 motion = pearl.velocity;
         if (motion.lengthSquared() < 1.0E-6) {
-            // l'hôte ne simule pas la perle côté client : vitesse mesurée entre deux ticks, puis traînée et gravité du tick suivant
+            // the host does not simulate the pearl client-side: speed measured between two ticks, then drag and gravity of the next tick
             motion = previous == null ? null : pearl.pos.subtract(previous).scale(AIR_DRAG).add(0, -GRAVITY, 0);
         }
         tracked = pearl.id;

@@ -3,9 +3,9 @@ package skidded.core.net;
 import skidded.core.event.CancellableEvent;
 
 /**
- * Un paquet qui passe : émis par l'hôte de la version avant l'envoi (OUTBOUND) ou avant le traitement (INBOUND). Annuler
- * l'événement empêche l'envoi ou le traitement. Le paquet natif reste opaque pour le coeur : seul le code de la version, qui
- * connaît ses classes, sait le lire.
+ * A packet going through: emitted by the version's host before sending (OUTBOUND) or before processing (INBOUND). Canceling
+ * the event prevents the sending or the processing. The native packet stays opaque to the core: only the version's code, which
+ * knows its classes, can read it.
  */
 public final class PacketEvent extends CancellableEvent {
     public enum Direction {
@@ -16,7 +16,7 @@ public final class PacketEvent extends CancellableEvent {
     private final Object packet;
 
     public PacketEvent(Direction direction, Object packet) {
-        if (direction == null || packet == null) throw new IllegalArgumentException("direction et paquet requis");
+        if (direction == null || packet == null) throw new IllegalArgumentException("direction and packet required");
         this.direction = direction;
         this.packet = packet;
     }
@@ -25,7 +25,7 @@ public final class PacketEvent extends CancellableEvent {
         return direction;
     }
 
-    /** Le paquet natif de la version. */
+    /** The version's native packet. */
     public Object packet() {
         return packet;
     }

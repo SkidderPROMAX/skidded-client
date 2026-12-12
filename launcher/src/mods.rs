@@ -1,0 +1,83 @@
+//! The single source of truth for the mods the launcher installs next to the client: `compat/mods.json`.
+//!
+//! The file is embedded at build time and can be overridden at run time by `mods.json` in the launcher data folder.
+//! Gradle reads the same file to pin and hash the jars it uses (see `docs/compat-matrix.md`).
+
+use crate::error::{Error, Result};
+use crate::net::{Expect, Job};
+use crate::paths::{Dirs, Instance};
+use serde::Deserialize;
+use std::collections::BTreeMap;
+
+const EMBEDDED: &str = include_str!("../../compat/mods.json");
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct ModEntry {
+    pub id: String,
+    /// `required` (always installed) or `optimization` (installed when the setting is on).
+    pub role: String,
+    pub file: String,
+    pub url: String,
+    pub sha512: String,
+    pub size: u64,
+    pub license: String,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct ModsFile {
+    pub schema: u32,
+    pub versions: BTreeMap<String, Vec<ModEntry>>,
+}
+
+pub fn parse(text: &str) -> Result<ModsFile> {
+    let f: ModsFile = serde_json::from_str(text).map_err(|e| Error::json("mods.json", e))?;
+    if f.schema != 1 {
+        return Err(Error::msg(format!("mods.json: unsupported schema {}", f.schema)));
+    }
+    for (v, mods) in &f.versions {
+        for m in mods {
+            let safe = !m.file.contains(['/', '\\']) && m.file.ends_with(".jar") && m.url.starts_with("https://");
+            if !safe || m.sha512.len() != 128 {
+                return Err(Error::msg(format!("mods.json: invalid entry {} for {v}", m.id)));
+            }
+        }
+    }
+    Ok(f)
+}
+
+/// The data-folder override if present, else the embedded copy.
+pub fn load(dirs: &Dirs) -> Result<ModsFile> {
+    match std::fs::read_to_string(dirs.mods_override()) {
+        Ok(text) => parse(&text),
+        Err(_) => parse(EMBEDDED),
+    }
+}
+
+/// Mods to install for `version`. `required` entries are always present; `optimization` ones only when `optimization` is true.
+pub fn for_version(file: &ModsFile, version: &str, optimization: bool) -> Vec<ModEntry> {
+    file.versions.get(version).map(|v| v.iter().filter(|m| m.role == "required" || optimization).cloned().collect()).unwrap_or_default()
+}
+
+pub fn job(inst: &Instance, m: &ModEntry) -> Job {
+    Job { url: m.url.clone(), dest: inst.mods().join(&m.file), expect: Expect::sha512(&m.sha512, Some(m.size)), label: m.file.clone() }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn embedded_file_is_valid_and_covers_the_matrix() {
+        let f = parse(EMBEDDED).expect("compat/mods.json must parse");
+        for t in crate::matrix::MATRIX {
+            assert!(f.versions.contains_key(t.id), "mods.json has no entry for {}", t.id);
+        }
+        assert!(f.versions["1.8.9"].is_empty(), "no Fabric API exists for 1.8.9");
+    }
+
+    #[test]
+    fn rejects_path_traversal_and_bad_hashes() {
+        let bad = r#"{"schema":1,"versions":{"1.8.9":[{"id":"x","role":"required","file":"../x.jar","url":"https://a/b.jar","sha512":"","size":1,"license":"MIT"}]}}"#;
+        assert!(parse(bad).is_err());
+    }
+}

@@ -10,13 +10,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import skidded.core.net.VelocityPacket;
 import skidded.platform.Platform;
 
-/** Mixin propre à 1.16.1 (noms Mojang) : la vélocité que le serveur impose au joueur local (coup reçu), lisible et modifiable par les modules. */
+/** Mixin specific to 1.16.1 (Mojang names): the velocity the server imposes on the local player (hit received), readable and modifiable by modules. */
 @Mixin(ClientPacketListener.class)
 public abstract class VelocityMixin {
     @Inject(method = "handleSetEntityMotion", at = @At("HEAD"), cancellable = true)
     private void skidded$velocity(ClientboundSetEntityMotionPacket packet, CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
-        // le paquet passe ici deux fois : sur le fil réseau (le jeu le remet alors en file) puis sur le fil principal, le seul qui compte
+        // the packet passes here twice: on the network thread (the game then re-queues it) then on the main thread, the only one that counts
         if (!mc.isSameThread() || mc.player == null || packet.getId() != mc.player.getId()) return;
         VelocityPacket velocity = new VelocityPacket(packet.getXa() / 8000.0, packet.getYa() / 8000.0, packet.getZa() / 8000.0);
         int action = Platform.velocity(velocity);

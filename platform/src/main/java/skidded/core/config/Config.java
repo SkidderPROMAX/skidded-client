@@ -14,17 +14,17 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Registre des réglages et leur fichier : une ligne « cle=valeur » par réglage, triée par clé, en UTF-8, avec « \\ », « \n » et
- * « \r » échappés dans la valeur. Une clé du fichier qu'aucun réglage ne déclare (un module d'une autre version, pas encore
- * enregistré) est gardée et réécrite telle quelle ; elle est appliquée quand le réglage s'enregistre. Une valeur illisible
- * garde la valeur par défaut et est signalée par load(), qui ne lève rien pour un fichier absent.
+ * Registry of settings and their file: one "key=value" line per setting, sorted by key, in UTF-8, with "\\", "\n" and
+ * "\r" escaped in the value. A key in the file that no setting declares (a module from another version, not yet
+ * registered) is kept and rewritten as is; it is applied when the setting registers. An unreadable value
+ * keeps the default value and is reported by load(), which throws nothing for a missing file.
  */
 public final class Config {
     private final Map<String, Setting<?>> settings = new LinkedHashMap<String, Setting<?>>();
     private final Map<String, String> unclaimed = new TreeMap<String, String>();
 
     public synchronized <T> Setting<T> register(Setting<T> setting) {
-        if (settings.containsKey(setting.key())) throw new IllegalArgumentException("cle deja enregistree : " + setting.key());
+        if (settings.containsKey(setting.key())) throw new IllegalArgumentException("key already registered: " + setting.key());
         settings.put(setting.key(), setting);
         String pending = unclaimed.remove(setting.key());
         if (pending != null) setting.deserialize(pending);
@@ -39,7 +39,7 @@ public final class Config {
         return Collections.unmodifiableList(new ArrayList<Setting<?>>(settings.values()));
     }
 
-    /** Lit le fichier ; renvoie les problèmes rencontrés (ligne illisible, valeur invalide), vide si tout est lisible. */
+    /** Reads the file; returns the problems met (unreadable line, invalid value), empty if everything is readable. */
     public synchronized List<String> load(Path file) throws IOException {
         List<String> problems = new ArrayList<String>();
         if (!Files.exists(file)) return problems;
@@ -51,18 +51,18 @@ public final class Config {
             int eq = line.indexOf('=');
             String key = eq > 0 ? line.substring(0, eq).trim() : "";
             if (!Setting.validKey(key)) {
-                problems.add("ligne " + (i + 1) + " illisible : " + line);
+                problems.add("line " + (i + 1) + " unreadable: " + line);
                 continue;
             }
             String text = unescape(line.substring(eq + 1));
             Setting<?> setting = settings.get(key);
             if (setting == null) unclaimed.put(key, text);
-            else if (!setting.deserialize(text)) problems.add("ligne " + (i + 1) + " : valeur invalide pour " + key + " : " + text);
+            else if (!setting.deserialize(text)) problems.add("line " + (i + 1) + ": invalid value for " + key + ": " + text);
         }
         return problems;
     }
 
-    /** Écrit le fichier d'un coup : un fichier temporaire voisin puis un déplacement, jamais un fichier à moitié écrit. */
+    /** Writes the file in one go: a neighboring temporary file then a move, never a half-written file. */
     public synchronized void save(Path file) throws IOException {
         Map<String, String> sorted = new TreeMap<String, String>(unclaimed);
         for (Setting<?> setting : settings.values()) sorted.put(setting.key(), setting.serialize());
@@ -73,7 +73,7 @@ public final class Config {
         writeAtomic(file, out.toString().getBytes(StandardCharsets.UTF_8));
     }
 
-    /** Crée le dossier au besoin puis remplace le fichier d'un coup (voisin temporaire puis déplacement). */
+    /** Creates the folder if needed then replaces the file in one go (neighboring temporary then move). */
     public static void writeAtomic(Path file, byte[] data) throws IOException {
         Path parent = file.toAbsolutePath().getParent();
         if (parent != null) Files.createDirectories(parent);

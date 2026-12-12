@@ -1,15 +1,15 @@
 package skidded.core.module;
 
 /**
- * Détecte qu'on a vraiment quitté la partie : le jeu n'est plus « en partie » depuis {@link #LEFT_AFTER} ticks d'affilée. Un
- * changement de dimension ou de serveur coupe la partie un instant sans que le monde change ; ce délai évite qu'un module oublie
- * son état (graine, lancers, minuteur) pour une coupure de quelques ticks.
+ * Detects that the game was really left: the game has not been "in a world" for {@link #LEFT_AFTER} ticks in a row. A
+ * dimension or server change cuts the game for a moment without the world changing; this delay stops a module from forgetting
+ * its state (seed, throws, timer) over a cut of a few ticks.
  */
 public final class WorldWatch {
     public static final int LEFT_AFTER = 60;
     private int outside;
 
-    /** À appeler à chaque tick ; vrai une seule fois par absence, au tick où elle atteint LEFT_AFTER. */
+    /** To call every tick; true only once per absence, on the tick where it reaches LEFT_AFTER. */
     public boolean left(boolean inWorld) {
         if (inWorld) {
             outside = 0;

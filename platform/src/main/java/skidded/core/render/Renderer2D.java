@@ -1,27 +1,27 @@
 package skidded.core.render;
 
 /**
- * Dessin 2D en pixels GUI (l'unité de l'interface du jeu : un pixel GUI vaut {@link #guiScale()} pixels d'écran), tel que les
- * modules le voient. Une implémentation par moteur de rendu : fonction fixe sous 1.8.9, pile de matrices (PoseStack) de 1.16 à
- * 1.19, GuiGraphics à partir de 1.20. Aucun module ne dessine sans passer par cette interface.
+ * 2D drawing in GUI pixels (the game interface's unit: one GUI pixel is {@link #guiScale()} screen pixels), as the
+ * modules see it. One implementation per render engine: fixed function under 1.8.9, matrix stack (PoseStack) from 1.16 to
+ * 1.19, GuiGraphics from 1.20. No module draws without going through this interface.
  */
 public interface Renderer2D {
-    /** Rectangle plein de coin haut-gauche (x, y) ; argb vaut 0xAARRGGBB. */
+    /** Filled rectangle with top-left corner (x, y); argb is 0xAARRGGBB. */
     void fillRect(int x, int y, int width, int height, int argb);
 
-    /** Texte, police par défaut du jeu, coin haut-gauche en (x, y), avec ou sans ombre. */
+    /** Text, the game's default font, top-left corner at (x, y), with or without shadow. */
     void drawText(String text, int x, int y, int argb, boolean shadow);
 
-    /** Largeur du texte en pixels GUI. */
+    /** Width of the text in GUI pixels. */
     int textWidth(String text);
 
-    /** Hauteur de la police en pixels GUI. */
+    /** Height of the font in GUI pixels. */
     int fontHeight();
 
     int guiWidth();
 
     int guiHeight();
 
-    /** Pixels d'écran par pixel GUI. */
+    /** Screen pixels per GUI pixel. */
     int guiScale();
 }

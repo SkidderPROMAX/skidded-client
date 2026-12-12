@@ -5,11 +5,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Le cache des maillages construits : le plus ancien inutilisé part le premier dès que le nombre de maillages ou leur taille dépasse la
- * limite. Une clé décrit tout ce qui change le maillage (« steve_grotesque_hd#lod0 »). Réservé au fil de rendu : aucune synchronisation.
+ * The cache of built meshes: the oldest unused one goes first as soon as the number of meshes or their size exceeds the
+ * limit. A key describes everything that changes the mesh ("steve_grotesque_hd#lod0"). Render thread only: no synchronization.
  */
 public final class MeshCache {
-    /** Fabrique un maillage absent du cache ; appelée une seule fois par clé tant que le maillage reste en cache. */
+    /** Builds a mesh absent from the cache; called only once per key as long as the mesh stays cached. */
     public interface Builder {
         GeoMesh build();
     }
@@ -23,12 +23,12 @@ public final class MeshCache {
     private int evictions;
 
     public MeshCache(int maxEntries, long maxBytes) {
-        if (maxEntries < 1 || maxBytes < 1) throw new IllegalArgumentException("limites du cache : au moins 1 maillage et 1 octet");
+        if (maxEntries < 1 || maxBytes < 1) throw new IllegalArgumentException("cache limits: at least 1 mesh and 1 byte");
         this.maxEntries = maxEntries;
         this.maxBytes = maxBytes;
     }
 
-    /** Le maillage de cette clé : celui du cache, sinon celui que la fabrique construit (et qui entre au cache). */
+    /** The mesh for this key: the cached one, otherwise the one the builder constructs (which enters the cache). */
     public GeoMesh get(String key, Builder builder) {
         GeoMesh mesh = map.get(key);
         if (mesh != null) {
@@ -43,7 +43,7 @@ public final class MeshCache {
         return mesh;
     }
 
-    // Le maillage qu'on vient de construire reste toujours, même plus gros que la limite : le rendu en a besoin tout de suite.
+    // The mesh just built is always kept, even if larger than the limit: rendering needs it right away.
     private void trim(String keep) {
         Iterator<Map.Entry<String, GeoMesh>> it = map.entrySet().iterator();
         while ((map.size() > maxEntries || bytes > maxBytes) && it.hasNext()) {
@@ -55,7 +55,7 @@ public final class MeshCache {
         }
     }
 
-    /** Vide le cache (rechargement du modèle, changement de variante). */
+    /** Empties the cache (model reload, variant change). */
     public void clear() {
         map.clear();
         bytes = 0;

@@ -1,4 +1,4 @@
-// Script de build des versions Fabric (Loom, mappings Mojang). Une version est un sous-projet versions/<mc>/.
+// Build script for the Fabric versions (Loom, Mojang mappings). A version is a versions/<mc>/ subproject.
 plugins {
     id("net.fabricmc.fabric-loom-remap")
 }
@@ -7,7 +7,7 @@ val mc = sc.current.version
 version = "${sc.properties["mod.version"]}+$mc"
 base.archivesName = "skidded-platform"
 
-// Java du jeu, dérivé de la version Minecraft ; c'est aussi le --release du mod (jamais une constante globale).
+// Game Java version, derived from the Minecraft version; it is also the mod's --release (never a global constant).
 val requiredJava: JavaVersion = when {
     sc.current.parsed >= "26.1" -> JavaVersion.VERSION_25
     sc.current.parsed >= "1.20.5" -> JavaVersion.VERSION_21
@@ -22,15 +22,36 @@ dependencies {
     modImplementation("net.fabricmc:fabric-loader:${sc.properties["deps.fabric_loader"]}")
 }
 
+// Optimization mods of this Minecraft version, added to the development runtime. compat/mods.json is the single source: the
+// launcher installs the same files. Each coordinate is pinned below (SHA-256 in pins.sha256) like the toolchain.
+repositories {
+    exclusiveContent {
+        forRepository { maven("https://api.modrinth.com/maven") { name = "Modrinth" } }
+        filter { includeGroup("maven.modrinth") }
+    }
+}
+
+@Suppress("UNCHECKED_CAST")
+val optimizationMods: List<String> = ((groovy.json.JsonSlurper().parse(rootProject.file("../compat/mods.json")) as Map<String, Any>)["versions"] as Map<String, List<Map<String, Any>>>)[mc]
+    .orEmpty().filter { it["dev_runtime"] == true }.map { it["maven"] as String }
+
+// -Pskidded.extraMods=group:artifact:version,...  : mods for one experiment (for instance Sodium, whose license keeps it out of mods.json). Not pinned.
+val extraMods: List<String> = providers.gradleProperty("skidded.extraMods").orNull?.split(",")?.filter { it.isNotBlank() }.orEmpty()
+
+dependencies {
+    optimizationMods.forEach { modLocalRuntime(it) }
+    extraMods.forEach { modLocalRuntime(it) }
+}
+
 extra["pins"] = listOf(
     "net.fabricmc:fabric-loader:${sc.properties["deps.fabric_loader"]}",
     "net.fabricmc:intermediary:$mc:v2",
-)
+) + optimizationMods
 apply(from = rootProject.file("gradle/pins.gradle.kts"))
 
 loom {
     runs.named("client") {
-        // -Pskidded.smoke : le jeu s'arrête dès que l'écran titre est atteint (scripts/smoke-matrix.ps1)
+        // -Pskidded.smoke: the game exits as soon as the title screen is reached (scripts/smoke-matrix.ps1)
         if (providers.gradleProperty("skidded.smoke").isPresent) property("skidded.smoke.exit", "true")
     }
 }
@@ -38,12 +59,12 @@ loom {
 java {
     toolchain {
         vendor = JvmVendorSpec.ADOPTIUM
-        // JDK de compilation : jamais le JDK 8 (pas de --release avant JDK 9). Le niveau visé est options.release.
+        // Compilation JDK: never JDK 8 (no --release before JDK 9). The target level is options.release.
         languageVersion = JavaLanguageVersion.of(maxOf(21, requiredJava.majorVersion.toInt()))
     }
 }
 
-// Le jeu tourne sous le Java que Mojang exige pour cette version (8 pour 1.16.x), pas sous le JDK de compilation.
+// The game runs on the Java that Mojang requires for this version (8 for 1.16.x), not on the compilation JDK.
 val gameLauncher = javaToolchains.launcherFor {
     vendor = JvmVendorSpec.ADOPTIUM
     languageVersion = JavaLanguageVersion.of(requiredJava.majorVersion)
@@ -55,7 +76,7 @@ apply(from = rootProject.file("gradle/core.gradle.kts"))
 tasks {
     withType<JavaCompile>().configureEach {
         options.encoding = "UTF-8"
-        if (name != "verifyCore") options.release = requiredJava.majorVersion.toInt()   // verifyCore fixe son propre --release 8
+        if (name != "verifyCore") options.release = requiredJava.majorVersion.toInt()   // verifyCore sets its own --release 8
     }
 
     withType<JavaExec>().configureEach {

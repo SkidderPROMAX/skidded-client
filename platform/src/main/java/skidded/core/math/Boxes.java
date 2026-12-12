@@ -1,13 +1,13 @@
 package skidded.core.math;
 
-/** Intersection rayon-boîte, pour viser une entité : le coeur n'a pas de monde, il lui suffit de la boîte que l'hôte lui donne. Java 8 strict. */
+/** Ray-box intersection, to aim at an entity: the core has no world, it only needs the box the host gives it. Strict Java 8. */
 public final class Boxes {
     private Boxes() {
     }
 
     /**
-     * Distance le long du rayon (origine o, direction d unitaire) jusqu'à la boîte alignée sur les axes [min, max] : 0 si l'origine est
-     * dedans, -1 si le rayon la rate ou si la boîte est derrière l'origine.
+     * Distance along the ray (origin o, unit direction d) to the axis-aligned box [min, max]: 0 if the origin is
+     * inside, -1 if the ray misses it or if the box is behind the origin.
      */
     public static double rayHit(Vec3 o, Vec3 d, Vec3 min, Vec3 max) {
         double[] origin = {o.x, o.y, o.z};

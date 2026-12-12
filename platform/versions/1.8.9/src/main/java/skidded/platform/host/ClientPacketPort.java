@@ -7,8 +7,8 @@ import skidded.core.net.PacketPort;
 import skidded.core.net.PlayerAction;
 
 /**
- * Hote de 1.8.9, noms Feather : le gestionnaire reseau du client (NetHandlerPlayClient) envoie le paquet d'action d'entite
- * (C0BPacketEntityAction). Meme nom de classe que le fichier partage des versions a noms Mojang, qui est inactif ici.
+ * Host of 1.8.9, Feather names: the client's network handler (NetHandlerPlayClient) sends the entity action packet
+ * (C0BPacketEntityAction). Same class name as the shared file of the Mojang-named versions, which is inactive here.
  */
 public final class ClientPacketPort implements PacketPort {
     @Override
@@ -19,7 +19,7 @@ public final class ClientPacketPort implements PacketPort {
 
     @Override
     public void sendChat(String message) {
-        player().sendChat(message);   // sendChat() envoie aussi une commande "/" telle quelle
+        player().sendChat(message);   // sendChat() also sends a "/" command as is
     }
 
     @Override
@@ -39,13 +39,13 @@ public final class ClientPacketPort implements PacketPort {
             case STOP_SNEAKING:
                 return PlayerMovementActionC2SPacket.Action.STOP_SNEAKING;
             default:
-                throw new IllegalArgumentException("action inconnue : " + action);
+                throw new IllegalArgumentException("unknown action: " + action);
         }
     }
 
     private static LocalClientPlayerEntity player() {
         LocalClientPlayerEntity player = Minecraft.getInstance().player;
-        if (player == null || player.networkHandler == null) throw new IllegalStateException("hors partie");
+        if (player == null || player.networkHandler == null) throw new IllegalStateException("not in game");
         return player;
     }
 }

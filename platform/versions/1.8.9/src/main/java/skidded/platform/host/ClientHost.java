@@ -50,8 +50,8 @@ import skidded.core.net.PacketPort;
 import skidded.platform.Platform;
 
 /**
- * Hôte de 1.8.9, noms Feather. Les lectures (joueur, entités, blocs, latence) et l'affichage local sont branchés ; les capacités
- * d'action s'ajoutent avec les modules qui en ont besoin, et capabilities() ne déclare que ce qui est branché.
+ * Host of 1.8.9, Feather names. Reads (player, entities, blocks, latency) and local display are wired; the action capabilities
+ * are added along with the modules that need them, and capabilities() declares only what is wired.
  */
 public final class ClientHost implements Host {
     private static final Set<Capability> CAPABILITIES = Collections.unmodifiableSet(EnumSet.of(
@@ -146,7 +146,7 @@ public final class ClientHost implements Host {
 
     @Override
     public void print(String line) {
-        Platform.ownOutput(true);   // l'affichage repasse par le crochet du chat : les modules ne relisent pas leur propre sortie
+        Platform.ownOutput(true);   // the display goes back through the chat hook: modules do not read back their own output
         try {
             show(line);
         } finally {
@@ -154,7 +154,7 @@ public final class ClientHost implements Host {
         }
     }
 
-    // Pour le smoke : une ligne non encadree arrive au crochet du chat entrant comme un message du serveur.
+    // For the smoke: an unbracketed line reaches the incoming chat hook as a server message.
     public void probeChat(String line) {
         show(line);
     }
@@ -200,15 +200,15 @@ public final class ClientHost implements Host {
         boolean baby = living != null && living.isBaby();
         boolean canBreed = e instanceof AnimalEntity && !baby && !((AnimalEntity) e).isInLove() && ((AnimalEntity) e).getBreedingAge() == 0;
         boolean shearable = e instanceof SheepEntity && !baby && !((SheepEntity) e).isSheared();
-        // damagedTimer est le compteur qui descend a chaque tick (ecrit sous "HurtTime"), damagedTime le maximum : releve au bytecode de LivingEntity
+        // damagedTimer is the counter that goes down each tick (written under "HurtTime"), damagedTime the maximum: read from the bytecode of LivingEntity
         return new EntityView(e.getNetworkId(), kind(e), new Vec3(e.x, e.y, e.z), new Vec3(e.velocityX, e.velocityY, e.velocityZ), e.width, e.height,
                 living == null ? 0 : living.getHealth(), living == null ? 0 : living.damagedTimer, baby, canBreed, shearable, e.getName());
     }
 
-    // --- capacités pas encore branchées
+    // --- capabilities not wired yet
 
     private static UnsupportedOperationException missing(Capability c) {
-        return new UnsupportedOperationException("capacite non branchee : " + c);
+        return new UnsupportedOperationException("capability not wired: " + c);
     }
 
     // --- actions
@@ -235,7 +235,7 @@ public final class ClientHost implements Host {
             case SPRINT:
                 return o.sprintKey;
             default:
-                throw new IllegalArgumentException("touche inconnue : " + key);
+                throw new IllegalArgumentException("unknown key: " + key);
         }
     }
 
@@ -246,7 +246,7 @@ public final class ClientHost implements Host {
 
     @Override
     public boolean isKeyDown(String name) {
-        return Keyboard.isKeyDown(Keyboard.getKeyIndex(name));   // les noms de Keys sont ceux de LWJGL 2
+        return Keyboard.isKeyDown(Keyboard.getKeyIndex(name));   // the names in Keys are those of LWJGL 2
     }
 
     @Override
@@ -261,8 +261,8 @@ public final class ClientHost implements Host {
 
     @Override
     public void selectSlot(int slot) {
-        if (slot < 0 || slot > 8) throw new IllegalArgumentException("case de la barre : 0 a 8, pas " + slot);
-        requirePlayer().inventory.selectedSlot = slot;   // le jeu envoie le changement au serveur au tick suivant
+        if (slot < 0 || slot > 8) throw new IllegalArgumentException("hotbar slot: 0 to 8, not " + slot);
+        requirePlayer().inventory.selectedSlot = slot;   // the game sends the change to the server on the next tick
     }
 
     @Override
@@ -277,14 +277,14 @@ public final class ClientHost implements Host {
         Minecraft mc = Minecraft.getInstance();
         LocalClientPlayerEntity p = requirePlayer();
         Entity target = mc.world.getEntity(entityId);
-        if (target == null) throw new IllegalArgumentException("entite absente : " + entityId);
-        p.swingArm();   // comme le clic du jeu : le geste d'abord, puis l'attaque
+        if (target == null) throw new IllegalArgumentException("entity not found: " + entityId);
+        p.swingArm();   // like the game's click: the swing first, then the attack
         mc.interactionManager.attackEntity(p, target);
     }
 
     private static LocalClientPlayerEntity requirePlayer() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.world == null) throw new IllegalStateException("hors partie");
+        if (mc.player == null || mc.world == null) throw new IllegalStateException("not in game");
         return mc.player;
     }
 
@@ -293,7 +293,7 @@ public final class ClientHost implements Host {
         Minecraft mc = Minecraft.getInstance();
         LocalClientPlayerEntity p = requirePlayer();
         net.minecraft.util.math.BlockPos at = new net.minecraft.util.math.BlockPos(pos.x, pos.y, pos.z);
-        // comme le jeu : le premier appel commence a casser, les suivants continuent (un bloc de durete nulle tombe au premier)
+        // like the game: the first call starts breaking, the following ones continue (a block of zero hardness breaks on the first)
         if (mc.interactionManager.isMiningBlock()) mc.interactionManager.tickBlockMining(at, Direction.UP);
         else mc.interactionManager.startMiningBlock(at, Direction.UP);
         p.swingArm();
@@ -303,7 +303,7 @@ public final class ClientHost implements Host {
     public void useBlock(BlockPos pos) {
         Minecraft mc = Minecraft.getInstance();
         LocalClientPlayerEntity p = requirePlayer();
-        // face du dessus, au centre : c'est celle qu'on vise pour planter ou ouvrir
+        // top face, at the center: the one aimed at to plant or open
         mc.interactionManager.useBlock(p, mc.world, p.inventory.getSelectedItem(), new net.minecraft.util.math.BlockPos(pos.x, pos.y, pos.z),
                 Direction.UP, new Vec3d(pos.x + 0.5, pos.y + 1.0, pos.z + 0.5));
         p.swingArm();
@@ -314,7 +314,7 @@ public final class ClientHost implements Host {
         Minecraft mc = Minecraft.getInstance();
         LocalClientPlayerEntity p = requirePlayer();
         Entity target = mc.world.getEntity(entityId);
-        if (target == null) throw new IllegalArgumentException("entite absente : " + entityId);
+        if (target == null) throw new IllegalArgumentException("entity not found: " + entityId);
         mc.interactionManager.interactEntity(p, target);
     }
 
@@ -334,15 +334,15 @@ public final class ClientHost implements Host {
     @Override
     public void clickSlot(int slot, int button, ClickType type) {
         LocalClientPlayerEntity p = requirePlayer();
-        if (p.menu == null || p.menu == p.playerMenu) throw new IllegalStateException("aucun conteneur ouvert");
+        if (p.menu == null || p.menu == p.playerMenu) throw new IllegalStateException("no container open");
         Minecraft.getInstance().interactionManager.clickSlot(p.menu.networkId, slot, button, type == ClickType.QUICK_MOVE ? 1 : 0, p);
     }
 
     @Override
     public void resetWorld() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.world == null) throw new IllegalStateException("hors partie");
-        // le menu "Sauvegarder et quitter" du jeu : prevenir le serveur, quitter le monde (arrete aussi le serveur integre), titre
+        if (mc.world == null) throw new IllegalStateException("not in game");
+        // the game's "Save and Quit to Title" menu: notify the server, leave the world (also stops the integrated server), title
         mc.world.disconnect();
         mc.setWorld(null);
         mc.openScreen(new TitleScreen());

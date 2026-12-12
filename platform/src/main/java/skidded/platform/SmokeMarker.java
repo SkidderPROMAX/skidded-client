@@ -20,12 +20,12 @@ import skidded.platform.host.ClientPacketPort;
 import skidded.platform.render.FramebufferReader;
 
 /**
- * Marqueur du smoke de la matrice. Le mixin de chaque version l'appelle à trois moments : l'écran titre est prêt
- * (menuReached), l'écran titre se dessine (screenRendered), l'image est complète (frameEnd). Avec -Dskidded.smoke.exit=true
- * (posé par -Pskidded.smoke), le gestionnaire de modules s'active tout seul dès le menu (ce que sa plage et les capacités de
- * l'hôte permettent), la sonde de rendu dessine sur l'écran titre, vérifie les pixels affichés, puis le marqueur contrôle les
- * cibles de mixins et rend la ligne des modules avant de demander l'arrêt normal du jeu ; sans, il ne se passe rien d'autre
- * que les deux lignes du menu. Java 8 strict : commun à toutes les versions.
+ * Marker of the matrix smoke. Each version's mixin calls it at three moments: the title screen is ready
+ * (menuReached), the title screen is drawn (screenRendered), the frame is complete (frameEnd). With -Dskidded.smoke.exit=true
+ * (set by -Pskidded.smoke), the module manager activates itself from the menu (whatever its range and the host's capabilities
+ * allow), the render probe draws on the title screen and checks the displayed pixels, then the marker checks the
+ * mixin targets and returns the modules line before requesting a normal game shutdown; without it, nothing else happens
+ * than the two menu lines. Strict Java 8: shared by all versions.
  */
 public final class SmokeMarker {
     public static final String MENU = "[skidded-smoke] menu";
@@ -33,12 +33,12 @@ public final class SmokeMarker {
     public static final String RENDER = "[skidded-smoke] ";
     private static final String MIXIN_CONFIG = "skidded-platform.mixins.json";
     private static final String CHAT_PROBE = "[skidded-probe] chat";
-    private static final int TICKS_REQUIRED = 5;   // ticks vus depuis le menu : prouve que le crochet de tick est branche
+    private static final int TICKS_REQUIRED = 5;   // ticks seen since the menu: proves the tick hook is wired
     private static final boolean EXIT = Boolean.getBoolean("skidded.smoke.exit");
-    // L'ecran titre se stabilise avant la sonde : le fondu du logo de chargement (1.16 et apres) et celui des widgets du titre
-    // recouvriraient ou attenueraient le dessin pendant environ une seconde.
+    // The title screen settles before the probe: the loading logo fade (1.16 and later) and the title widgets' fade
+    // would cover or dim the drawing for about a second.
     private static final int SETTLE_FRAMES = 120;
-    private static final int FRAME_LIMIT = 600;   // images attendues entre le menu et la sonde avant d'abandonner
+    private static final int FRAME_LIMIT = 600;   // frames awaited between the menu and the probe before giving up
 
     private enum Stage { WAITING, DRAW, VERIFY, DONE }
 
@@ -54,17 +54,17 @@ public final class SmokeMarker {
     private SmokeMarker() {
     }
 
-    /** L'écran titre est prêt. Appelé deux fois sous 1.20.4 et 1.21.11 : seul le premier appel compte. */
+    /** The title screen is ready. Called twice under 1.20.4 and 1.21.11: only the first call counts. */
     public static void menuReached() {
         if (stage != Stage.WAITING) return;
         System.out.println(MENU);
-        // l'hote de la version se charge et lit son etat : hors partie il doit repondre false, et lever ferait echouer le smoke
+        // the version's host loads and reads its state: out of game it must answer false, and throwing would fail the smoke
         System.out.println(PACKET_PORT + new ClientPacketPort().isConnected());
         System.out.flush();
         if (EXIT) {
             selfTest = Platform.manager().selfTest();
             ticksAtMenu = Platform.ticks();
-            // un message de chat non encadre doit arriver une fois, et une seule, aux modules : le crochet du chat entrant est applique et lit le bon texte
+            // an unbracketed chat message must reach the modules once, and only once: the incoming chat hook is applied and reads the right text
             Platform.bus().subscribe(PacketEvent.class, new EventBus.Listener<PacketEvent>() {
                 @Override
                 public void on(PacketEvent event) {
@@ -72,7 +72,7 @@ public final class SmokeMarker {
                 }
             });
             new ClientHost().probeChat(CHAT_PROBE);
-            // INPUT : une touche tenue se lit tenue, relachee se lit relachee (les options existent des le menu, pas besoin de partie)
+            // INPUT: a held key reads as held, a released one as released (the options exist from the menu, no game needed)
             Host host = Platform.manager().host();
             if (host.capabilities().contains(Capability.INPUT)) {
                 host.hold(Key.JUMP, true);
@@ -80,7 +80,7 @@ public final class SmokeMarker {
                 host.hold(Key.JUMP, false);
                 inputOk = held && !host.isDown(Key.JUMP);
             }
-            // hors partie, chaque lecture de l'hote repond « rien » au lieu de lever : un module actif des le menu ne doit pas planter le jeu
+            // out of game, each host read answers "nothing" instead of throwing: a module active from the menu must not crash the game
             try {
                 idleOk = !host.inWorld() && host.player() == null && host.entities().isEmpty() && host.block(new BlockPos(0, 64, 0)) == null
                         && host.crosshairEntity() == null && host.crosshairBlock() == null && host.latencyMillis() == -1 && host.container() == null;
@@ -91,19 +91,19 @@ public final class SmokeMarker {
         stage = EXIT ? Stage.DRAW : Stage.DONE;
     }
 
-    /** Vrai quand la sonde attend qu'on la dessine : le mixin ne construit son moteur de rendu qu'alors. */
+    /** True when the probe is waiting to be drawn: the mixin builds its renderer only then. */
     public static boolean drawing() {
         return stage == Stage.DRAW && frames >= SETTLE_FRAMES;
     }
 
-    /** L'écran titre se dessine : une fois en mode smoke, la sonde dessine par-dessus. */
+    /** The title screen is drawn: in smoke mode, the probe draws on top, once. */
     public static void screenRendered(Renderer2D renderer) {
         if (!drawing()) return;
         plan = RenderProbe.draw(renderer);
         stage = Stage.VERIFY;
     }
 
-    /** L'image est complète, avant l'échange des tampons. Renvoie true quand le jeu doit s'arrêter. */
+    /** The frame is complete, before the buffer swap. Returns true when the game must stop. */
     public static boolean frameEnd(int framebufferWidth, int framebufferHeight) {
         if (stage == Stage.VERIFY) {
             stage = Stage.DONE;
@@ -117,7 +117,7 @@ public final class SmokeMarker {
         }
         if (stage == Stage.DRAW && ++frames > FRAME_LIMIT) {
             stage = Stage.DONE;
-            System.out.println(RENDER + "render timeout : la sonde n'a pas pu dessiner");
+            System.out.println(RENDER + "render timeout: the probe could not draw");
             System.out.flush();
             return true;
         }
@@ -125,20 +125,20 @@ public final class SmokeMarker {
     }
 
     /**
-     * Charge une a une les cibles de notre configuration de mixins : un mixin sur une classe que le menu n'a pas encore chargee
-     * n'est appliqué (ou ne rate) qu'à ce chargement, donc sans cela il échouerait en silence jusqu'à la partie.
+     * Loads one by one the targets of our mixin configuration: a mixin on a class the menu has not loaded yet
+     * is applied (or fails) only at that load, so without this it would fail silently until the game.
      */
-    @SuppressWarnings("deprecation")   // shortcut: seul acces public a la config deja chargee (Mixins.getConfigs() se vide des la selection) ; si Mixin le retire, la compilation le dit
+    @SuppressWarnings("deprecation")   // shortcut: only public access to the already loaded config (Mixins.getConfigs() empties as soon as it is selected); if Mixin removes it, compilation says so
     private static String mixinAudit() {
         List<String> targets = new ArrayList<String>();
         List<String> failed = new ArrayList<String>();
-        // cette surcharge rend l'objet deja enregistre pour ce nom ; celle qui prend une source de config en recree un, vide
+        // this overload returns the object already registered for that name; the one taking a config source creates a new, empty one
         targets.addAll(Config.create(MIXIN_CONFIG, MixinEnvironment.getDefaultEnvironment()).getConfig().getTargets());
         Collections.sort(targets);
         for (String target : targets) {
             try {
                 Class.forName(target, false, SmokeMarker.class.getClassLoader());
-            } catch (Throwable e) {   // une erreur d'application de mixin arrive en Error, pas en Exception
+            } catch (Throwable e) {   // a mixin application error arrives as an Error, not an Exception
                 failed.add(target + ":" + e.getClass().getSimpleName());
             }
         }

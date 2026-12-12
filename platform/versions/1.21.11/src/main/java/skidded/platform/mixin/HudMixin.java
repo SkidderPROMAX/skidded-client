@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import skidded.platform.Platform;
 import skidded.platform.render.GuiGraphicsRenderer2D;
 
-/** Mixin propre à 1.21.11 (noms Mojang) : fin du dessin du HUD du jeu, les modules dessinent par-dessus avec le moteur de rendu de la version. */
+/** Mixin specific to 1.21.11 (Mojang names): end of the game HUD drawing, modules draw on top with the version's renderer. */
 @Mixin(Gui.class)
 public abstract class HudMixin {
     @Inject(method = "render", at = @At("TAIL"))

@@ -13,14 +13,14 @@ import skidded.core.module.Supported;
 import skidded.core.module.Targets;
 
 /**
- * Frappe la cible visée au moment où le coup est critique : le joueur est en chute (ni au sol, ni dans l'eau, vitesse verticale vers le bas)
- * et la cible est sous le réticule à moins de critaura.range blocs. Avec critaura.jump, le module saute seul quand une cible est visée et
- * proche, pour enchaîner les critiques. Au moins critaura.delay ticks entre deux coups (12 : la jauge d'attaque de 1.9 se recharge en une
- * douzaine de ticks avec une épée).
+ * Hits the aimed target at the moment the hit is critical: the player is falling (not on the ground, not in water, vertical speed downward)
+ * and the target is under the crosshair within critaura.range blocks. With critaura.jump, the module jumps by itself when a target is aimed at and
+ * close, to chain criticals. At least critaura.delay ticks between two hits (12: the 1.9 attack cooldown recharges in about
+ * a dozen ticks with a sword).
  *
- * <p>Règle de version : avant 1.9 on peut sprinter et faire un critique ; depuis 1.9 le sprint l'empêche, donc le module attend alors que le
- * joueur ne sprinte pas. shortcut : l'échelle, la liane et la toile (qui annulent le critique) ne sont pas vues, et le délai est un nombre
- * de ticks fixe, pas la jauge réelle.
+ * <p>Version rule: before 1.9 you can sprint and land a critical; since 1.9 sprinting prevents it, so the module then waits for the
+ * player not to sprint. shortcut: ladders, vines and cobwebs (which cancel the critical) are not seen, and the delay is a fixed number
+ * of ticks, not the real cooldown.
  */
 @Supported(from = "1.8.9")
 public final class CritAura extends Module {

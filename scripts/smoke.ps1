@@ -1,9 +1,9 @@
-# Smoke test du client : lance `runClientGameTest` (src/gametest) sans jamais rester bloque par la boite de
-# dialogue de crash de Fabric, qui garde la JVM en vie. Sur crash ou depassement du delai, seul l'arbre des
-# process lance ici est tue. Log, captures et rapports de crash sont archives dans build/smoke/<nom>.
-# usage : scripts/smoke.ps1 [-Name standard] [-Sodium] [-SodiumVersion mc26.2-0.9.4-fabric] [-Vfp] [-Baritone] [-TimeoutSec 600]
-# -SodiumVersion implique -Sodium et ne change que le runtime, la compilation reste sur le pin du catalogue.
-# code de sortie : 0 vert, 1 rouge, 2 delai depasse
+# Client smoke test: runs `runClientGameTest` (src/gametest) without ever getting stuck on Fabric's crash dialog,
+# which keeps the JVM alive. On a crash or a timeout, only the process tree started here is killed. The log,
+# screenshots and crash reports are archived in build/smoke/<name>.
+# usage: scripts/smoke.ps1 [-Name standard] [-Sodium] [-SodiumVersion mc26.2-0.9.4-fabric] [-Vfp] [-Baritone] [-TimeoutSec 600]
+# -SodiumVersion implies -Sodium and only changes the runtime; compilation stays on the catalog pin.
+# exit code: 0 green, 1 red, 2 timeout
 param([string]$Name = "standard", [switch]$Sodium, [string]$SodiumVersion = "", [switch]$Vfp, [switch]$Baritone, [int]$TimeoutSec = 600)
 
 $root = Split-Path -Parent $PSScriptRoot
@@ -24,7 +24,7 @@ function Stop-Tree([int]$ProcessId) {
 
 $p = Start-Process -FilePath (Join-Path $root "gradlew.bat") -ArgumentList $gradleArgs -WorkingDirectory $root `
      -RedirectStandardOutput $log -RedirectStandardError "$log.err" -PassThru -WindowStyle Hidden
-$null = $p.Handle   # sans handle ouvert, ExitCode reste $null avec gradlew.bat et le verdict tomberait a tort a 1
+$null = $p.Handle   # without an open handle, ExitCode stays $null with gradlew.bat and the verdict would wrongly fall to 1
 $deadline = (Get-Date).AddSeconds($TimeoutSec); $verdict = $null
 while (-not $p.HasExited) {
     Start-Sleep -Seconds 3
@@ -38,5 +38,5 @@ $run = Join-Path $root "build\run\clientGameTest"
 Copy-Item (Join-Path $run "logs\latest.log") $ev -ErrorAction SilentlyContinue
 Copy-Item (Join-Path $run "screenshots\*.png") $ev -ErrorAction SilentlyContinue
 Copy-Item (Join-Path $run "crash-reports\*") $ev -ErrorAction SilentlyContinue
-"verdict=$verdict (0 vert, 1 rouge, 2 delai) : $ev" | Tee-Object -FilePath (Join-Path $ev "verdict.txt")
+"verdict=$verdict (0 green, 1 red, 2 timeout) : $ev" | Tee-Object -FilePath (Join-Path $ev "verdict.txt")
 exit $verdict

@@ -1,10 +1,10 @@
 {
   "version_schema": 1,
-  "fichier": "config.json : un objet. Un parametre absent prend son defaut ; une cle inconnue est signalee puis ignoree ; une valeur invalide fait refuser tout le fichier (l'ancienne config reste active).",
+  "fichier": "config.json: an object. A missing parameter takes its default; an unknown key is reported then ignored; an invalid value makes the whole file rejected (the previous config stays active).",
   "cles_speciales": {
-    "version_schema": "Obligatoire, vaut 1. Un schema plus recent que celui du client est refuse.",
-    "active_preset": "Nom du preset applique : \"base\" (aucun) ou une cle de presets.",
-    "presets": "Objet nom -> valeurs partielles. Un preset peut redefinir tout parametre sauf ceux marques global."
+    "version_schema": "Required, equals 1. A schema newer than the client's is rejected.",
+    "active_preset": "Name of the applied preset: \"base\" (none) or a key of presets.",
+    "presets": "Object name -> partial values. A preset can override any parameter except those marked global."
   },
   "parametres": [
     {
@@ -27,14 +27,14 @@
         "INSERT"
       ],
       "global": true,
-      "doc": "Touche qui active ou desactive le module (F1 a F12 ou INSERT : jamais saisies dans un champ de texte)."
+      "doc": "Key that toggles the module (F1 to F12 or INSERT: never typed into a text field)."
     },
     {
       "path": "hot_reload",
       "type": "booleen",
       "defaut": true,
       "global": true,
-      "doc": "Relit ce fichier des qu'il change sur le disque."
+      "doc": "Reloads this file as soon as it changes on disk."
     },
     {
       "path": "reload_poll_ticks",
@@ -43,7 +43,7 @@
       "min": 5,
       "max": 1200,
       "global": true,
-      "doc": "Delai entre deux verifications du fichier, en ticks du jeu (20 = 1 seconde)."
+      "doc": "Delay between two checks of the file, in game ticks (20 = 1 second)."
     },
     {
       "path": "safety/max_errors",
@@ -52,7 +52,7 @@
       "min": 1,
       "max": 20,
       "global": true,
-      "doc": "Exceptions de rendu tolerees avant que le module se coupe de lui-meme, jusqu'au prochain rechargement."
+      "doc": "Render exceptions tolerated before the module shuts itself off, until the next reload."
     },
     {
       "path": "performance/lod_distance",
@@ -60,7 +60,7 @@
       "defaut": 32,
       "min": 4,
       "max": 128,
-      "doc": "Au-dela de cette distance (blocs), l'avatar passe au modele basse definition."
+      "doc": "Beyond this distance (blocks), the avatar switches to the low-definition model."
     },
     {
       "path": "performance/aura_distance",
@@ -68,7 +68,7 @@
       "defaut": 64,
       "min": 4,
       "max": 128,
-      "doc": "Au-dela (blocs), les auras et les orbiteurs ne sont plus dessines."
+      "doc": "Beyond this distance (blocks), auras and orbiters are no longer drawn."
     },
     {
       "path": "performance/cull_distance",
@@ -76,7 +76,7 @@
       "defaut": 96,
       "min": 8,
       "max": 256,
-      "doc": "Au-dela (blocs), plus rien de l'avatar n'est dessine : seul le skybox reste."
+      "doc": "Beyond this distance (blocks), nothing of the avatar is drawn: only the skybox remains."
     },
     {
       "path": "performance/draw_call_budget",
@@ -84,7 +84,7 @@
       "defaut": 12,
       "min": 1,
       "max": 12,
-      "doc": "Appels de dessin au plus pour l'avatar complet (12 est le maximum garanti)."
+      "doc": "Maximum draw calls for the full avatar (12 is the guaranteed maximum)."
     },
     {
       "path": "performance/triangle_budget",
@@ -92,7 +92,7 @@
       "defaut": 4500,
       "min": 300,
       "max": 4500,
-      "doc": "Triangles au plus pour l'avatar complet (4500 est le maximum garanti)."
+      "doc": "Maximum triangles for the full avatar (4500 is the guaranteed maximum)."
     },
     {
       "path": "performance/max_particles",
@@ -100,19 +100,19 @@
       "defaut": 220,
       "min": 0,
       "max": 220,
-      "doc": "Particules simultanees au plus, tous effets confondus (0 = aucune, aucun cout)."
+      "doc": "Maximum simultaneous particles, all effects combined (0 = none, no cost)."
     },
     {
       "path": "avatar/enabled",
       "type": "booleen",
       "defaut": true,
-      "doc": "Remplace le modele du joueur par le modele du module."
+      "doc": "Replaces the player model with the module's model."
     },
     {
       "path": "avatar/model",
       "type": "texte",
       "defaut": "steve_grotesque_hd",
-      "doc": "Identifiant du modele (dossier model/)."
+      "doc": "Model identifier (model/ folder)."
     },
     {
       "path": "avatar/variant",
@@ -120,19 +120,19 @@
       "defaut": 0,
       "min": 0,
       "max": 7,
-      "doc": "Variante de l'atlas de textures (0 = atlas de base)."
+      "doc": "Texture atlas variant (0 = base atlas)."
     },
     {
       "path": "avatar/first_person",
       "type": "booleen",
       "defaut": true,
-      "doc": "Remplace aussi le bras vanilla en premiere personne."
+      "doc": "Also replaces the vanilla arm in first person."
     },
     {
       "path": "emotes/enabled",
       "type": "booleen",
       "defaut": true,
-      "doc": "Autorise les emotes."
+      "doc": "Allows emotes."
     },
     {
       "path": "emotes/blend_in",
@@ -140,7 +140,7 @@
       "defaut": 0.15,
       "min": 0,
       "max": 1,
-      "doc": "Fondu d'entree d'une animation, en secondes."
+      "doc": "Fade-in of an animation, in seconds."
     },
     {
       "path": "emotes/blend_out",
@@ -148,7 +148,7 @@
       "defaut": 0.2,
       "min": 0,
       "max": 1,
-      "doc": "Fondu de sortie d'une animation, en secondes."
+      "doc": "Fade-out of an animation, in seconds."
     },
     {
       "path": "emotes/easing",
@@ -163,19 +163,19 @@
         "expo_out",
         "back_out"
       ],
-      "doc": "Courbe des fondus entre animations."
+      "doc": "Easing curve of the fades between animations."
     },
     {
       "path": "cosmetics/enabled",
       "type": "booleen",
       "defaut": true,
-      "doc": "Affiche les cosmetiques (les huit emplacements)."
+      "doc": "Shows the cosmetics (the eight slots)."
     },
     {
       "path": "cosmetics/slots/head/enabled",
       "type": "booleen",
       "defaut": true,
-      "doc": "Affiche l'emplacement head."
+      "doc": "Shows the head slot."
     },
     {
       "path": "cosmetics/slots/head/variant",
@@ -183,13 +183,13 @@
       "defaut": 0,
       "min": 0,
       "max": 1,
-      "doc": "Variante de la piece de l'emplacement head (0 ou 1)."
+      "doc": "Variant of the piece in the head slot (0 or 1)."
     },
     {
       "path": "cosmetics/slots/back/enabled",
       "type": "booleen",
       "defaut": true,
-      "doc": "Affiche l'emplacement back."
+      "doc": "Shows the back slot."
     },
     {
       "path": "cosmetics/slots/back/variant",
@@ -197,13 +197,13 @@
       "defaut": 0,
       "min": 0,
       "max": 1,
-      "doc": "Variante de la piece de l'emplacement back (0 ou 1)."
+      "doc": "Variant of the piece in the back slot (0 or 1)."
     },
     {
       "path": "cosmetics/slots/chest/enabled",
       "type": "booleen",
       "defaut": true,
-      "doc": "Affiche l'emplacement chest."
+      "doc": "Shows the chest slot."
     },
     {
       "path": "cosmetics/slots/chest/variant",
@@ -211,13 +211,13 @@
       "defaut": 0,
       "min": 0,
       "max": 1,
-      "doc": "Variante de la piece de l'emplacement chest (0 ou 1)."
+      "doc": "Variant of the piece in the chest slot (0 or 1)."
     },
     {
       "path": "cosmetics/slots/ceinture.L/enabled",
       "type": "booleen",
       "defaut": true,
-      "doc": "Affiche l'emplacement ceinture.L."
+      "doc": "Shows the ceinture.L slot."
     },
     {
       "path": "cosmetics/slots/ceinture.L/variant",
@@ -225,13 +225,13 @@
       "defaut": 0,
       "min": 0,
       "max": 1,
-      "doc": "Variante de la piece de l'emplacement ceinture.L (0 ou 1)."
+      "doc": "Variant of the piece in the ceinture.L slot (0 or 1)."
     },
     {
       "path": "cosmetics/slots/ceinture.R/enabled",
       "type": "booleen",
       "defaut": true,
-      "doc": "Affiche l'emplacement ceinture.R."
+      "doc": "Shows the ceinture.R slot."
     },
     {
       "path": "cosmetics/slots/ceinture.R/variant",
@@ -239,13 +239,13 @@
       "defaut": 0,
       "min": 0,
       "max": 1,
-      "doc": "Variante de la piece de l'emplacement ceinture.R (0 ou 1)."
+      "doc": "Variant of the piece in the ceinture.R slot (0 or 1)."
     },
     {
       "path": "cosmetics/slots/main.L/enabled",
       "type": "booleen",
       "defaut": true,
-      "doc": "Affiche l'emplacement main.L."
+      "doc": "Shows the main.L slot."
     },
     {
       "path": "cosmetics/slots/main.L/variant",
@@ -253,13 +253,13 @@
       "defaut": 0,
       "min": 0,
       "max": 1,
-      "doc": "Variante de la piece de l'emplacement main.L (0 ou 1)."
+      "doc": "Variant of the piece in the main.L slot (0 or 1)."
     },
     {
       "path": "cosmetics/slots/main.R/enabled",
       "type": "booleen",
       "defaut": true,
-      "doc": "Affiche l'emplacement main.R."
+      "doc": "Shows the main.R slot."
     },
     {
       "path": "cosmetics/slots/main.R/variant",
@@ -267,13 +267,13 @@
       "defaut": 0,
       "min": 0,
       "max": 1,
-      "doc": "Variante de la piece de l'emplacement main.R (0 ou 1)."
+      "doc": "Variant of the piece in the main.R slot (0 or 1)."
     },
     {
       "path": "cosmetics/slots/pieds/enabled",
       "type": "booleen",
       "defaut": true,
-      "doc": "Affiche l'emplacement pieds."
+      "doc": "Shows the pieds slot."
     },
     {
       "path": "cosmetics/slots/pieds/variant",
@@ -281,13 +281,13 @@
       "defaut": 0,
       "min": 0,
       "max": 1,
-      "doc": "Variante de la piece de l'emplacement pieds (0 ou 1)."
+      "doc": "Variant of the piece in the pieds slot (0 or 1)."
     },
     {
       "path": "auras/ground_ring/enabled",
       "type": "booleen",
       "defaut": true,
-      "doc": "Affiche cette couche d'aura."
+      "doc": "Shows this aura layer."
     },
     {
       "path": "auras/ground_ring/intensity",
@@ -295,7 +295,7 @@
       "defaut": 0.6,
       "min": 0,
       "max": 1,
-      "doc": "Intensite de la couche (0 = invisible)."
+      "doc": "Intensity of the layer (0 = invisible)."
     },
     {
       "path": "auras/ground_ring/hue",
@@ -303,7 +303,7 @@
       "defaut": 280,
       "min": 0,
       "max": 360,
-      "doc": "Teinte HSL, en degres."
+      "doc": "HSL hue, in degrees."
     },
     {
       "path": "auras/ground_ring/saturation",
@@ -311,7 +311,7 @@
       "defaut": 0.9,
       "min": 0,
       "max": 1,
-      "doc": "Saturation HSL."
+      "doc": "HSL saturation."
     },
     {
       "path": "auras/ground_ring/lightness",
@@ -319,7 +319,7 @@
       "defaut": 0.6,
       "min": 0,
       "max": 1,
-      "doc": "Luminosite HSL."
+      "doc": "HSL lightness."
     },
     {
       "path": "auras/ground_ring/speed",
@@ -327,7 +327,7 @@
       "defaut": 0.5,
       "min": 0,
       "max": 4,
-      "doc": "Vitesse de rotation de la couche, en tours par seconde."
+      "doc": "Rotation speed of the layer, in turns per second."
     },
     {
       "path": "auras/ground_ring/direction",
@@ -337,13 +337,13 @@
         "cw",
         "ccw"
       ],
-      "doc": "Sens de rotation : cw (horaire) ou ccw (antihoraire)."
+      "doc": "Rotation direction: cw (clockwise) or ccw (counter-clockwise)."
     },
     {
       "path": "auras/body_veil/enabled",
       "type": "booleen",
       "defaut": true,
-      "doc": "Affiche cette couche d'aura."
+      "doc": "Shows this aura layer."
     },
     {
       "path": "auras/body_veil/intensity",
@@ -351,7 +351,7 @@
       "defaut": 0.35,
       "min": 0,
       "max": 1,
-      "doc": "Intensite de la couche (0 = invisible)."
+      "doc": "Intensity of the layer (0 = invisible)."
     },
     {
       "path": "auras/body_veil/hue",
@@ -359,7 +359,7 @@
       "defaut": 295,
       "min": 0,
       "max": 360,
-      "doc": "Teinte HSL, en degres."
+      "doc": "HSL hue, in degrees."
     },
     {
       "path": "auras/body_veil/saturation",
@@ -367,7 +367,7 @@
       "defaut": 0.8,
       "min": 0,
       "max": 1,
-      "doc": "Saturation HSL."
+      "doc": "HSL saturation."
     },
     {
       "path": "auras/body_veil/lightness",
@@ -375,7 +375,7 @@
       "defaut": 0.65,
       "min": 0,
       "max": 1,
-      "doc": "Luminosite HSL."
+      "doc": "HSL lightness."
     },
     {
       "path": "auras/body_veil/speed",
@@ -383,7 +383,7 @@
       "defaut": 0.3,
       "min": 0,
       "max": 4,
-      "doc": "Vitesse de rotation de la couche, en tours par seconde."
+      "doc": "Rotation speed of the layer, in turns per second."
     },
     {
       "path": "auras/body_veil/direction",
@@ -393,13 +393,13 @@
         "cw",
         "ccw"
       ],
-      "doc": "Sens de rotation : cw (horaire) ou ccw (antihoraire)."
+      "doc": "Rotation direction: cw (clockwise) or ccw (counter-clockwise)."
     },
     {
       "path": "auras/head_halo/enabled",
       "type": "booleen",
       "defaut": true,
-      "doc": "Affiche cette couche d'aura."
+      "doc": "Shows this aura layer."
     },
     {
       "path": "auras/head_halo/intensity",
@@ -407,7 +407,7 @@
       "defaut": 0.5,
       "min": 0,
       "max": 1,
-      "doc": "Intensite de la couche (0 = invisible)."
+      "doc": "Intensity of the layer (0 = invisible)."
     },
     {
       "path": "auras/head_halo/hue",
@@ -415,7 +415,7 @@
       "defaut": 265,
       "min": 0,
       "max": 360,
-      "doc": "Teinte HSL, en degres."
+      "doc": "HSL hue, in degrees."
     },
     {
       "path": "auras/head_halo/saturation",
@@ -423,7 +423,7 @@
       "defaut": 0.9,
       "min": 0,
       "max": 1,
-      "doc": "Saturation HSL."
+      "doc": "HSL saturation."
     },
     {
       "path": "auras/head_halo/lightness",
@@ -431,7 +431,7 @@
       "defaut": 0.7,
       "min": 0,
       "max": 1,
-      "doc": "Luminosite HSL."
+      "doc": "HSL lightness."
     },
     {
       "path": "auras/head_halo/speed",
@@ -439,7 +439,7 @@
       "defaut": 0.8,
       "min": 0,
       "max": 4,
-      "doc": "Vitesse de rotation de la couche, en tours par seconde."
+      "doc": "Rotation speed of the layer, in turns per second."
     },
     {
       "path": "auras/head_halo/direction",
@@ -449,13 +449,13 @@
         "cw",
         "ccw"
       ],
-      "doc": "Sens de rotation : cw (horaire) ou ccw (antihoraire)."
+      "doc": "Rotation direction: cw (clockwise) or ccw (counter-clockwise)."
     },
     {
       "path": "orbiters/enabled",
       "type": "booleen",
       "defaut": true,
-      "doc": "Affiche les orbiteurs."
+      "doc": "Shows the orbiters."
     },
     {
       "path": "orbiters/count",
@@ -463,7 +463,7 @@
       "defaut": 3,
       "min": 0,
       "max": 5,
-      "doc": "Nombre d'orbiteurs affiches (les n premiers de o1 a o5)."
+      "doc": "Number of orbiters shown (the first n of o1 to o5)."
     },
     {
       "path": "orbiters/o1/radius",
@@ -471,7 +471,7 @@
       "defaut": 0.9,
       "min": 0.3,
       "max": 3,
-      "doc": "Rayon de l'orbite, en blocs."
+      "doc": "Orbit radius, in blocks."
     },
     {
       "path": "orbiters/o1/height",
@@ -479,7 +479,7 @@
       "defaut": 1,
       "min": -0.5,
       "max": 2.5,
-      "doc": "Hauteur du centre de l'orbite au-dessus des pieds, en blocs."
+      "doc": "Height of the orbit center above the feet, in blocks."
     },
     {
       "path": "orbiters/o1/speed",
@@ -487,7 +487,7 @@
       "defaut": 1.5,
       "min": -12.6,
       "max": 12.6,
-      "doc": "Vitesse angulaire autour du joueur, en radians par seconde (negative : sens inverse)."
+      "doc": "Angular speed around the player, in radians per second (negative: reverse direction)."
     },
     {
       "path": "orbiters/o1/phase",
@@ -495,7 +495,7 @@
       "defaut": 0,
       "min": 0,
       "max": 360,
-      "doc": "Angle de depart, en degres."
+      "doc": "Starting angle, in degrees."
     },
     {
       "path": "orbiters/o1/scale",
@@ -503,7 +503,7 @@
       "defaut": 0.35,
       "min": 0.1,
       "max": 2,
-      "doc": "Echelle de la piece."
+      "doc": "Scale of the piece."
     },
     {
       "path": "orbiters/o1/spin",
@@ -511,7 +511,7 @@
       "defaut": 2,
       "min": -12.6,
       "max": 12.6,
-      "doc": "Rotation propre de la piece, en radians par seconde."
+      "doc": "Own rotation of the piece, in radians per second."
     },
     {
       "path": "orbiters/o1/path",
@@ -521,7 +521,7 @@
         "circle",
         "helix"
       ],
-      "doc": "Trajectoire : cercle ou helice."
+      "doc": "Path: circle or helix."
     },
     {
       "path": "orbiters/o1/helix_amplitude",
@@ -529,7 +529,7 @@
       "defaut": 0.4,
       "min": 0,
       "max": 1.5,
-      "doc": "Amplitude verticale de l'helice, en blocs (ignoree en cercle)."
+      "doc": "Vertical amplitude of the helix, in blocks (ignored for a circle)."
     },
     {
       "path": "orbiters/o1/trail",
@@ -537,7 +537,7 @@
       "defaut": 0.5,
       "min": 0,
       "max": 1,
-      "doc": "Longueur de la traine, proportionnelle a la vitesse (0 = aucune)."
+      "doc": "Trail length, proportional to speed (0 = none)."
     },
     {
       "path": "orbiters/o2/radius",
@@ -545,7 +545,7 @@
       "defaut": 0.9,
       "min": 0.3,
       "max": 3,
-      "doc": "Rayon de l'orbite, en blocs."
+      "doc": "Orbit radius, in blocks."
     },
     {
       "path": "orbiters/o2/height",
@@ -553,7 +553,7 @@
       "defaut": 1.3,
       "min": -0.5,
       "max": 2.5,
-      "doc": "Hauteur du centre de l'orbite au-dessus des pieds, en blocs."
+      "doc": "Height of the orbit center above the feet, in blocks."
     },
     {
       "path": "orbiters/o2/speed",
@@ -561,7 +561,7 @@
       "defaut": 1.5,
       "min": -12.6,
       "max": 12.6,
-      "doc": "Vitesse angulaire autour du joueur, en radians par seconde (negative : sens inverse)."
+      "doc": "Angular speed around the player, in radians per second (negative: reverse direction)."
     },
     {
       "path": "orbiters/o2/phase",
@@ -569,7 +569,7 @@
       "defaut": 120,
       "min": 0,
       "max": 360,
-      "doc": "Angle de depart, en degres."
+      "doc": "Starting angle, in degrees."
     },
     {
       "path": "orbiters/o2/scale",
@@ -577,7 +577,7 @@
       "defaut": 0.35,
       "min": 0.1,
       "max": 2,
-      "doc": "Echelle de la piece."
+      "doc": "Scale of the piece."
     },
     {
       "path": "orbiters/o2/spin",
@@ -585,7 +585,7 @@
       "defaut": 2,
       "min": -12.6,
       "max": 12.6,
-      "doc": "Rotation propre de la piece, en radians par seconde."
+      "doc": "Own rotation of the piece, in radians per second."
     },
     {
       "path": "orbiters/o2/path",
@@ -595,7 +595,7 @@
         "circle",
         "helix"
       ],
-      "doc": "Trajectoire : cercle ou helice."
+      "doc": "Path: circle or helix."
     },
     {
       "path": "orbiters/o2/helix_amplitude",
@@ -603,7 +603,7 @@
       "defaut": 0.4,
       "min": 0,
       "max": 1.5,
-      "doc": "Amplitude verticale de l'helice, en blocs (ignoree en cercle)."
+      "doc": "Vertical amplitude of the helix, in blocks (ignored for a circle)."
     },
     {
       "path": "orbiters/o2/trail",
@@ -611,7 +611,7 @@
       "defaut": 0.5,
       "min": 0,
       "max": 1,
-      "doc": "Longueur de la traine, proportionnelle a la vitesse (0 = aucune)."
+      "doc": "Trail length, proportional to speed (0 = none)."
     },
     {
       "path": "orbiters/o3/radius",
@@ -619,7 +619,7 @@
       "defaut": 0.9,
       "min": 0.3,
       "max": 3,
-      "doc": "Rayon de l'orbite, en blocs."
+      "doc": "Orbit radius, in blocks."
     },
     {
       "path": "orbiters/o3/height",
@@ -627,7 +627,7 @@
       "defaut": 0.7,
       "min": -0.5,
       "max": 2.5,
-      "doc": "Hauteur du centre de l'orbite au-dessus des pieds, en blocs."
+      "doc": "Height of the orbit center above the feet, in blocks."
     },
     {
       "path": "orbiters/o3/speed",
@@ -635,7 +635,7 @@
       "defaut": 1.5,
       "min": -12.6,
       "max": 12.6,
-      "doc": "Vitesse angulaire autour du joueur, en radians par seconde (negative : sens inverse)."
+      "doc": "Angular speed around the player, in radians per second (negative: reverse direction)."
     },
     {
       "path": "orbiters/o3/phase",
@@ -643,7 +643,7 @@
       "defaut": 240,
       "min": 0,
       "max": 360,
-      "doc": "Angle de depart, en degres."
+      "doc": "Starting angle, in degrees."
     },
     {
       "path": "orbiters/o3/scale",
@@ -651,7 +651,7 @@
       "defaut": 0.35,
       "min": 0.1,
       "max": 2,
-      "doc": "Echelle de la piece."
+      "doc": "Scale of the piece."
     },
     {
       "path": "orbiters/o3/spin",
@@ -659,7 +659,7 @@
       "defaut": 2,
       "min": -12.6,
       "max": 12.6,
-      "doc": "Rotation propre de la piece, en radians par seconde."
+      "doc": "Own rotation of the piece, in radians per second."
     },
     {
       "path": "orbiters/o3/path",
@@ -669,7 +669,7 @@
         "circle",
         "helix"
       ],
-      "doc": "Trajectoire : cercle ou helice."
+      "doc": "Path: circle or helix."
     },
     {
       "path": "orbiters/o3/helix_amplitude",
@@ -677,7 +677,7 @@
       "defaut": 0.4,
       "min": 0,
       "max": 1.5,
-      "doc": "Amplitude verticale de l'helice, en blocs (ignoree en cercle)."
+      "doc": "Vertical amplitude of the helix, in blocks (ignored for a circle)."
     },
     {
       "path": "orbiters/o3/trail",
@@ -685,7 +685,7 @@
       "defaut": 0.5,
       "min": 0,
       "max": 1,
-      "doc": "Longueur de la traine, proportionnelle a la vitesse (0 = aucune)."
+      "doc": "Trail length, proportional to speed (0 = none)."
     },
     {
       "path": "orbiters/o4/radius",
@@ -693,7 +693,7 @@
       "defaut": 0.9,
       "min": 0.3,
       "max": 3,
-      "doc": "Rayon de l'orbite, en blocs."
+      "doc": "Orbit radius, in blocks."
     },
     {
       "path": "orbiters/o4/height",
@@ -701,7 +701,7 @@
       "defaut": 1.6,
       "min": -0.5,
       "max": 2.5,
-      "doc": "Hauteur du centre de l'orbite au-dessus des pieds, en blocs."
+      "doc": "Height of the orbit center above the feet, in blocks."
     },
     {
       "path": "orbiters/o4/speed",
@@ -709,7 +709,7 @@
       "defaut": 1.5,
       "min": -12.6,
       "max": 12.6,
-      "doc": "Vitesse angulaire autour du joueur, en radians par seconde (negative : sens inverse)."
+      "doc": "Angular speed around the player, in radians per second (negative: reverse direction)."
     },
     {
       "path": "orbiters/o4/phase",
@@ -717,7 +717,7 @@
       "defaut": 60,
       "min": 0,
       "max": 360,
-      "doc": "Angle de depart, en degres."
+      "doc": "Starting angle, in degrees."
     },
     {
       "path": "orbiters/o4/scale",
@@ -725,7 +725,7 @@
       "defaut": 0.35,
       "min": 0.1,
       "max": 2,
-      "doc": "Echelle de la piece."
+      "doc": "Scale of the piece."
     },
     {
       "path": "orbiters/o4/spin",
@@ -733,7 +733,7 @@
       "defaut": 2,
       "min": -12.6,
       "max": 12.6,
-      "doc": "Rotation propre de la piece, en radians par seconde."
+      "doc": "Own rotation of the piece, in radians per second."
     },
     {
       "path": "orbiters/o4/path",
@@ -743,7 +743,7 @@
         "circle",
         "helix"
       ],
-      "doc": "Trajectoire : cercle ou helice."
+      "doc": "Path: circle or helix."
     },
     {
       "path": "orbiters/o4/helix_amplitude",
@@ -751,7 +751,7 @@
       "defaut": 0.4,
       "min": 0,
       "max": 1.5,
-      "doc": "Amplitude verticale de l'helice, en blocs (ignoree en cercle)."
+      "doc": "Vertical amplitude of the helix, in blocks (ignored for a circle)."
     },
     {
       "path": "orbiters/o4/trail",
@@ -759,7 +759,7 @@
       "defaut": 0.5,
       "min": 0,
       "max": 1,
-      "doc": "Longueur de la traine, proportionnelle a la vitesse (0 = aucune)."
+      "doc": "Trail length, proportional to speed (0 = none)."
     },
     {
       "path": "orbiters/o5/radius",
@@ -767,7 +767,7 @@
       "defaut": 0.9,
       "min": 0.3,
       "max": 3,
-      "doc": "Rayon de l'orbite, en blocs."
+      "doc": "Orbit radius, in blocks."
     },
     {
       "path": "orbiters/o5/height",
@@ -775,7 +775,7 @@
       "defaut": 0.4,
       "min": -0.5,
       "max": 2.5,
-      "doc": "Hauteur du centre de l'orbite au-dessus des pieds, en blocs."
+      "doc": "Height of the orbit center above the feet, in blocks."
     },
     {
       "path": "orbiters/o5/speed",
@@ -783,7 +783,7 @@
       "defaut": 1.5,
       "min": -12.6,
       "max": 12.6,
-      "doc": "Vitesse angulaire autour du joueur, en radians par seconde (negative : sens inverse)."
+      "doc": "Angular speed around the player, in radians per second (negative: reverse direction)."
     },
     {
       "path": "orbiters/o5/phase",
@@ -791,7 +791,7 @@
       "defaut": 180,
       "min": 0,
       "max": 360,
-      "doc": "Angle de depart, en degres."
+      "doc": "Starting angle, in degrees."
     },
     {
       "path": "orbiters/o5/scale",
@@ -799,7 +799,7 @@
       "defaut": 0.35,
       "min": 0.1,
       "max": 2,
-      "doc": "Echelle de la piece."
+      "doc": "Scale of the piece."
     },
     {
       "path": "orbiters/o5/spin",
@@ -807,7 +807,7 @@
       "defaut": 2,
       "min": -12.6,
       "max": 12.6,
-      "doc": "Rotation propre de la piece, en radians par seconde."
+      "doc": "Own rotation of the piece, in radians per second."
     },
     {
       "path": "orbiters/o5/path",
@@ -817,7 +817,7 @@
         "circle",
         "helix"
       ],
-      "doc": "Trajectoire : cercle ou helice."
+      "doc": "Path: circle or helix."
     },
     {
       "path": "orbiters/o5/helix_amplitude",
@@ -825,7 +825,7 @@
       "defaut": 0.4,
       "min": 0,
       "max": 1.5,
-      "doc": "Amplitude verticale de l'helice, en blocs (ignoree en cercle)."
+      "doc": "Vertical amplitude of the helix, in blocks (ignored for a circle)."
     },
     {
       "path": "orbiters/o5/trail",
@@ -833,13 +833,13 @@
       "defaut": 0.5,
       "min": 0,
       "max": 1,
-      "doc": "Longueur de la traine, proportionnelle a la vitesse (0 = aucune)."
+      "doc": "Trail length, proportional to speed (0 = none)."
     },
     {
       "path": "hit_fx/enabled",
       "type": "booleen",
       "defaut": true,
-      "doc": "Affiche les effets d'impact (a l'attaque et aux degats recus)."
+      "doc": "Shows the hit effects (when attacking and when taking damage)."
     },
     {
       "path": "hit_fx/shake",
@@ -847,13 +847,13 @@
       "defaut": 0.08,
       "min": 0,
       "max": 0.3,
-      "doc": "Amplitude de la secousse a l'impact, en blocs."
+      "doc": "Amplitude of the shake on impact, in blocks."
     },
     {
       "path": "hit_fx/normal/enabled",
       "type": "booleen",
       "defaut": true,
-      "doc": "Affiche un coup normal."
+      "doc": "Shows a normal hit."
     },
     {
       "path": "hit_fx/normal/intensity",
@@ -861,7 +861,7 @@
       "defaut": 0.8,
       "min": 0,
       "max": 1,
-      "doc": "Intensite de un coup normal (0 = aucun effet, aucun cout)."
+      "doc": "Intensity of a normal hit (0 = no effect, no cost)."
     },
     {
       "path": "hit_fx/normal/hue",
@@ -869,7 +869,7 @@
       "defaut": 0,
       "min": 0,
       "max": 360,
-      "doc": "Teinte HSL, en degres."
+      "doc": "HSL hue, in degrees."
     },
     {
       "path": "hit_fx/normal/saturation",
@@ -877,7 +877,7 @@
       "defaut": 0,
       "min": 0,
       "max": 1,
-      "doc": "Saturation HSL."
+      "doc": "HSL saturation."
     },
     {
       "path": "hit_fx/normal/lightness",
@@ -885,7 +885,7 @@
       "defaut": 1,
       "min": 0,
       "max": 1,
-      "doc": "Luminosite HSL."
+      "doc": "HSL lightness."
     },
     {
       "path": "hit_fx/normal/duration",
@@ -893,7 +893,7 @@
       "defaut": 0.35,
       "min": 0.05,
       "max": 3,
-      "doc": "Duree de un coup normal, en secondes."
+      "doc": "Duration of a normal hit, in seconds."
     },
     {
       "path": "hit_fx/normal/density",
@@ -901,13 +901,13 @@
       "defaut": 0.5,
       "min": 0,
       "max": 1,
-      "doc": "Densite de particules de un coup normal (0 = aucune)."
+      "doc": "Particle density of a normal hit (0 = none)."
     },
     {
       "path": "hit_fx/critical/enabled",
       "type": "booleen",
       "defaut": true,
-      "doc": "Affiche un coup critique."
+      "doc": "Shows a critical hit."
     },
     {
       "path": "hit_fx/critical/intensity",
@@ -915,7 +915,7 @@
       "defaut": 1,
       "min": 0,
       "max": 1,
-      "doc": "Intensite de un coup critique (0 = aucun effet, aucun cout)."
+      "doc": "Intensity of a critical hit (0 = no effect, no cost)."
     },
     {
       "path": "hit_fx/critical/hue",
@@ -923,7 +923,7 @@
       "defaut": 45,
       "min": 0,
       "max": 360,
-      "doc": "Teinte HSL, en degres."
+      "doc": "HSL hue, in degrees."
     },
     {
       "path": "hit_fx/critical/saturation",
@@ -931,7 +931,7 @@
       "defaut": 1,
       "min": 0,
       "max": 1,
-      "doc": "Saturation HSL."
+      "doc": "HSL saturation."
     },
     {
       "path": "hit_fx/critical/lightness",
@@ -939,7 +939,7 @@
       "defaut": 0.55,
       "min": 0,
       "max": 1,
-      "doc": "Luminosite HSL."
+      "doc": "HSL lightness."
     },
     {
       "path": "hit_fx/critical/duration",
@@ -947,7 +947,7 @@
       "defaut": 0.5,
       "min": 0.05,
       "max": 3,
-      "doc": "Duree de un coup critique, en secondes."
+      "doc": "Duration of a critical hit, in seconds."
     },
     {
       "path": "hit_fx/critical/density",
@@ -955,13 +955,13 @@
       "defaut": 0.8,
       "min": 0,
       "max": 1,
-      "doc": "Densite de particules de un coup critique (0 = aucune)."
+      "doc": "Particle density of a critical hit (0 = none)."
     },
     {
       "path": "hit_fx/blocked/enabled",
       "type": "booleen",
       "defaut": true,
-      "doc": "Affiche un coup pare."
+      "doc": "Shows a blocked hit."
     },
     {
       "path": "hit_fx/blocked/intensity",
@@ -969,7 +969,7 @@
       "defaut": 0.6,
       "min": 0,
       "max": 1,
-      "doc": "Intensite de un coup pare (0 = aucun effet, aucun cout)."
+      "doc": "Intensity of a blocked hit (0 = no effect, no cost)."
     },
     {
       "path": "hit_fx/blocked/hue",
@@ -977,7 +977,7 @@
       "defaut": 200,
       "min": 0,
       "max": 360,
-      "doc": "Teinte HSL, en degres."
+      "doc": "HSL hue, in degrees."
     },
     {
       "path": "hit_fx/blocked/saturation",
@@ -985,7 +985,7 @@
       "defaut": 0.6,
       "min": 0,
       "max": 1,
-      "doc": "Saturation HSL."
+      "doc": "HSL saturation."
     },
     {
       "path": "hit_fx/blocked/lightness",
@@ -993,7 +993,7 @@
       "defaut": 0.6,
       "min": 0,
       "max": 1,
-      "doc": "Luminosite HSL."
+      "doc": "HSL lightness."
     },
     {
       "path": "hit_fx/blocked/duration",
@@ -1001,7 +1001,7 @@
       "defaut": 0.25,
       "min": 0.05,
       "max": 3,
-      "doc": "Duree de un coup pare, en secondes."
+      "doc": "Duration of a blocked hit, in seconds."
     },
     {
       "path": "hit_fx/blocked/density",
@@ -1009,19 +1009,19 @@
       "defaut": 0.3,
       "min": 0,
       "max": 1,
-      "doc": "Densite de particules de un coup pare (0 = aucune)."
+      "doc": "Particle density of a blocked hit (0 = none)."
     },
     {
       "path": "walk_fx/enabled",
       "type": "booleen",
       "defaut": true,
-      "doc": "Affiche les effets de marche."
+      "doc": "Shows the walking effects."
     },
     {
       "path": "walk_fx/dust/enabled",
       "type": "booleen",
       "defaut": true,
-      "doc": "Affiche la poussiere au contact du pied."
+      "doc": "Shows the dust on foot contact."
     },
     {
       "path": "walk_fx/dust/intensity",
@@ -1029,7 +1029,7 @@
       "defaut": 0.5,
       "min": 0,
       "max": 1,
-      "doc": "Intensite de la poussiere au contact du pied (0 = aucun effet, aucun cout)."
+      "doc": "Intensity of the dust on foot contact (0 = no effect, no cost)."
     },
     {
       "path": "walk_fx/dust/hue",
@@ -1037,7 +1037,7 @@
       "defaut": 35,
       "min": 0,
       "max": 360,
-      "doc": "Teinte HSL, en degres."
+      "doc": "HSL hue, in degrees."
     },
     {
       "path": "walk_fx/dust/saturation",
@@ -1045,7 +1045,7 @@
       "defaut": 0.2,
       "min": 0,
       "max": 1,
-      "doc": "Saturation HSL."
+      "doc": "HSL saturation."
     },
     {
       "path": "walk_fx/dust/lightness",
@@ -1053,7 +1053,7 @@
       "defaut": 0.6,
       "min": 0,
       "max": 1,
-      "doc": "Luminosite HSL."
+      "doc": "HSL lightness."
     },
     {
       "path": "walk_fx/dust/duration",
@@ -1061,7 +1061,7 @@
       "defaut": 0.6,
       "min": 0.05,
       "max": 3,
-      "doc": "Duree de la poussiere au contact du pied, en secondes."
+      "doc": "Duration of the dust on foot contact, in seconds."
     },
     {
       "path": "walk_fx/dust/density",
@@ -1069,13 +1069,13 @@
       "defaut": 0.4,
       "min": 0,
       "max": 1,
-      "doc": "Densite de particules de la poussiere au contact du pied (0 = aucune)."
+      "doc": "Particle density of the dust on foot contact (0 = none)."
     },
     {
       "path": "walk_fx/sole_trail/enabled",
       "type": "booleen",
       "defaut": true,
-      "doc": "Affiche la traine de semelle."
+      "doc": "Shows the sole trail."
     },
     {
       "path": "walk_fx/sole_trail/intensity",
@@ -1083,7 +1083,7 @@
       "defaut": 0.5,
       "min": 0,
       "max": 1,
-      "doc": "Intensite de la traine de semelle (0 = aucun effet, aucun cout)."
+      "doc": "Intensity of the sole trail (0 = no effect, no cost)."
     },
     {
       "path": "walk_fx/sole_trail/hue",
@@ -1091,7 +1091,7 @@
       "defaut": 280,
       "min": 0,
       "max": 360,
-      "doc": "Teinte HSL, en degres."
+      "doc": "HSL hue, in degrees."
     },
     {
       "path": "walk_fx/sole_trail/saturation",
@@ -1099,7 +1099,7 @@
       "defaut": 0.9,
       "min": 0,
       "max": 1,
-      "doc": "Saturation HSL."
+      "doc": "HSL saturation."
     },
     {
       "path": "walk_fx/sole_trail/lightness",
@@ -1107,7 +1107,7 @@
       "defaut": 0.6,
       "min": 0,
       "max": 1,
-      "doc": "Luminosite HSL."
+      "doc": "HSL lightness."
     },
     {
       "path": "walk_fx/sole_trail/duration",
@@ -1115,7 +1115,7 @@
       "defaut": 0.8,
       "min": 0.05,
       "max": 3,
-      "doc": "Duree de la traine de semelle, en secondes."
+      "doc": "Duration of the sole trail, in seconds."
     },
     {
       "path": "walk_fx/sole_trail/density",
@@ -1123,13 +1123,13 @@
       "defaut": 0.5,
       "min": 0,
       "max": 1,
-      "doc": "Densite de particules de la traine de semelle (0 = aucune)."
+      "doc": "Particle density of the sole trail (0 = none)."
     },
     {
       "path": "walk_fx/water_splash/enabled",
       "type": "booleen",
       "defaut": true,
-      "doc": "Affiche l'eclaboussure dans l'eau."
+      "doc": "Shows the splash in water."
     },
     {
       "path": "walk_fx/water_splash/intensity",
@@ -1137,7 +1137,7 @@
       "defaut": 0.7,
       "min": 0,
       "max": 1,
-      "doc": "Intensite de l'eclaboussure dans l'eau (0 = aucun effet, aucun cout)."
+      "doc": "Intensity of the splash in water (0 = no effect, no cost)."
     },
     {
       "path": "walk_fx/water_splash/hue",
@@ -1145,7 +1145,7 @@
       "defaut": 200,
       "min": 0,
       "max": 360,
-      "doc": "Teinte HSL, en degres."
+      "doc": "HSL hue, in degrees."
     },
     {
       "path": "walk_fx/water_splash/saturation",
@@ -1153,7 +1153,7 @@
       "defaut": 0.8,
       "min": 0,
       "max": 1,
-      "doc": "Saturation HSL."
+      "doc": "HSL saturation."
     },
     {
       "path": "walk_fx/water_splash/lightness",
@@ -1161,7 +1161,7 @@
       "defaut": 0.7,
       "min": 0,
       "max": 1,
-      "doc": "Luminosite HSL."
+      "doc": "HSL lightness."
     },
     {
       "path": "walk_fx/water_splash/duration",
@@ -1169,7 +1169,7 @@
       "defaut": 0.5,
       "min": 0.05,
       "max": 3,
-      "doc": "Duree de l'eclaboussure dans l'eau, en secondes."
+      "doc": "Duration of the splash in water, in seconds."
     },
     {
       "path": "walk_fx/water_splash/density",
@@ -1177,13 +1177,13 @@
       "defaut": 0.6,
       "min": 0,
       "max": 1,
-      "doc": "Densite de particules de l'eclaboussure dans l'eau (0 = aucune)."
+      "doc": "Particle density of the splash in water (0 = none)."
     },
     {
       "path": "walk_fx/block_particles/enabled",
       "type": "booleen",
       "defaut": true,
-      "doc": "Affiche les particules du bloc sous les pieds."
+      "doc": "Shows the particles of the block under the feet."
     },
     {
       "path": "walk_fx/block_particles/intensity",
@@ -1191,7 +1191,7 @@
       "defaut": 0.5,
       "min": 0,
       "max": 1,
-      "doc": "Intensite de les particules du bloc sous les pieds (0 = aucun effet, aucun cout)."
+      "doc": "Intensity of the particles of the block under the feet (0 = no effect, no cost)."
     },
     {
       "path": "walk_fx/block_particles/duration",
@@ -1199,7 +1199,7 @@
       "defaut": 0.6,
       "min": 0.05,
       "max": 3,
-      "doc": "Duree de les particules du bloc sous les pieds, en secondes."
+      "doc": "Duration of the particles of the block under the feet, in seconds."
     },
     {
       "path": "walk_fx/block_particles/density",
@@ -1207,13 +1207,13 @@
       "defaut": 0.5,
       "min": 0,
       "max": 1,
-      "doc": "Densite de particules de les particules du bloc sous les pieds (0 = aucune)."
+      "doc": "Particle density of the particles of the block under the feet (0 = none)."
     },
     {
       "path": "skybox/enabled",
       "type": "booleen",
       "defaut": true,
-      "doc": "Remplace le ciel."
+      "doc": "Replaces the sky."
     },
     {
       "path": "skybox/mood",
@@ -1224,7 +1224,7 @@
         "painted_storm",
         "night_city"
       ],
-      "doc": "Ambiance : nebuleuse, tempete peinte ou ville de nuit."
+      "doc": "Mood: nebula, painted storm or night city."
     },
     {
       "path": "skybox/format",
@@ -1234,7 +1234,7 @@
         "cubemap",
         "equirect"
       ],
-      "doc": "Source du ciel : cubemap 6 x 1024 ou equirectangulaire 4096 x 2048."
+      "doc": "Sky source: cubemap 6 x 1024 or equirectangular 4096 x 2048."
     },
     {
       "path": "skybox/fade_seconds",
@@ -1242,7 +1242,7 @@
       "defaut": 2,
       "min": 0,
       "max": 10,
-      "doc": "Duree du fondu entre deux ambiances, en secondes."
+      "doc": "Duration of the fade between two moods, in seconds."
     },
     {
       "path": "skybox/rotation",
@@ -1250,7 +1250,7 @@
       "defaut": 0.004,
       "min": 0,
       "max": 0.02,
-      "doc": "Rotation lente du ciel, en radians par seconde."
+      "doc": "Slow rotation of the sky, in radians per second."
     },
     {
       "path": "skybox/sync_aura",
@@ -1262,7 +1262,7 @@
         "body_veil",
         "head_halo"
       ],
-      "doc": "Reprend la couleur de cette couche d'aura (off = couleur propre a l'ambiance)."
+      "doc": "Takes the color of this aura layer (off = the mood's own color)."
     }
   ]
 }

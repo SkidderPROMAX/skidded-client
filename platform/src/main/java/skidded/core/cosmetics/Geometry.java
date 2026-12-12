@@ -8,20 +8,20 @@ import java.util.Map;
 import skidded.core.json.Json;
 
 /**
- * La géométrie d'un modèle, format JSON de type Bedrock (« skidded-geo/1 ») :
+ * The geometry of a model, Bedrock-style JSON format ("skidded-geo/1"):
  * <pre>
  * { "format": "skidded-geo/1", "texture_size": [128, 128],
  *   "bones": [ { "name": "head", "parent": "neck", "pivot": [0, 26, 0] }, ... ],
  *   "cubes": [ { "bone": "head", "origin": [-5, 26, -5], "size": [10, 10, 10], "uv": [0, 0],
  *                "rotation": [0, 0, 0], "pivot": [0, 31, 0], "inflate": 0, "detail": false }, ... ] }
  * </pre>
- * Conventions : unités de pixels (16 = un bloc), Y vers le haut, l'avatar regarde vers +Z, sa gauche est du côté +X ; origin est le coin
- * minimal du cube. Les faces portent le nom de la direction qu'elles regardent : north (-Z, dos), south (+Z, face), east (+X, côté gauche),
- * west (-X, côté droit), up, down. « uv » est soit [u, v] (dépliage de boîte comme la peau vanilla : dessus et dessous sur la première
- * ligne, west, south, east, north sur la seconde), soit un objet par face { "south": [u, v, largeur, hauteur], ... } où une face absente
- * n'est pas générée ; v compte vers le bas depuis le haut de la texture. rotation : degrés, appliquée X puis Y puis Z autour de pivot
- * (le centre du cube par défaut) ; inflate grossit le cube de chaque côté sans toucher aux uv ; detail marque un cube absent du modèle
- * basse définition. Un os n'a ni rotation ni échelle au repos : l'animation seule les donne.
+ * Conventions: pixel units (16 = one block), Y up, the avatar faces +Z, its left is on the +X side; origin is the minimal corner
+ * of the cube. Faces are named after the direction they face: north (-Z, back), south (+Z, front), east (+X, left side),
+ * west (-X, right side), up, down. "uv" is either [u, v] (box unfolding like the vanilla skin: top and bottom on the first
+ * row, west, south, east, north on the second), or an object per face { "south": [u, v, width, height], ... } where an absent face
+ * is not generated; v counts downward from the top of the texture. rotation: degrees, applied X then Y then Z around pivot
+ * (the cube center by default); inflate grows the cube on every side without touching the uv; detail marks a cube absent from the
+ * low-definition model. A bone has no rotation or scale at rest: only animation provides them.
  */
 public final class Geometry {
     public static final String FORMAT = "skidded-geo/1";
@@ -31,7 +31,7 @@ public final class Geometry {
     static final int NORTH = 0, SOUTH = 1, EAST = 2, WEST = 3, UP = 4, DOWN = 5;
     static final String[] FACES = {"north", "south", "east", "west", "up", "down"};
     private static final String BONE_NAME = "[a-z][a-z0-9_]*(\\.[LR])?";
-    private static final float LIMIT = MAX_TEXTURE;   // coordonnées, tailles et uv : de quoi couvrir la plus grande texture
+    private static final float LIMIT = MAX_TEXTURE;   // coordinates, sizes and uv: enough to cover the largest texture
     private static final float EPSILON = 1e-4f;
 
     static final class Cube {
@@ -42,7 +42,7 @@ public final class Geometry {
         float[] pivot;
         float inflate;
         boolean detail;
-        final float[][] rect = new float[6][];   // [u, v, largeur, hauteur] en pixels de texture, null : face absente
+        final float[][] rect = new float[6][];   // [u, v, width, height] in texture pixels, null: face absent
 
         int triangles() {
             int n = 0;
@@ -54,7 +54,7 @@ public final class Geometry {
     }
 
     public static final class Result {
-        /** null si le fichier a au moins une erreur. */
+        /** null if the file has at least one error. */
         public final Geometry geometry;
         public final List<Issue> issues;
 
@@ -96,7 +96,7 @@ public final class Geometry {
         return boneNames[bone];
     }
 
-    /** Triangles du modèle à ce niveau de détail : 0 = complet, 1 = sans les cubes « detail ». */
+    /** Triangles of the model at this level of detail: 0 = full, 1 = without the "detail" cubes. */
     public int triangles(int lod) {
         int n = 0;
         for (Cube c : cubes) {
@@ -105,7 +105,7 @@ public final class Geometry {
         return n;
     }
 
-    // --- lecture et validation
+    // --- reading and validation
 
     public static Result parse(String text) {
         List<Issue> issues = new ArrayList<Issue>();
@@ -179,7 +179,7 @@ public final class Geometry {
         int[] size = {1, 1};
         for (int i = 0; ok && i < 2; i++) {
             double d = Json.num(list.get(i), Double.NaN);
-            ok = d == Math.rint(d) && d >= 1 && d <= MAX_TEXTURE;   // NaN échoue aussi
+            ok = d == Math.rint(d) && d >= 1 && d <= MAX_TEXTURE;   // NaN fails too
             if (ok) size[i] = (int) d;
         }
         if (ok) return size;
@@ -229,7 +229,7 @@ public final class Geometry {
             cube.rect[EAST] = new float[] {o[0] + sz + sx, o[1] + sz, sz, sy};
             cube.rect[NORTH] = new float[] {o[0] + 2 * sz + sx, o[1] + sz, sx, sy};
             for (int f = 0; f < 6; f++) {
-                if (cube.rect[f][2] <= 0 || cube.rect[f][3] <= 0) cube.rect[f] = null;   // la face d'un plan n'a pas d'épaisseur
+                if (cube.rect[f][2] <= 0 || cube.rect[f][3] <= 0) cube.rect[f] = null;   // the face of a plane has no thickness
             }
         } else if (uv instanceof Map) {
             Map<String, Object> faces = Json.obj(uv);
@@ -265,13 +265,13 @@ public final class Geometry {
         return -1;
     }
 
-    /** Comme vec, pour une valeur obligatoire : absente ou invalide, une erreur et des zéros. */
+    /** Like vec, for a mandatory value: absent or invalid, an error and zeros. */
     private static float[] required(Object v, int n, String where, List<Issue> issues) {
         float[] out = vec(v, n, where, issues, null);
         return out == null ? new float[n] : out;
     }
 
-    /** n nombres finis de valeur absolue au plus 4096 ; absent : fallback (null : une erreur « absent ») ; invalide : une erreur et fallback. */
+    /** n finite numbers of absolute value at most 4096; absent: fallback (null: an "absent" error); invalid: an error and fallback. */
     private static float[] vec(Object v, int n, String where, List<Issue> issues, float[] fallback) {
         if (v == null) {
             if (fallback == null) issues.add(new Issue(true, where, "absent"));

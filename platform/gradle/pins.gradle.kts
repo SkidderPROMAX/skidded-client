@@ -1,7 +1,7 @@
-// Épingle la chaîne d'outils d'une version : le SHA-256 de chaque jar listé dans extra["pins"]
-// (group:artifact:version[:classifier]) doit figurer dans versions/<mc>/pins.sha256, une ligne "<sha256>  <coordonnées>".
-// Détecte un jar republié sous les mêmes coordonnées, ou altéré. Un build à froid échoue si le Maven a purgé le jar.
-// Appliqué par chaque build.*.gradle.kts, après extra["pins"] = listOf(...).
+// Pins the toolchain of a version: the SHA-256 of each jar listed in extra["pins"]
+// (group:artifact:version[:classifier]) must appear in versions/<mc>/pins.sha256, one line "<sha256>  <coordinates>".
+// Detects a jar republished under the same coordinates, or tampered with. A cold build fails if the Maven purged the jar.
+// Applied by each build.*.gradle.kts, after extra["pins"] = listOf(...).
 import java.security.MessageDigest
 
 @Suppress("UNCHECKED_CAST")
@@ -12,10 +12,10 @@ pinned.isTransitive = false
 
 val verifyPins = tasks.register("verifyPins") {
     group = "verification"
-    description = "Compare le SHA-256 des jars épinglés de cette version à pins.sha256"
+    description = "Compares the SHA-256 of this version's pinned jars to pins.sha256"
     inputs.files(pinned, pinFile)
     doLast {
-        // removePrefix : un éditeur Windows ajoute un BOM, qui ferait lire le premier commentaire comme une ligne de hash
+        // removePrefix: a Windows editor adds a BOM, which would make the first comment read as a hash line
         val expected = pinFile.asFile.readText().removePrefix("﻿").lines().filter { it.isNotBlank() && !it.startsWith("#") }
             .associate { it.substringAfter("  ").trim() to it.substringBefore("  ") }
         val found = pinned.resolvedConfiguration.resolvedArtifacts.associate { a ->
@@ -24,10 +24,10 @@ val verifyPins = tasks.register("verifyPins") {
             key to MessageDigest.getInstance("SHA-256").digest(a.file.readBytes()).joinToString("") { "%02x".format(it) }
         }
         check(found.keys == expected.keys) {
-            "pins.sha256 de ${project.name} : coordonnées ${expected.keys} dans le fichier, ${found.keys} résolues. Les deux listes doivent être identiques."
+            "pins.sha256 of ${project.name}: coordinates ${expected.keys} in the file, ${found.keys} resolved. The two lists must be identical."
         }
         found.forEach { (key, sha) ->
-            check(expected[key] == sha) { "$key : SHA-256 $sha, attendu ${expected[key]}. Jar altéré ou nouvelle version : vérifier, puis corriger la ligne de ${project.name}/pins.sha256." }
+            check(expected[key] == sha) { "$key: SHA-256 $sha, expected ${expected[key]}. Tampered jar or new version: check it, then fix the line in ${project.name}/pins.sha256." }
         }
     }
 }

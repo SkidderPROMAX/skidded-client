@@ -11,19 +11,19 @@ import skidded.core.cosmetics.Schema.Node;
 import skidded.core.json.Json;
 
 /**
- * Le contenu validé d'un config.json : les valeurs de base et celles de chaque preset (déjà résolues : base puis preset), plus le
- * preset actif. La lecture est tout ou rien : une seule erreur et {@link Result#config} est null, l'appelant garde alors sa config
- * précédente ; les avertissements (clé inconnue) n'empêchent rien. Toutes les erreurs sont rendues d'un coup, chacune avec son
- * chemin, la valeur lue, ce qui est permis et le défaut.
+ * The validated content of a config.json: the base values and those of each preset (already resolved: base then preset), plus the
+ * active preset. Reading is all or nothing: a single error and {@link Result#config} is null, the caller then keeps its
+ * previous config; warnings (unknown key) prevent nothing. All errors are returned at once, each with its
+ * path, the value read, what is allowed and the default.
  */
 public final class CosmeticsConfig {
-    /** Le preset qui n'en est pas un : la config telle qu'écrite dans le fichier. */
+    /** The preset that is not one: the config as written in the file. */
     public static final String BASE = "base";
     private static final String PRESET_NAME = "[a-z0-9_]{1,24}";
     private static final List<String> SPECIAL = Collections.unmodifiableList(Arrays.asList("version_schema", "active_preset", "presets"));
 
     public static final class Result {
-        /** null si le fichier a au moins une erreur. */
+        /** null if the file has at least one error. */
         public final CosmeticsConfig config;
         public final List<Issue> issues;
 
@@ -55,7 +55,7 @@ public final class CosmeticsConfig {
         return schema;
     }
 
-    /** Les valeurs du preset actif : à relire par {@link Param} ; l'objet change quand on choisit un autre preset, jamais en place. */
+    /** The values of the active preset: to be read through {@link Param}; the object changes when another preset is chosen, never in place. */
     public Values active() {
         return presets.get(active);
     }
@@ -64,7 +64,7 @@ public final class CosmeticsConfig {
         return active;
     }
 
-    /** « base » puis les presets du fichier, dans l'ordre du fichier. */
+    /** "base" then the file's presets, in file order. */
     public List<String> presetNames() {
         return Collections.unmodifiableList(new ArrayList<String>(presets.keySet()));
     }
@@ -73,16 +73,16 @@ public final class CosmeticsConfig {
         return presets.get(name);
     }
 
-    /** Choisit le preset actif ; faux (rien ne change) si le nom n'existe pas. */
+    /** Selects the active preset; false (nothing changes) if the name does not exist. */
     public boolean select(String name) {
         if (!presets.containsKey(name)) return false;
         active = name;
         return true;
     }
 
-    // --- le fichier par défaut
+    // --- the default file
 
-    /** Les presets livrés : « sober » (modèle seul, aucun effet, aucune particule) et « max » (tout au maximum du budget). */
+    /** The shipped presets: "sober" (model only, no effect, no particle) and "max" (everything at the budget maximum). */
     static Map<String, Map<String, Object>> builtinPresets() {
         Map<String, Object> sober = new LinkedHashMap<String, Object>();
         set(sober, "cosmetics/enabled", Boolean.FALSE);
@@ -114,7 +114,7 @@ public final class CosmeticsConfig {
         Schema.put(tree, path.split("/"), value);
     }
 
-    /** Le texte de config.json livré avec le module et écrit au premier lancement. */
+    /** The text of config.json shipped with the module and written on first launch. */
     public static String defaultJson() {
         Schema s = Schema.v1();
         Map<String, Map<String, Object>> presets = builtinPresets();
@@ -123,11 +123,11 @@ public final class CosmeticsConfig {
 
     public static CosmeticsConfig defaults() {
         Result r = parse(defaultJson());
-        if (r.config == null) throw new IllegalStateException("le config.json par defaut est invalide : " + r.issues);
+        if (r.config == null) throw new IllegalStateException("the default config.json is invalid: " + r.issues);
         return r.config;
     }
 
-    // --- lecture et validation
+    // --- reading and validation
 
     public static Result parse(String text) {
         Schema schema = Schema.v1();
@@ -204,7 +204,7 @@ public final class CosmeticsConfig {
         for (Map.Entry<String, Object> e : json.entrySet()) {
             String key = e.getKey();
             String path = prefix + key;
-            if (atRoot && SPECIAL.contains(key)) {   // lus à part ; dans un preset ils n'ont pas de sens
+            if (atRoot && SPECIAL.contains(key)) {   // read separately; in a preset they make no sense
                 if (preset) issues.add(new Issue(true, path, "interdit dans un preset"));
                 continue;
             }

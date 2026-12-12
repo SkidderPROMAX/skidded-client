@@ -3,13 +3,13 @@ package skidded.core.event;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Bus d'événements. Un écouteur s'abonne à une classe d'événement exacte (pas à ses supertypes) ; les écouteurs d'une même
- * classe sont appelés par priorité décroissante, puis dans l'ordre d'abonnement. Aucune réflexion à l'émission : une
- * recherche par classe, puis un parcours de tableau. S'abonner ou se désabonner pendant une émission est permis et ne
- * touche l'émission en cours qu'à partir de la suivante. Une exception d'écouteur est transmise au gestionnaire d'erreurs et
- * n'empêche pas les écouteurs suivants.
+ * Event bus. A listener subscribes to an exact event class (not to its supertypes); the listeners of a same
+ * class are called by decreasing priority, then in subscription order. No reflection on emission: a
+ * lookup by class, then an array walk. Subscribing or unsubscribing during an emission is allowed and only
+ * affects the current emission from the next one on. A listener exception is passed to the error handler and
+ * does not stop the following listeners.
  *
- * <p>shortcut : pas d'abonnement par supertype, à ajouter le jour où un module écoute une interface commune.
+ * <p>shortcut: no subscription by supertype, to be added the day a module listens to a common interface.
  */
 public final class EventBus {
     public static final int HIGHEST = 200;
@@ -22,7 +22,7 @@ public final class EventBus {
         void on(E event);
     }
 
-    /** Poignée de désabonnement, sans effet la seconde fois. */
+    /** Unsubscribe handle, with no effect the second time. */
     public interface Subscription {
         void cancel();
     }
@@ -50,7 +50,7 @@ public final class EventBus {
     private volatile ErrorHandler errors = new ErrorHandler() {
         @Override
         public void onError(Object event, Throwable error) {
-            System.err.println("[skidded-core] erreur d'ecouteur sur " + event.getClass().getName());
+            System.err.println("[skidded-core] listener error on " + event.getClass().getName());
             error.printStackTrace();
         }
     };
@@ -68,7 +68,7 @@ public final class EventBus {
         Entry[] old = byType.get(type);
         if (old == null) old = NONE;
         int at = old.length;
-        while (at > 0 && old[at - 1].priority < priority) at--;   // après les écouteurs de priorité >= : l'ordre d'abonnement départage
+        while (at > 0 && old[at - 1].priority < priority) at--;   // after the listeners of priority >=: subscription order breaks ties
         Entry[] updated = new Entry[old.length + 1];
         System.arraycopy(old, 0, updated, 0, at);
         updated[at] = entry;
@@ -96,7 +96,7 @@ public final class EventBus {
         byType.put(type, updated);
     }
 
-    /** Appelle les écouteurs de la classe exacte de l'événement, puis le rend (pour lire isCancelled() ou le résultat). */
+    /** Calls the listeners of the event's exact class, then returns it (to read isCancelled() or the result). */
     public <E> E post(E event) {
         Entry[] entries = byType.get(event.getClass());
         if (entries != null) {
@@ -111,7 +111,7 @@ public final class EventBus {
         return event;
     }
 
-    // Le type est garanti par subscribe(Class<E>, Listener<? super E>) : post() ne livre un événement qu'aux écouteurs de sa classe.
+    // The type is guaranteed by subscribe(Class<E>, Listener<? super E>): post() only delivers an event to the listeners of its class.
     @SuppressWarnings("unchecked")
     private static Listener<Object> erase(Listener<?> listener) {
         return (Listener<Object>) listener;

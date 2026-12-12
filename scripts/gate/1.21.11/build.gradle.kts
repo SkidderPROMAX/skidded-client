@@ -1,7 +1,7 @@
-// Compile le code partage contre 1.21.11, rien d'autre : ni jar, ni tests. Ne sert qu'a scripts/gate.ps1, qui lance javac
-// lui-meme sur le classpath ecrit par gateInfo (les diagnostics de Gradle ne sont pas exploitables tels quels).
-// Les dependances reprennent celles de build.gradle.kts, en mode remap (mods par modCompileOnly). Disparait en P3, quand
-// 1.21.11 aura son vrai sous-projet.
+// Compiles the shared code against 1.21.11, nothing else: no jar, no tests. Only used by scripts/gate.ps1, which runs javac
+// itself on the classpath written by gateInfo (Gradle's diagnostics are not usable as they are).
+// The dependencies mirror those of build.gradle.kts, in remap mode (mods through modCompileOnly). Goes away in P3, when
+// 1.21.11 gets its real subproject.
 plugins {
     java
     alias(libs.plugins.fabric.loom)
@@ -56,7 +56,7 @@ dependencies {
     modCompileOnly(libs.baritone)
     modCompileOnly(libs.modmenu)
 
-    // Les bibliotheques embarquees (jij dans build.gradle.kts)
+    // The embedded libraries (jij in build.gradle.kts)
     implementation(libs.orbit)
     implementation(libs.starscript)
     implementation(libs.discord.ipc)

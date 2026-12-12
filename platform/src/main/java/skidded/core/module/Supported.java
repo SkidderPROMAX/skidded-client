@@ -7,9 +7,9 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * La plage de versions d'un module, bornes comprises : {@code @Supported(from = "1.8.9", to = "1.8.9")} pour un module de 1.8.9
- * seulement. {@code to} vide = pas de borne haute. Obligatoire sur chaque module : le gestionnaire refuse d'enregistrer un module
- * sans plage et refuse d'activer un module hors de sa plage.
+ * A module's version range, bounds included: {@code @Supported(from = "1.8.9", to = "1.8.9")} for a 1.8.9-only
+ * module. Empty {@code to} = no upper bound. Mandatory on every module: the manager refuses to register a module
+ * without a range and refuses to enable a module outside its range.
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)

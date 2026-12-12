@@ -1,6 +1,6 @@
 package skidded.core.module;
 
-/** Une version de Minecraft (« 1.16.5 »), comparée segment par segment : 1.8.9 &lt; 1.9 &lt; 1.16.1 &lt; 1.21.11. Versions de release seulement. */
+/** A Minecraft version ("1.16.5"), compared segment by segment: 1.8.9 &lt; 1.9 &lt; 1.16.1 &lt; 1.21.11. Release versions only. */
 public final class McVersion implements Comparable<McVersion> {
     private final String text;
     private final int[] parts;
@@ -11,14 +11,14 @@ public final class McVersion implements Comparable<McVersion> {
     }
 
     public static McVersion parse(String text) {
-        if (text == null || text.isEmpty()) throw new IllegalArgumentException("version vide");
+        if (text == null || text.isEmpty()) throw new IllegalArgumentException("empty version");
         String[] segments = text.split("\\.", -1);
         int[] parts = new int[segments.length];
         for (int i = 0; i < segments.length; i++) {
             String s = segments[i];
-            if (s.isEmpty() || s.length() > 4) throw new IllegalArgumentException("version invalide : " + text);
+            if (s.isEmpty() || s.length() > 4) throw new IllegalArgumentException("invalid version: " + text);
             for (int c = 0; c < s.length(); c++) {
-                if (s.charAt(c) < '0' || s.charAt(c) > '9') throw new IllegalArgumentException("version invalide : " + text);
+                if (s.charAt(c) < '0' || s.charAt(c) > '9') throw new IllegalArgumentException("invalid version: " + text);
             }
             parts[i] = Integer.parseInt(s);
         }

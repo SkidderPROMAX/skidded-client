@@ -5,10 +5,10 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Les touches que le client lit par leur nom, communes aux cinq versions : F1 à F12 et INSERT. Ce sont des touches qui ne s'écrivent pas
- * et que les champs de texte du jeu n'utilisent pas (ni lettres, ni majuscule, ni suppression, ni déplacement du curseur) : une touche
- * liée à un module ne se déclenche donc jamais pendant qu'on tape un message. Les noms sont ceux de LWJGL 2 (1.8.9) ; GLFW (1.13 et
- * après) a les codes que {@link #glfw(String)} donne.
+ * The keys the client reads by name, common to all five versions: F1 to F12 and INSERT. They are keys that do not type anything
+ * and that the game's text fields do not use (no letters, no shift, no delete, no cursor movement): a key bound to a module
+ * therefore never fires while a message is being typed. The names are those of LWJGL 2 (1.8.9); GLFW (1.13 and
+ * later) has the codes that {@link #glfw(String)} gives.
  */
 public final class Keys {
     private static final List<String> NAMES;
@@ -23,7 +23,7 @@ public final class Keys {
     private Keys() {
     }
 
-    /** Les noms permis, dans l'ordre d'affichage. */
+    /** The allowed names, in display order. */
     public static List<String> names() {
         return NAMES;
     }
@@ -32,9 +32,9 @@ public final class Keys {
         return name != null && NAMES.contains(name);
     }
 
-    /** Le code GLFW de la touche (F1 = 290 … F12 = 301, INSERT = 260) ; IllegalArgumentException si le nom n'est pas permis. */
+    /** The key's GLFW code (F1 = 290 ... F12 = 301, INSERT = 260); IllegalArgumentException if the name is not allowed. */
     public static int glfw(String name) {
-        if (!valid(name)) throw new IllegalArgumentException("touche inconnue : " + name + " (permises : " + NAMES + ")");
+        if (!valid(name)) throw new IllegalArgumentException("unknown key: " + name + " (allowed: " + NAMES + ")");
         return name.equals("INSERT") ? 260 : 289 + Integer.parseInt(name.substring(1));
     }
 }

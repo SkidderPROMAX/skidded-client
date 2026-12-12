@@ -1,6 +1,6 @@
 package skidded.core.module;
 
-/** Une commande du joueur (« .nom arguments »). */
+/** A player command (".name arguments"). */
 public interface CommandHandler {
     void run(String[] args);
 }

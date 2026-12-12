@@ -1,6 +1,6 @@
 package skidded.core.module;
 
-/** Une pile d'objets : l'identifiant sans espace de noms (« ender_pearl »), le nombre. */
+/** A stack of items: the id without namespace ("ender_pearl"), the count. */
 public final class ItemView {
     public static final ItemView EMPTY = new ItemView("", 0);
 
@@ -8,7 +8,7 @@ public final class ItemView {
     public final int count;
 
     public ItemView(String id, int count) {
-        if (id == null) throw new IllegalArgumentException("identifiant requis");
+        if (id == null) throw new IllegalArgumentException("id required");
         this.id = id;
         this.count = count;
     }
@@ -31,6 +31,6 @@ public final class ItemView {
 
     @Override
     public String toString() {
-        return isEmpty() ? "vide" : count + "x " + id;
+        return isEmpty() ? "empty" : count + "x " + id;
     }
 }

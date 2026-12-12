@@ -4,9 +4,9 @@ import java.util.List;
 import skidded.core.json.Json;
 
 /**
- * Un paramètre de config.json : son chemin (« auras/ground_ring/intensity »), son type, son défaut, ses bornes et sa documentation.
- * La lecture d'une valeur passe par {@link Values} avec ce descripteur : un accès par tableau, sans texte ni boîte, donc sans
- * allocation dans une boucle de rendu. On obtient le descripteur une fois, au rechargement, par {@link Schema#find(String)}.
+ * A config.json parameter: its path ("auras/ground_ring/intensity"), type, default, bounds and documentation.
+ * A value is read through {@link Values} with this descriptor: an array access, with no text or boxing, hence no
+ * allocation in a render loop. The descriptor is obtained once, at reload, through {@link Schema#find(String)}.
  */
 public final class Param {
     public enum Kind { FLAG, INT, NUM, TEXT }
@@ -15,15 +15,15 @@ public final class Param {
     public final String path;
     public final String[] segments;
     public final Kind kind;
-    /** Défaut d'un FLAG (0 ou 1), d'un INT ou d'un NUM. */
+    /** Default of a FLAG (0 or 1), an INT or a NUM. */
     public final double def;
     public final double min;
     public final double max;
-    /** Défaut d'un TEXT. */
+    /** Default of a TEXT. */
     public final String defText;
-    /** Les valeurs permises d'un TEXT, ou null : un identifiant libre ([a-z0-9_], 48 caractères au plus). */
+    /** The allowed values of a TEXT, or null: a free identifier ([a-z0-9_], 48 characters at most). */
     public final List<String> choices;
-    /** Vrai : réglage de l'ensemble, qu'un preset ne peut pas redéfinir (touche, rechargement, sécurité). */
+    /** True: a whole-module setting that a preset cannot redefine (key, reload, safety). */
     public final boolean global;
     public final String doc;
 
@@ -41,7 +41,7 @@ public final class Param {
         this.doc = doc;
     }
 
-    /** « false », « 0.6 », « "F9" » : le défaut tel qu'on l'écrit dans le fichier. */
+    /** "false", "0.6", "\"F9\"": the default as written in the file. */
     public String defaultText() {
         switch (kind) {
             case FLAG:
@@ -53,7 +53,7 @@ public final class Param {
         }
     }
 
-    /** « [0 ; 1] » pour un nombre, « true ou false », « F1, F2, … » pour un texte à choix. */
+    /** "[0 ; 1]" for a number, "true ou false", "F1, F2, ..." for a text with choices. */
     public String expected() {
         switch (kind) {
             case FLAG:

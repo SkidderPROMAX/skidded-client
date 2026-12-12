@@ -4,10 +4,10 @@ import skidded.core.module.ItemView;
 import skidded.core.module.PlayerView;
 
 /**
- * Quel outil convient à quel bloc, lu à l'identifiant des deux (« oak_log », « iron_axe »). Sert à AutoTool.
+ * Which tool suits which block, read from the id of both ("oak_log", "iron_axe"). Used by AutoTool.
  *
- * <p>shortcut : heuristique sur le nom, pas la table de dureté du jeu. Un bloc inconnu reçoit la pioche ; la hiérarchie des matériaux est
- * netherite, diamant, fer, pierre, or, bois (l'or est le plus rapide mais le moins durable : il passe après la pierre).
+ * <p>shortcut: name heuristic, not the game's hardness table. An unknown block gets the pickaxe; the material hierarchy is
+ * netherite, diamond, iron, stone, gold, wood (gold is the fastest but least durable: it ranks after stone).
  */
 public final class Tools {
     private static final String[] SHEARS = {"wool", "leaves", "cobweb", "web", "vine"};
@@ -19,12 +19,12 @@ public final class Tools {
     private Tools() {
     }
 
-    /** « shears », « axe », « shovel » ou « pickaxe » : l'outil qui casse ce bloc le plus vite. */
+    /** "shears", "axe", "shovel" or "pickaxe": the tool that breaks this block fastest. */
     public static String kind(String blockId) {
         if (contains(SHEARS, blockId)) return "shears";
-        if (blockId.startsWith("iron_") || blockId.equals("ender_chest")) return "pickaxe";   // porte de fer, coffre d'Ender : pas à la hache
+        if (blockId.startsWith("iron_") || blockId.equals("ender_chest")) return "pickaxe";   // iron door, Ender chest: not the axe
         if (contains(AXE, blockId)) return "axe";
-        if (contains(SHOVEL, blockId) && !blockId.contains("sandstone") && !blockId.contains("brick")) return "shovel";   // grès et briques de boue : pioche
+        if (contains(SHOVEL, blockId) && !blockId.contains("sandstone") && !blockId.contains("brick")) return "shovel";   // sandstone and mud bricks: pickaxe
         return "pickaxe";
     }
 
@@ -35,7 +35,7 @@ public final class Tools {
         return false;
     }
 
-    /** La case de la barre qui tient le meilleur outil pour ce bloc, -1 s'il n'y en a pas. */
+    /** The hotbar slot holding the best tool for this block, -1 if there is none. */
     public static int best(PlayerView me, String blockId) {
         String kind = kind(blockId);
         int best = -1;
@@ -51,7 +51,7 @@ public final class Tools {
         return best;
     }
 
-    /** 0 si l'objet n'est pas de cette sorte, sinon son matériau : bois 1, or 2, pierre 3, fer 4, diamant 5, netherite 6 (les cisailles : 1). */
+    /** 0 if the item is not of this kind, otherwise its material: wood 1, gold 2, stone 3, iron 4, diamond 5, netherite 6 (shears: 1). */
     static int rank(String itemId, String kind) {
         if (kind.equals("shears")) return itemId.equals("shears") ? 1 : 0;
         if (!itemId.endsWith("_" + kind)) return 0;

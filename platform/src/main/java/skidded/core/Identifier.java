@@ -1,8 +1,8 @@
 package skidded.core;
 
 /**
- * Identifiant « espace:chemin » (minecraft:diamond_ore). Valeur immuable, sans registre : valable aussi sous 1.8.9,
- * qui n'a pas de registres de données. Mêmes jeux de caractères que Minecraft : espace [a-z0-9_.-], chemin [a-z0-9_.-/].
+ * Identifier "namespace:path" (minecraft:diamond_ore). Immutable value, no registry: also valid under 1.8.9,
+ * which has no data registries. Same character sets as Minecraft: namespace [a-z0-9_.-], path [a-z0-9_.-/].
  */
 public final class Identifier implements Comparable<Identifier> {
     public static final String DEFAULT_NAMESPACE = "minecraft";
@@ -16,19 +16,19 @@ public final class Identifier implements Comparable<Identifier> {
     }
 
     public static Identifier of(String namespace, String path) {
-        if (!validNamespace(namespace)) throw new IllegalArgumentException("espace invalide : " + namespace);
-        if (!validPath(path)) throw new IllegalArgumentException("chemin invalide : " + path);
+        if (!validNamespace(namespace)) throw new IllegalArgumentException("invalid namespace: " + namespace);
+        if (!validPath(path)) throw new IllegalArgumentException("invalid path: " + path);
         return new Identifier(namespace, path);
     }
 
-    /** « espace:chemin », ou « chemin » seul qui prend l'espace minecraft. */
+    /** "namespace:path", or a lone "path" which takes the minecraft namespace. */
     public static Identifier parse(String id) {
         Identifier parsed = tryParse(id);
-        if (parsed == null) throw new IllegalArgumentException("identifiant invalide : " + id);
+        if (parsed == null) throw new IllegalArgumentException("invalid identifier: " + id);
         return parsed;
     }
 
-    /** Comme {@link #parse}, mais renvoie null au lieu de lever une exception. */
+    /** Like {@link #parse}, but returns null instead of throwing an exception. */
     public static Identifier tryParse(String id) {
         if (id == null) return null;
         int colon = id.indexOf(':');

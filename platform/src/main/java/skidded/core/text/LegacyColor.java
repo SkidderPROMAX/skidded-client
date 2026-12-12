@@ -1,6 +1,6 @@
 package skidded.core.text;
 
-/** Les 16 couleurs des codes « § » : seules couleurs que connaît le chat de 1.8.9. */
+/** The 16 colors of the section-sign (U+00A7) codes: the only colors 1.8.9 chat knows. */
 public enum LegacyColor {
     BLACK('0', 0x000000),
     DARK_BLUE('1', 0x0000AA),
@@ -27,7 +27,7 @@ public enum LegacyColor {
         this.rgb = rgb;
     }
 
-    /** La couleur de code donné (0-9, a-f, majuscule acceptée), ou null. */
+    /** The color of the given code (0-9, a-f, uppercase accepted), or null. */
     public static LegacyColor byCode(char code) {
         char c = Character.toLowerCase(code);
         for (LegacyColor color : values()) {
@@ -36,7 +36,7 @@ public enum LegacyColor {
         return null;
     }
 
-    /** La couleur la plus proche d'un RVB quelconque, au sens de la distance euclidienne. */
+    /** The color closest to any RGB, in the sense of Euclidean distance. */
     public static LegacyColor nearest(int rgb) {
         LegacyColor best = WHITE;
         long bestDistance = Long.MAX_VALUE;

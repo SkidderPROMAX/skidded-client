@@ -16,13 +16,13 @@ import skidded.core.module.ModuleManager;
 import skidded.core.module.Supported;
 
 /**
- * Compense la latence en visant où les cibles sont probablement côté serveur. On voit une cible là où elle était il y a une demi-latence,
- * et notre coup n'arrive qu'après une autre demi-latence : le serveur la voit donc plus loin, de sa vitesse fois la latence. Le module
- * mesure cette vitesse lui-même (déplacement d'un tick à l'autre : l'hôte ne la donne pas pour les joueurs distants), lisse la latence, et
- * fournit {@link #view} à Reach, AimAssist et CritAura, qui visent la position corrigée quand le module est actif.
+ * Compensates latency by aiming where targets probably are on the server side. We see a target where it was half a latency ago,
+ * and our hit only arrives after another half latency: the server therefore sees it further along, by its speed times the latency. The module
+ * measures this speed itself (displacement from one tick to the next: the host does not provide it for remote players), smooths the latency, and
+ * provides {@link #view} to Reach, AimAssist and CritAura, which aim at the corrected position when the module is active.
  *
- * <p>Réglages : facteur de la latence compensée (0,5 par défaut : on ne compense que l'aller) et décalage maximal en blocs.
- * shortcut : la vitesse est celle du dernier tick, sans accélération ; un joueur qui change de direction est mal prédit.
+ * <p>Settings: factor of the compensated latency (0.5 by default: only the outbound leg is compensated) and maximum offset in blocks.
+ * shortcut: the speed is that of the last tick, without acceleration; a player who changes direction is mispredicted.
  */
 @Supported(from = "1.8.9")
 public final class LagCompensation extends Module {
@@ -63,12 +63,12 @@ public final class LagCompensation extends Module {
         speed.keySet().retainAll(seen);
     }
 
-    /** La latence lissée en millisecondes, -1 tant qu'elle est inconnue. */
+    /** The smoothed latency in milliseconds, -1 while unknown. */
     public double ping() {
         return ping;
     }
 
-    /** Où l'entité est probablement côté serveur ; sa position vue tant que la vitesse ou la latence sont inconnues. */
+    /** Where the entity probably is on the server side; its seen position while the speed or latency are unknown. */
     public Vec3 predicted(EntityView e) {
         Vec3 v = speed.get(e.id);
         if (v == null || ping < 0) return e.pos;
@@ -78,7 +78,7 @@ public final class LagCompensation extends Module {
         return e.pos.add(shift);
     }
 
-    /** Les entités avec leur position corrigée si LagCompensation est actif, sinon la liste telle quelle. */
+    /** The entities with their corrected position if LagCompensation is active, otherwise the list as is. */
     public static List<EntityView> view(ModuleManager manager, List<EntityView> entities) {
         Module m = manager.find("LagCompensation");
         if (m == null || !m.isEnabled()) return entities;

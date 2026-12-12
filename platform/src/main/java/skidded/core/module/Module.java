@@ -18,10 +18,10 @@ import skidded.core.render.Renderer3D;
 import skidded.core.schedule.Scheduler;
 
 /**
- * Un module : un comportement du client, écrit une fois dans le coeur (Java 8 strict, sans type Minecraft) et branché sur le jeu par
- * l'hôte de chaque version. Il déclare sa plage de versions par {@link Supported} (obligatoire) et les capacités dont il a besoin
- * par le constructeur ; le {@link ModuleManager} ne l'active que dans sa plage et sur un hôte qui fournit ces capacités.
- * Les méthodes onEnable, onDisable, tick, packet, render2D et render3D sont appelées par le gestionnaire seul, sur le fil principal.
+ * A module: a client behavior, written once in the core (strict Java 8, no Minecraft type) and wired to the game by
+ * each version's host. It declares its version range through {@link Supported} (mandatory) and the capabilities it needs
+ * through the constructor; the {@link ModuleManager} only enables it within its range and on a host that provides those capabilities.
+ * The methods onEnable, onDisable, tick, packet, render2D and render3D are called by the manager only, on the main thread.
  */
 public abstract class Module {
     private final Category category;
@@ -45,7 +45,7 @@ public abstract class Module {
     }
 
     protected Module(Category category, String description, Capability... requires) {
-        if (category == null || description == null) throw new IllegalArgumentException("categorie et description requises");
+        if (category == null || description == null) throw new IllegalArgumentException("category and description required");
         this.category = category;
         this.description = description;
         EnumSet<Capability> set = EnumSet.noneOf(Capability.class);
@@ -73,12 +73,12 @@ public abstract class Module {
         return enabled;
     }
 
-    /** La dernière erreur qui a désactivé le module, ou null. */
+    /** The last error that disabled the module, or null. */
     public final String lastError() {
         return lastError;
     }
 
-    // --- pour les sous-classes
+    // --- for subclasses
 
     protected final Host host() {
         return manager.host();
@@ -96,14 +96,14 @@ public abstract class Module {
         return manager;
     }
 
-    /** Le dossier où le client range ses fichiers (config/skidded), ou null : le smoke et les tests n'écrivent rien. */
+    /** The folder where the client keeps its files (config/skidded), or null: the smoke and the tests write nothing. */
     protected final Path dataDir() {
         return manager.dataDir();
     }
 
     /**
-     * Lie une touche (un nom de {@link Keys}) à l'activation et à la désactivation du module. La touche marche aussi quand le module est
-     * désactivé, et seulement si l'hôte a la capacité KEYBOARD. null ou une chaîne vide délie.
+     * Binds a key (a {@link Keys} name) to enabling and disabling the module. The key also works while the module is
+     * disabled, and only if the host has the KEYBOARD capability. null or an empty string unbinds.
      */
     protected final void bindKey(String name) {
         manager.bind(this, name);
@@ -113,29 +113,29 @@ public abstract class Module {
         manager.host().print(line);
     }
 
-    /** Déclare un réglage ; sa clé doit commencer par le nom du module en minuscules et un point (« autoclicker.cps »). */
+    /** Declares a setting; its key must start with the module name in lowercase and a dot ("autoclicker.cps"). */
     protected final <T> Setting<T> setting(Setting<T> setting) {
         String prefix = name().toLowerCase(Locale.ROOT) + ".";
-        if (!setting.key().startsWith(prefix)) throw new IllegalArgumentException("la cle " + setting.key() + " doit commencer par " + prefix);
+        if (!setting.key().startsWith(prefix)) throw new IllegalArgumentException("the key " + setting.key() + " must start with " + prefix);
         return manager.config().register(setting);
     }
 
-    /** S'abonne à un événement tant que le module est actif : le désabonnement se fait seul à la désactivation. */
+    /** Subscribes to an event while the module is active: unsubscription happens by itself on disable. */
     protected final <E> void listen(Class<E> type, EventBus.Listener<? super E> listener) {
         subscriptions.add(manager.bus().subscribe(type, listener));
     }
 
-    /** Comme {@link #listen(Class, EventBus.Listener)}, avec une priorité : HIGH écoute avant les autres, LOWEST après tous (il voit alors l'annulation finale). */
+    /** Like {@link #listen(Class, EventBus.Listener)}, with a priority: HIGH listens before the others, LOWEST after all of them (it then sees the final cancellation). */
     protected final <E> void listen(Class<E> type, int priority, EventBus.Listener<? super E> listener) {
         subscriptions.add(manager.bus().subscribe(type, priority, listener));
     }
 
-    /** Déclare la commande « .nom » du module ; elle n'existe que pendant que le module est actif. */
+    /** Declares the module's ".name" command; it only exists while the module is active. */
     protected final void command(String name, String usage, CommandHandler handler) {
         commands.put(name.toLowerCase(Locale.ROOT), new Command(usage, handler));
     }
 
-    /** Appelé une fois, à l'enregistrement : c'est ici qu'on déclare les réglages et les commandes (jamais dans onEnable, qui rejoue à chaque activation). */
+    /** Called once, at registration: this is where settings and commands are declared (never in onEnable, which replays on every enable). */
     protected void init() {
     }
 
@@ -157,7 +157,7 @@ public abstract class Module {
     protected void render3D(Renderer3D renderer) {
     }
 
-    // --- pour le gestionnaire
+    // --- for the manager
 
     final void attach(ModuleManager manager, Setting<Boolean> enabledSetting) {
         this.manager = manager;

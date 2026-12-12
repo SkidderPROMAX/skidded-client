@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import skidded.platform.SmokeMarker;
 import skidded.platform.render.PoseStackRenderer2D;
 
-/** Mixin propre à 1.16.1 (noms Mojang) : un mixin ne se partage jamais entre familles de versions. */
+/** Mixin specific to 1.16.1 (Mojang names): a mixin is never shared between version families. */
 @Mixin(TitleScreen.class)
 public abstract class TitleScreenMixin {
     @Inject(method = "init", at = @At("TAIL"))

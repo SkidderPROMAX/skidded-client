@@ -1,6 +1,6 @@
 {
   "format": "skidded-retarget/1",
-  "doc": "Os du rig fige (platform/src/main/resources/skidded/cosmetics/model/rig.json) -> noms possibles de l'os source. La comparaison ignore la casse, un suffixe _NN (ajoute par l'export glTF de Sketchfab), les prefixes de strip_prefixes et tout caractere qui n'est pas une lettre ou un chiffre : « mixamorig:LeftUpLeg », « LeftUpLeg » et « left_up_leg » sont le meme nom. Un os du rig sans source (arm_twist, thigh_twist) n'est pas anime. --map fichier.json remplace ce fichier pour un autre squelette.",
+  "doc": "Frozen rig bones (platform/src/main/resources/skidded/cosmetics/model/rig.json) -> possible names of the source bone. The comparison ignores case, a _NN suffix (added by the Sketchfab glTF export), the strip_prefixes prefixes and every character that is not a letter or digit: 'mixamorig:LeftUpLeg', 'LeftUpLeg' and 'left_up_leg' are the same name. A rig bone without a source (arm_twist, thigh_twist) is not animated. --map file.json replaces this file for another skeleton.",
   "strip_prefixes": ["mixamorig:", "mixamorig", "armature|", "armature_", "def-", "def_", "cc_base_", "bip001 ", "bip01 "],
   "bones": {
     "hips": ["Hips", "Pelvis", "Hip", "Bip001 Pelvis", "root_hips"],

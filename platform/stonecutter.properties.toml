@@ -1,4 +1,4 @@
-# Une table par version de la matrice (docs/p3-matrix.md). Les clés communes sont en tête.
+# One table per matrix version (docs/p3-matrix.md). The common keys come first.
 mod.id = "skidded_platform"
 mod.name = "Skidded Platform"
 mod.version = "0.1.0"

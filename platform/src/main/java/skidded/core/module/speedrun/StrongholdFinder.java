@@ -21,21 +21,21 @@ import skidded.core.module.WorldWatch;
 import skidded.core.render.Renderer2D;
 
 /**
- * Triangule la forteresse (stronghold) avec les yeux d'ender. Un œil lancé vole en ligne droite, à l'horizontale, vers la forteresse
- * la plus proche : la droite qui passe par son point de départ et sa position quelques blocs plus loin la contient. Deux lancers
- * (ou plus) depuis des endroits différents donnent le point de croisement, au sens des moindres carrés.
+ * Triangulates the stronghold with eyes of ender. A thrown eye flies in a straight line, horizontally, toward the
+ * nearest stronghold: the line through its starting point and its position a few blocks further contains it. Two throws
+ * (or more) from different places give the crossing point, in the least-squares sense.
  *
- * <p>Le point trouvé est le centre du chunk de départ de la forteresse que l'œil vise ; la salle du portail peut en être à plus de
- * cent blocs. shortcut : les lancers se gardent jusqu'à ce qu'on quitte la partie ; changer de forteresse visée (lancers très
- * éloignés) donne un croisement faux, « .stronghold clear » repart de zéro.
+ * <p>The point found is the centre of the start chunk of the stronghold the eye aims at; the portal room can be more than
+ * a hundred blocks away from it. shortcut: throws are kept until the game is left; switching the aimed stronghold (very
+ * distant throws) gives a wrong crossing, ".stronghold clear" starts over from zero.
  */
 @Supported(from = "1.8.9")
 public final class StrongholdFinder extends Module {
-    /** Distance horizontale minimale parcourue par l'œil pour que sa direction soit lue. */
+    /** Minimum horizontal distance travelled by the eye for its direction to be read. */
     static final double MIN_FLIGHT = 3.0;
-    /** Au-delà, la direction est assez précise : on n'attend pas la fin du vol. */
+    /** Beyond this, the direction is precise enough: we do not wait for the end of the flight. */
     static final double DONE_FLIGHT = 8.0;
-    /** Déterminant (sin² de l'angle, pour deux droites) sous lequel les droites sont jugées parallèles : environ 2,9 degrés. */
+    /** Determinant (sin^2 of the angle, for two lines) below which the lines are judged parallel: about 2.9 degrees. */
     static final double PARALLEL_DET = 0.0025;
 
     private static final class Flight {
@@ -68,8 +68,8 @@ public final class StrongholdFinder extends Module {
     }
 
     /**
-     * Le point qui minimise la somme des carrés des distances aux droites {ox, oz, dx, dz} (d unitaire). Null si une seule droite,
-     * si les droites sont presque parallèles, ou si le point est derrière un des lancers (un œil vole vers la forteresse, pas à l'opposé).
+     * The point that minimises the sum of squared distances to the lines {ox, oz, dx, dz} (d unit). Null if a single line,
+     * if the lines are almost parallel, or if the point is behind one of the throws (an eye flies toward the stronghold, not away from it).
      */
     public static Vec3 intersect(List<double[]> lines) {
         double a00 = 0;
@@ -97,14 +97,14 @@ public final class StrongholdFinder extends Module {
         return new Vec3(x, 0, z);
     }
 
-    /** L'anneau de forteresses (1 : trois forteresses entre 1408 et 2688 blocs de l'origine, 2 : six entre 4480 et 5760), marge de 112 blocs pour le biome ; 0 hors des deux. */
+    /** The stronghold ring (1: three strongholds between 1408 and 2688 blocks from the origin, 2: six between 4480 and 5760), margin of 112 blocks for the biome; 0 outside both. */
     public static int ring(double distance) {
         if (distance >= 1296 && distance <= 2800) return 1;
         if (distance >= 4368 && distance <= 5872) return 2;
         return 0;
     }
 
-    /** Le dernier point trouvé, ou null. */
+    /** The last point found, or null. */
     public Vec3 estimate() {
         return estimate;
     }

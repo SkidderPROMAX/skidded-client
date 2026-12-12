@@ -9,11 +9,11 @@ import skidded.core.module.PlayerView;
 import skidded.core.module.Supported;
 
 /**
- * Récolte les cultures mûres à portée, une toutes les autofarm.delay ticks, la plus proche de l'oeil d'abord. Le joueur ne se déplace pas :
- * il se tient au milieu du champ, ou le parcourt lui-même. Ne replante pas (c'est AutoReplant).
+ * Harvests ripe crops in range, one every autofarm.delay ticks, the one nearest to the eye first. The player does not move:
+ * they stand in the middle of the field, or walk through it themselves. Does not replant (that is AutoReplant).
  *
- * <p>shortcut : seules les cultures à âge de {@link Crops} (blé, carottes, pommes de terre, betteraves, verrues) ; elles cassent d'un
- * coup, un seul appel de casse par bloc suffit. Pas de recherche de chemin.
+ * <p>shortcut: only the age-based crops of {@link Crops} (wheat, carrots, potatoes, beetroots, warts); they break in
+ * one go, a single break call per block is enough. No pathfinding.
  */
 @Supported(from = "1.8.9")
 public final class AutoFarm extends Module {

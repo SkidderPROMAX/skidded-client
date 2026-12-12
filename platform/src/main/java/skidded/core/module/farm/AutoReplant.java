@@ -12,12 +12,12 @@ import skidded.core.module.PlayerView;
 import skidded.core.module.Supported;
 
 /**
- * Replante à portée : un sol labouré ou de sable des âmes dont le bloc du dessus est vide reçoit un semis pris dans la barre d'objets
- * (blé, carotte, pomme de terre, betterave ; verrue du Nether sur le sable des âmes). Le module prend en main la case du semis, plante une
- * fois toutes les autoreplant.delay ticks, et rend la case d'origine quand il n'y a plus rien à planter.
+ * Replants in range: tilled or soul-sand soil whose block above is empty gets a seed taken from the hotbar
+ * (wheat, carrot, potato, beetroot; Nether wart on soul sand). The module takes the seed slot in hand, plants once
+ * every autoreplant.delay ticks, and gives back the original slot when there is nothing left to plant.
  *
- * <p>shortcut : un sol sans semis correspondant dans la barre est ignoré (pas de recherche dans l'inventaire) ; l'eau et les rigoles ne sont
- * pas lues, seul le bloc au-dessus du sol compte.
+ * <p>shortcut: soil with no matching seed in the hotbar is ignored (no inventory search); water and irrigation channels are not
+ * read, only the block above the soil counts.
  */
 @Supported(from = "1.8.9")
 public final class AutoReplant extends Module {
@@ -70,14 +70,14 @@ public final class AutoReplant extends Module {
         Set<String> seeds = Crops.seeds(host().block(soil).id);
         int slot = seeds.contains(me.held().id) ? me.selectedSlot : Hotbar.find(me, id -> seeds.contains(id));
         if (slot != me.selectedSlot) {
-            hotbar.select(host(), me, slot);   // un tick pour prendre la case, le suivant pour planter : le serveur a eu le temps de la connaître
+            hotbar.select(host(), me, slot);   // one tick to take the slot, the next to plant: the server has had time to learn about it
             return;
         }
         host().useBlock(soil);
         wait = delay.get().intValue() - 1;
     }
 
-    /** Un sol qui accepte un semis que la barre contient, avec du vide au-dessus. */
+    /** Soil that accepts a seed the hotbar contains, with empty space above. */
     private boolean plantable(PlayerView me, BlockPos pos, BlockView block) {
         Set<String> seeds = Crops.seeds(block.id);
         if (seeds == null || Hotbar.find(me, id -> seeds.contains(id)) < 0) return false;

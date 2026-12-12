@@ -1,23 +1,23 @@
 package skidded.core.cosmetics;
 
 /**
- * Ce que le module cosmétique lit et règle côté joueur, sans toucher à Minecraft : l'état du joueur local et le remplacement du modèle
- * vanilla. Une implémentation par famille de versions, écrite avec le premier rendu réel (Lot 1). Fil de rendu seulement.
+ * What the cosmetics module reads and sets on the player side, without touching Minecraft: the local player's state and the replacement
+ * of the vanilla model. One implementation per version family, written with the first real render (Lot 1). Render thread only.
  */
 public interface ModelBridge {
-    /** Remplit l'état du joueur local pour cette image ; faux s'il n'y a pas de joueur (menu, chargement). Ne crée aucun objet. */
+    /** Fills in the local player's state for this frame; false if there is no player (menu, loading). Creates no object. */
     boolean readLocal(AvatarState out, float partialTick);
 
     /**
-     * Remplace (vrai) ou rend (faux) le modèle vanilla du joueur local : tête, corps, bras, jambes et calque de peau. La cape, l'élytre,
-     * l'armure et l'objet tenu continuent d'être dessinés par le jeu, accrochés aux os du module.
+     * Replaces (true) or restores (false) the local player's vanilla model: head, body, arms, legs and skin layer. The cape, elytra,
+     * armor and held item are still drawn by the game, attached to the module's bones.
      */
     void replaceVanilla(boolean replace);
 
-    /** La dimension courante (« overworld », « the_nether », « the_end »), ou une chaîne vide hors partie. */
+    /** The current dimension ("overworld", "the_nether", "the_end"), or an empty string outside a game. */
     String dimension();
 
-    /** Le pont qui ne lit rien : pas de joueur. */
+    /** The bridge that reads nothing: no player. */
     ModelBridge NONE = new ModelBridge() {
         @Override
         public boolean readLocal(AvatarState out, float partialTick) {

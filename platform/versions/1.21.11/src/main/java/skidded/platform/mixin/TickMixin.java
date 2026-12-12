@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import skidded.platform.Platform;
 
-/** Mixin propre à 1.21.11 (noms Mojang) : un tick du client est terminé. */
+/** Mixin specific to 1.21.11 (Mojang names): a client tick has finished. */
 @Mixin(Minecraft.class)
 public abstract class TickMixin {
     @Inject(method = "tick", at = @At("TAIL"))

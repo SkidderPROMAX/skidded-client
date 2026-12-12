@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""Conversion hors jeu : FBX, GLB ou glTF -> animations JSON du module cosmetique (skidded-anim/1), retargetees sur le rig fige.
+"""Offline conversion: FBX, GLB or glTF -> cosmetic-module JSON animations (skidded-anim/1), retargeted onto the frozen rig.
 
-    python convert.py emote.fbx -o out/ [--clip nom] [--fps 30] [--loop] [--blender chemin]
-    python convert.py modele.glb --list          liste les animations du fichier
+    python convert.py emote.fbx -o out/ [--clip name] [--fps 30] [--loop] [--blender path]
+    python convert.py model.glb --list           lists the animations in the file
     python convert.py --validate out/wave.anim.json
 
-Chaine : FBX -> (Blender, en arriere-plan) -> GLB -> animations echantillonnees a 30 images/s -> retarget sur le rig de destination
-(platform/src/main/resources/skidded/cosmetics/model/rig.json, fige) -> reduction des cles -> un fichier <nom>.anim.json par animation.
+Pipeline: FBX -> (Blender, in the background) -> GLB -> animations sampled at 30 frames/s -> retarget onto the destination rig
+(platform/src/main/resources/skidded/cosmetics/model/rig.json, frozen) -> key reduction -> one <name>.anim.json file per animation.
 
-Retarget : pour chaque os du rig dont la source est trouvee (retarget_map.json), la rotation monde de l'os source est comparee a sa
-rotation monde au repos (delta monde), puis corrigee de la difference de pose de repos entre le squelette source (en T pour Mixamo) et
-le rig (bras le long du corps) : D = delta * P^-1, ou P est l'arc le plus court qui amene la direction de l'os source au repos (vers son
-os fils) sur celle de l'os du rig. L'orientation de l'avatar source (+Z ou -Z) est detectee par la position de ses hanches gauche et
-droite. Le deplacement horizontal net du clip est retire (un cosmetique ne deplace jamais le joueur ; le balancement des hanches reste) ;
-la hauteur des hanches est mise a l'echelle du rig. Rotations en quaternions (x, y, z, w), positions en pixels de modele, temps en images entieres.
+Retarget: for each rig bone whose source is found (retarget_map.json), the source bone's world rotation is compared with its world
+rotation at rest (world delta), then corrected for the rest-pose difference between the source skeleton (T-pose for Mixamo) and
+the rig (arms along the body): D = delta * P^-1, where P is the shortest arc that takes the direction of the source bone at rest (toward its
+child bone) onto that of the rig bone. The source avatar's orientation (+Z or -Z) is detected from the positions of its left and
+right hips. The clip's net horizontal displacement is removed (a cosmetic never moves the player; the hip sway stays);
+the hip height is scaled to the rig. Rotations are quaternions (x, y, z, w), positions are in model pixels, times are whole frames.
 
-Python 3 standard seulement. Les fichiers lus sont des donnees non fiables : aucun n'est execute, tout est borne et verifie.
+Python 3 standard library only. Input files are untrusted data: none is executed, everything is bounded and checked.
 """
 import argparse
 import base64
@@ -34,15 +34,15 @@ MAP_PATH = os.path.join(HERE, "retarget_map.json")
 BLENDER_SCRIPT = os.path.join(HERE, "blender_fbx_to_glb.py")
 FORMAT = "skidded-anim/1"
 FPS = 30
-MAX_BYTES = 256 * 1024 * 1024          # un fichier source plus gros n'est pas lu
-MAX_FRAMES = 30 * 60                   # une animation d'une minute au plus
-# l'os fils qui definit la direction d'un os du rig (le motif de .L/.R est applique ensuite)
+MAX_BYTES = 256 * 1024 * 1024          # a larger source file is not read
+MAX_FRAMES = 30 * 60                   # an animation of one minute at most
+# the child bone that defines the direction of a rig bone (the .L/.R pattern is applied afterwards)
 MAIN_CHILD = {"hips": "spine", "spine": "chest", "chest": "neck", "neck": "head", "clavicle": "arm", "arm": "forearm", "forearm": "hand",
               "thigh": "shin", "shin": "foot"}
-# un os sans fils dans le rig prend la correction de pose de repos de son parent
+# a bone with no child in the rig takes the rest-pose correction of its parent
 LEAF_LIKE_PARENT = {"head": "neck", "hand": "forearm", "foot": "shin"}
-# sous cet ecart (degres) entre la direction d'un os source au repos et celle du rig, la difference vient des proportions, pas de la pose
-# (clavicule un peu relevee, colonne legerement inclinee) : la corriger ajouterait une rotation constante a chaque animation
+# below this gap (degrees) between a source bone's rest direction and the rig's, the difference comes from proportions, not from the pose
+# (slightly raised clavicle, slightly tilted spine): correcting it would add a constant rotation to every animation
 POSE_MIN_DEG = 12.0
 
 
@@ -51,7 +51,7 @@ class ConvertError(Exception):
 
 
 # --------------------------------------------------------------------------------------------------------------------------------
-# quaternions (x, y, z, w) et matrices 4x4 en colonnes (comme glTF)
+# quaternions (x, y, z, w) and 4x4 column-major matrices (as in glTF)
 
 def q_mul(a, b):
     ax, ay, az, aw = a
@@ -91,7 +91,7 @@ def q_slerp(a, b, t):
 
 
 def q_angle(a, b):
-    """Angle en degres de la rotation qui amene a sur b (le plus court)."""
+    """Angle in degrees of the rotation that takes a onto b (the shortest)."""
     d = abs(q_dot(q_norm(a), q_norm(b)))
     return math.degrees(2.0 * math.acos(min(1.0, d)))
 
@@ -105,12 +105,12 @@ def q_rotate(q, v):
 
 
 def q_from_to(u, v):
-    """Rotation de plus court arc qui amene la direction u sur la direction v."""
+    """Shortest-arc rotation that takes direction u onto direction v."""
     u, v = vnorm(u), vnorm(v)
     d = sum(a * b for a, b in zip(u, v))
     if d > 1 - 1e-9:
         return (0.0, 0.0, 0.0, 1.0)
-    if d < -1 + 1e-9:   # directions opposees : un demi-tour autour de n'importe quel axe perpendiculaire
+    if d < -1 + 1e-9:   # opposite directions: a half-turn around any perpendicular axis
         axis = vcross(u, (1.0, 0.0, 0.0))
         if sum(c * c for c in axis) < 1e-6:
             axis = vcross(u, (0.0, 1.0, 0.0))
@@ -148,7 +148,7 @@ def m_mul(a, b):
 
 
 def m_quat(m):
-    """Rotation d'une matrice dont l'echelle est positive (uniforme ou non) : les colonnes sont normalisees."""
+    """Rotation of a matrix with positive scale (uniform or not): the columns are normalized."""
     cols = [vnorm((m[i * 4], m[i * 4 + 1], m[i * 4 + 2])) for i in range(3)]
     r00, r10, r20 = cols[0]
     r01, r11, r21 = cols[1]
@@ -176,7 +176,7 @@ def m_decompose(m):
 
 
 # --------------------------------------------------------------------------------------------------------------------------------
-# lecture glTF / GLB
+# glTF / GLB reading
 
 _COMPONENTS = {5120: ("b", 1, 127.0), 5121: ("B", 1, 255.0), 5122: ("h", 2, 32767.0), 5123: ("H", 2, 65535.0), 5125: ("I", 4, None), 5126: ("f", 4, None)}
 _WIDTH = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
@@ -190,12 +190,12 @@ class Gltf:
     def accessor(self, index):
         accessors = self.doc.get("accessors", [])
         if not 0 <= index < len(accessors):
-            raise ConvertError("accessor %s hors du fichier" % index)
+            raise ConvertError("accessor %s outside the file" % index)
         a = accessors[index]
         if "bufferView" not in a:
-            raise ConvertError("accessor %d sans bufferView (donnees creuses non gerees)" % index)
+            raise ConvertError("accessor %d without bufferView (sparse data not supported)" % index)
         if a.get("componentType") not in _COMPONENTS or a.get("type") not in _WIDTH:
-            raise ConvertError("accessor %d : type non gere" % index)
+            raise ConvertError("accessor %d: unsupported type" % index)
         fmt, size, norm = _COMPONENTS[a["componentType"]]
         width = _WIDTH[a["type"]]
         view = self.doc["bufferViews"][a["bufferView"]]
@@ -204,7 +204,7 @@ class Gltf:
         stride = view.get("byteStride") or size * width
         count = a["count"]
         if count < 0 or count > 5_000_000 or start < 0 or start + stride * (count - 1) + size * width > len(data):
-            raise ConvertError("accessor %d deborde de son tampon" % index)
+            raise ConvertError("accessor %d overflows its buffer" % index)
         out = []
         for i in range(count):
             row = struct.unpack_from("<" + fmt * width, data, start + i * stride)
@@ -216,29 +216,29 @@ class Gltf:
 
 def load_gltf(path):
     if os.path.getsize(path) > MAX_BYTES:
-        raise ConvertError("fichier trop gros (plus de %d Mo)" % (MAX_BYTES // 1048576))
+        raise ConvertError("file too large (over %d MB)" % (MAX_BYTES // 1048576))
     with open(path, "rb") as f:
         raw = f.read()
     base = os.path.dirname(os.path.abspath(path))
     if raw[:4] == b"glTF":
         if len(raw) < 20:
-            raise ConvertError("GLB tronque")
+            raise ConvertError("GLB truncated")
         version, length = struct.unpack_from("<II", raw, 4)
         if version != 2 or length > len(raw):
-            raise ConvertError("GLB : version %d ou longueur %d invalide" % (version, length))
+            raise ConvertError("GLB: invalid version %d or length %d" % (version, length))
         pos, doc, blob = 12, None, b""
         while pos + 8 <= length:
             n, kind = struct.unpack_from("<II", raw, pos)
             body = raw[pos + 8:pos + 8 + n]
             if len(body) != n:
-                raise ConvertError("GLB : morceau tronque")
+                raise ConvertError("GLB: truncated chunk")
             if kind == 0x4E4F534A:
                 doc = json.loads(body.decode("utf-8"))
             elif kind == 0x004E4942 and not blob:
                 blob = body
             pos += 8 + n + (-n % 4)
         if doc is None:
-            raise ConvertError("GLB sans JSON")
+            raise ConvertError("GLB without JSON")
         buffers = []
         for i, b in enumerate(doc.get("buffers", [])):
             buffers.append(blob if "uri" not in b else read_uri(b["uri"], base))
@@ -251,8 +251,8 @@ def read_uri(uri, base):
     if uri.startswith("data:"):
         return base64.b64decode(uri.split(",", 1)[1])
     path = os.path.normpath(os.path.join(base, uri))
-    if not path.startswith(base):   # un uri ne sort pas du dossier du fichier
-        raise ConvertError("uri hors du dossier : " + uri)
+    if not path.startswith(base):   # a uri does not leave the file's folder
+        raise ConvertError("uri outside the folder: " + uri)
     with open(path, "rb") as f:
         return f.read()
 
@@ -294,7 +294,7 @@ class Channel:
 
 
 class Scene:
-    """Les noeuds d'un glTF : hierarchie, repos, animations."""
+    """The nodes of a glTF: hierarchy, rest pose, animations."""
 
     def __init__(self, gltf):
         self.gltf = gltf
@@ -302,12 +302,12 @@ class Scene:
         self.nodes = doc.get("nodes", [])
         n = len(self.nodes)
         if n == 0 or n > 20000:
-            raise ConvertError("nombre de noeuds invalide : %d" % n)
+            raise ConvertError("invalid node count: %d" % n)
         self.parent = [-1] * n
         for i, node in enumerate(self.nodes):
             for c in node.get("children", []):
                 if not 0 <= c < n or self.parent[c] != -1:
-                    raise ConvertError("hierarchie invalide au noeud %d" % i)
+                    raise ConvertError("invalid hierarchy at node %d" % i)
                 self.parent[c] = i
         self.order = self._topological()
         self.rest = [self._rest_trs(node) for node in self.nodes]
@@ -322,7 +322,7 @@ class Scene:
                 p = self.parent[p]
                 guard += 1
                 if guard > n:
-                    raise ConvertError("cycle dans la hierarchie")
+                    raise ConvertError("cycle in the hierarchy")
             depth[i] = d
         return sorted(range(n), key=lambda i: depth[i])
 
@@ -333,7 +333,7 @@ class Scene:
         return (tuple(node.get("translation", (0.0, 0.0, 0.0))), q_norm(tuple(node.get("rotation", (0.0, 0.0, 0.0, 1.0)))), tuple(node.get("scale", (1.0, 1.0, 1.0))))
 
     def world(self, overrides=None):
-        """Matrices monde de tous les noeuds ; overrides : {noeud: (t, q, s)} remplace le repos de ces noeuds."""
+        """World matrices of all nodes; overrides: {node: (t, q, s)} replaces the rest pose of those nodes."""
         w = [None] * len(self.nodes)
         for i in self.order:
             t, q, s = (overrides or {}).get(i, self.rest[i])
@@ -342,7 +342,7 @@ class Scene:
         return w
 
     def clips(self):
-        """[(nom, [Channel])] pour chaque animation du fichier."""
+        """[(name, [Channel])] for each animation in the file."""
         out = []
         for ai, anim in enumerate(self.gltf.doc.get("animations", [])):
             channels = []
@@ -358,16 +358,16 @@ class Scene:
                 interp = s.get("interpolation", "LINEAR")
                 stride = 3 if interp == "CUBICSPLINE" else 1
                 if not times or len(values) != len(times) * stride:
-                    raise ConvertError("animation %d : echantillons incoherents" % ai)
+                    raise ConvertError("animation %d: inconsistent samples" % ai)
                 if any(b < a for a, b in zip(times, times[1:])):
-                    raise ConvertError("animation %d : temps non croissants" % ai)
+                    raise ConvertError("animation %d: non-increasing times" % ai)
                 channels.append(Channel(target["node"], path, times, values, interp))
             out.append((anim.get("name") or "anim%d" % ai, channels))
         return out
 
 
 # --------------------------------------------------------------------------------------------------------------------------------
-# rig, correspondance des os
+# rig, bone mapping
 
 def load_rig(path=RIG_PATH):
     with open(path, encoding="utf-8") as f:
@@ -377,7 +377,7 @@ def load_rig(path=RIG_PATH):
 
 
 def normalize(name, prefixes):
-    s = re.sub(r"_\d+$", "", name).lower()   # l'export glTF de Sketchfab ajoute _01, _02... aux noms d'os (mixamorig:Hips_01)
+    s = re.sub(r"_\d+$", "", name).lower()   # the Sketchfab glTF export appends _01, _02... to bone names (mixamorig:Hips_01)
     for p in prefixes:
         if s.startswith(p):
             s = s[len(p):]
@@ -385,7 +385,7 @@ def normalize(name, prefixes):
 
 
 def map_bones(scene, rig_bones, map_doc):
-    """{os du rig: noeud source}. Pour chaque os, le premier nom de la liste qui existe dans le fichier."""
+    """{rig bone: source node}. For each bone, the first name in the list that exists in the file."""
     prefixes = [p.lower() for p in map_doc.get("strip_prefixes", [])]
     by_name = {}
     for i, node in enumerate(scene.nodes):
@@ -393,7 +393,7 @@ def map_bones(scene, rig_bones, map_doc):
     mapping = {}
     for bone, candidates in map_doc["bones"].items():
         if bone not in rig_bones:
-            raise ConvertError("retarget_map : os inconnu du rig : " + bone)
+            raise ConvertError("retarget_map: bone unknown to the rig: " + bone)
         for c in candidates:
             key = normalize(c, prefixes)
             if key in by_name:
@@ -419,25 +419,25 @@ class Retargeter:
     def __init__(self, scene, rig, rig_bones, mapping, keep_root_motion=False):
         self.scene, self.rig, self.rig_bones, self.mapping, self.keep_root = scene, rig, rig_bones, mapping, keep_root_motion
         if "hips" not in mapping:
-            raise ConvertError("os 'hips' introuvable dans le fichier : voir retarget_map.json (--map)")
+            raise ConvertError("bone 'hips' not found in the file: see retarget_map.json (--map)")
         self.rest_world = scene.world()
         self.rest_q = {b: m_quat(self.rest_world[n]) for b, n in mapping.items()}
         self.rest_p = {b: (self.rest_world[n][12], self.rest_world[n][13], self.rest_world[n][14]) for b, n in mapping.items()}
         self.facing = self._facing()
-        self.order = [b["name"] for b in rig["bones"]]   # parents avant enfants
+        self.order = [b["name"] for b in rig["bones"]]   # parents before children
         self.pose = self._pose_correction()
         self.scale = self._height_scale()
 
     def _facing(self):
-        """Rotation qui amene le repere du fichier sur celui du rig (l'avatar regarde vers +Z, sa gauche est du cote +X)."""
+        """Rotation that takes the file's frame onto the rig's (the avatar faces +Z, its left is on the +X side)."""
         if "thigh.L" in self.rest_p and "thigh.R" in self.rest_p:
             left = [a - b for a, b in zip(self.rest_p["thigh.L"], self.rest_p["thigh.R"])]
-            if left[0] < 0:   # sa gauche est du cote -X : il regarde vers -Z, un demi-tour autour de Y
+            if left[0] < 0:   # its left is on the -X side: it faces -Z, a half-turn around Y
                 return (0.0, 1.0, 0.0, 0.0)
         return (0.0, 0.0, 0.0, 1.0)
 
     def _pose_correction(self):
-        """P[os] : arc le plus court de la direction de l'os source au repos vers celle de l'os du rig au repos."""
+        """P[bone]: shortest arc from the source bone's rest direction to the rig bone's rest direction."""
         pose = {}
         for bone in self.order:
             child = main_child(bone)
@@ -454,16 +454,16 @@ class Retargeter:
         return pose
 
     def _height_scale(self):
-        """Pixels du rig par unite du fichier : hauteur des hanches du rig / hauteur des hanches au-dessus des pieds du fichier."""
+        """Rig pixels per file unit: rig hip height / hip height above the feet in the file."""
         feet = [self.rest_p[f][1] for f in ("foot.L", "foot.R") if f in self.rest_p]
         floor = min(feet) if feet else 0.0
         height = self.rest_p["hips"][1] - floor
         if height < 1e-6:
-            raise ConvertError("hanches au niveau des pieds : impossible de mettre a l'echelle")
+            raise ConvertError("hips at foot level: cannot scale")
         return self.rig_bones["hips"]["pivot"][1] / height
 
     def source_world(self, channels, t):
-        """Matrices monde de tous les noeuds du fichier a l'instant t."""
+        """World matrices of all nodes in the file at time t."""
         over = {}
         for ch in channels:
             cur = over.get(ch.node, list(self.scene.rest[ch.node]))
@@ -472,7 +472,7 @@ class Retargeter:
         return self.scene.world({n: tuple(v) for n, v in over.items()})
 
     def frame(self, channels, t):
-        """{os: [quaternion local, position]} pour l'instant t ; la position n'est renseignee que pour hips (pivot + deplacement mis a l'echelle)."""
+        """{bone: [local quaternion, position]} at time t; the position is only filled in for hips (pivot + scaled displacement)."""
         world = self.source_world(channels, t)
         world_q = {}
         for bone in self.order:
@@ -497,8 +497,8 @@ class Retargeter:
 
 
 def remove_drift(pos, pivot):
-    """Retire le deplacement horizontal net du clip (fin - debut, reparti lineairement) : le balancement des hanches reste,
-    la derive de marche disparait et le clip revient a sa position de depart (un cosmetique ne deplace jamais le joueur)."""
+    """Removes the clip's net horizontal displacement (end - start, spread linearly): the hip sway stays,
+    the walking drift disappears and the clip returns to its starting position (a cosmetic never moves the player)."""
     n = len(pos) - 1
     if n < 1:
         return pos
@@ -507,7 +507,7 @@ def remove_drift(pos, pivot):
 
 
 def reduce_track(frames, values, tol, dist, lerp):
-    """Ramer-Douglas-Peucker sur le temps : garde les extremites et chaque cle dont l'omission depasse tol."""
+    """Ramer-Douglas-Peucker over time: keeps the endpoints and every key whose omission exceeds tol."""
     keep = {0, len(frames) - 1}
     stack = [(0, len(frames) - 1)]
     while stack:
@@ -536,9 +536,9 @@ def convert_clip(rt, name, channels, fps=FPS, rot_tol=0.5, pos_tol=0.05, loop=Fa
     duration = max((ch.times[-1] for ch in channels), default=0.0)
     n = int(round(duration * fps))
     if n < 1:
-        raise ConvertError("animation '%s' : aucune duree" % name)
+        raise ConvertError("animation '%s': no duration" % name)
     if n > MAX_FRAMES:
-        raise ConvertError("animation '%s' : %d images, %d au plus" % (name, n, MAX_FRAMES))
+        raise ConvertError("animation '%s': %d frames, %d at most" % (name, n, MAX_FRAMES))
     frames = list(range(n + 1))
     rest = rt.rig_bones["hips"]["pivot"]
     rot = {b: [] for b in rt.order}
@@ -547,7 +547,7 @@ def convert_clip(rt, name, channels, fps=FPS, rot_tol=0.5, pos_tol=0.05, loop=Fa
         pose = rt.frame(channels, f / fps)
         for b in rt.order:
             q = pose[b][0]
-            if rot[b] and q_dot(rot[b][-1], q) < 0:   # meme hemisphere que l'image precedente : l'interpolation prend le chemin court
+            if rot[b] and q_dot(rot[b][-1], q) < 0:   # same hemisphere as the previous frame: interpolation takes the short path
                 q = tuple(-c for c in q)
             rot[b].append(q)
         pos.append(pose["hips"][1])
@@ -557,7 +557,7 @@ def convert_clip(rt, name, channels, fps=FPS, rot_tol=0.5, pos_tol=0.05, loop=Fa
     for b in rt.order:
         track = rot[b]
         if max(q_angle(q, (0.0, 0.0, 0.0, 1.0)) for q in track) < rot_tol:
-            continue   # jamais loin du repos : pas de piste
+            continue   # never far from rest: no track
         keep = reduce_track(frames, track, rot_tol, q_angle, q_slerp)
         bones.setdefault(b, {})["rot"] = [[frames[i]] + [round(c, 5) for c in track[i]] for i in keep]
     if max(euclid(p, rest) for p in pos) >= pos_tol:
@@ -573,26 +573,26 @@ def slug(name):
 
 
 def validate_anim(doc, rig_bones):
-    """Liste des problemes d'un fichier d'animation (vide : valide)."""
+    """List of the problems of an animation file (empty: valid)."""
     problems = []
     if doc.get("format") != FORMAT:
-        problems.append("format %r au lieu de %r" % (doc.get("format"), FORMAT))
+        problems.append("format %r instead of %r" % (doc.get("format"), FORMAT))
     if doc.get("fps") != FPS:
-        problems.append("fps %r au lieu de %d" % (doc.get("fps"), FPS))
+        problems.append("fps %r instead of %d" % (doc.get("fps"), FPS))
     length = doc.get("length")
     if not isinstance(length, int) or length < 1:
-        problems.append("length doit etre un entier >= 1")
+        problems.append("length must be an integer >= 1")
         length = 0
     if not isinstance(doc.get("loop"), bool):
-        problems.append("loop doit etre un booleen")
+        problems.append("loop must be a boolean")
     if not re.fullmatch(r"[a-z0-9_]+", str(doc.get("name", ""))):
-        problems.append("name doit etre en snake_case")
+        problems.append("name must be snake_case")
     for bone, tracks in doc.get("bones", {}).items():
         if bone not in rig_bones:
-            problems.append("os inconnu du rig : " + bone)
+            problems.append("bone unknown to the rig: " + bone)
             continue
         if not tracks or set(tracks) - {"rot", "pos"}:
-            problems.append("%s : pistes permises : rot, pos" % bone)
+            problems.append("%s: allowed tracks: rot, pos" % bone)
             continue
         for kind, width in (("rot", 5), ("pos", 4)):
             keys = tracks.get(kind)
@@ -601,23 +601,23 @@ def validate_anim(doc, rig_bones):
             last = -1
             for k in keys:
                 if len(k) != width or not all(isinstance(c, (int, float)) and math.isfinite(c) for c in k):
-                    problems.append("%s.%s : cle mal formee %r" % (bone, kind, k))
+                    problems.append("%s.%s: malformed key %r" % (bone, kind, k))
                     break
                 if not isinstance(k[0], int) or k[0] <= last or k[0] > length:
-                    problems.append("%s.%s : image %r hors ordre ou hors de 0..%d" % (bone, kind, k[0], length))
+                    problems.append("%s.%s: frame %r out of order or outside 0..%d" % (bone, kind, k[0], length))
                     break
                 last = k[0]
                 if kind == "rot" and abs(math.sqrt(sum(c * c for c in k[1:])) - 1) > 1e-3:
-                    problems.append("%s.rot : quaternion non unitaire a l'image %d" % (bone, k[0]))
+                    problems.append("%s.rot: non-unit quaternion at frame %d" % (bone, k[0]))
                     break
             else:
                 if keys and (keys[0][0] != 0 or keys[-1][0] != length):
-                    problems.append("%s.%s : une piste commence a l'image 0 et finit a l'image %d" % (bone, kind, length))
+                    problems.append("%s.%s: a track starts at frame 0 and ends at frame %d" % (bone, kind, length))
     return problems
 
 
 # --------------------------------------------------------------------------------------------------------------------------------
-# FBX -> GLB par Blender, ligne de commande
+# FBX -> GLB through Blender, command line
 
 def find_blender(explicit=None):
     candidates = [explicit, os.environ.get("BLENDER")]
@@ -630,7 +630,7 @@ def find_blender(explicit=None):
     for c in candidates:
         if c and os.path.isfile(c):
             return c
-    raise ConvertError("Blender introuvable : --blender chemin, ou la variable BLENDER (necessaire pour lire un FBX)")
+    raise ConvertError("Blender not found: --blender path, or the BLENDER variable (required to read an FBX)")
 
 
 def fbx_to_glb(fbx, blender, out_dir):
@@ -638,14 +638,14 @@ def fbx_to_glb(fbx, blender, out_dir):
     cmd = [blender, "-b", "--factory-startup", "--python", BLENDER_SCRIPT, "--", os.path.abspath(fbx), out]
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
     if r.returncode != 0 or not os.path.isfile(out):
-        raise ConvertError("Blender a echoue (code %d) : %s" % (r.returncode, (r.stderr or r.stdout)[-600:]))
+        raise ConvertError("Blender failed (code %d): %s" % (r.returncode, (r.stderr or r.stdout)[-600:]))
     return out
 
 
 # --------------------------------------------------------------------------------------------------------------------------------
 
 def convert_file(path, out_dir, clip=None, fps=FPS, loop=False, rot_tol=0.5, pos_tol=0.05, blender=None, map_path=MAP_PATH, keep_root=False, name=None):
-    """Convertit les animations d'un fichier ; renvoie ([(chemin ecrit, doc)], os du rig sans source)."""
+    """Converts the animations of a file; returns ([(path written, doc)], rig bones without a source)."""
     rig, rig_bones = load_rig()
     with open(map_path, encoding="utf-8") as f:
         map_doc = json.load(f)
@@ -657,11 +657,11 @@ def convert_file(path, out_dir, clip=None, fps=FPS, loop=False, rot_tol=0.5, pos
         scene = Scene(load_gltf(src))
         clips = scene.clips()
         if not clips:
-            raise ConvertError("aucune animation dans " + path)
+            raise ConvertError("no animation in " + path)
         if clip is not None:
             clips = [c for c in clips if c[0] == clip]
             if not clips:
-                raise ConvertError("animation '%s' introuvable" % clip)
+                raise ConvertError("animation '%s' not found" % clip)
         mapping = map_bones(scene, rig_bones, map_doc)
         rt = Retargeter(scene, rig, rig_bones, mapping, keep_root)
         written, used = [], set()
@@ -675,7 +675,7 @@ def convert_file(path, out_dir, clip=None, fps=FPS, loop=False, rot_tol=0.5, pos
             used.add(doc["name"])
             problems = validate_anim(doc, rig_bones)
             if problems:
-                raise ConvertError("fichier produit invalide : " + "; ".join(problems[:3]))
+                raise ConvertError("invalid output file: " + "; ".join(problems[:3]))
             target = os.path.join(out_dir, doc["name"] + ".anim.json")
             with open(target, "w", encoding="utf-8", newline="\n") as f:
                 json.dump(doc, f, separators=(",", ":"))
@@ -686,19 +686,19 @@ def convert_file(path, out_dir, clip=None, fps=FPS, loop=False, rot_tol=0.5, pos
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("input", nargs="?", help="fichier .fbx, .glb ou .gltf")
-    ap.add_argument("-o", "--out", default="out", help="dossier de sortie (defaut : out)")
-    ap.add_argument("--clip", help="une seule animation, par son nom (defaut : toutes)")
-    ap.add_argument("--name", help="nom du fichier produit quand il n'y a qu'une animation (defaut : nom du fichier source)")
-    ap.add_argument("--list", action="store_true", help="liste les animations du fichier et sort")
-    ap.add_argument("--validate", metavar="FICHIER", help="verifie un .anim.json et sort")
-    ap.add_argument("--loop", action="store_true", help="marque l'animation comme boucle")
-    ap.add_argument("--fps", type=int, default=FPS, help="doit valoir %d (le format est fige)" % FPS)
-    ap.add_argument("--rot-tol", type=float, default=0.5, help="erreur de rotation tolere a la reduction, en degres (0,5)")
-    ap.add_argument("--pos-tol", type=float, default=0.05, help="erreur de position tolere, en pixels de modele (0,05)")
-    ap.add_argument("--keep-root-motion", action="store_true", help="garde le mouvement de racine horizontal (un cosmetique n'en veut pas)")
-    ap.add_argument("--blender", help="chemin de blender (FBX seulement)")
-    ap.add_argument("--map", default=MAP_PATH, help="correspondance des os (defaut : retarget_map.json)")
+    ap.add_argument("input", nargs="?", help=".fbx, .glb or .gltf file")
+    ap.add_argument("-o", "--out", default="out", help="output folder (default: out)")
+    ap.add_argument("--clip", help="a single animation, by name (default: all)")
+    ap.add_argument("--name", help="name of the produced file when there is only one animation (default: source file name)")
+    ap.add_argument("--list", action="store_true", help="list the animations in the file and exit")
+    ap.add_argument("--validate", metavar="FILE", help="check an .anim.json and exit")
+    ap.add_argument("--loop", action="store_true", help="mark the animation as looping")
+    ap.add_argument("--fps", type=int, default=FPS, help="must be %d (the format is frozen)" % FPS)
+    ap.add_argument("--rot-tol", type=float, default=0.5, help="rotation error tolerated by the reduction, in degrees (0.5)")
+    ap.add_argument("--pos-tol", type=float, default=0.05, help="position error tolerated, in model pixels (0.05)")
+    ap.add_argument("--keep-root-motion", action="store_true", help="keep the horizontal root motion (a cosmetic does not want it)")
+    ap.add_argument("--blender", help="path to blender (FBX only)")
+    ap.add_argument("--map", default=MAP_PATH, help="bone mapping (default: retarget_map.json)")
     args = ap.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -707,30 +707,30 @@ def main(argv=None):
             _, rig_bones = load_rig()
             with open(args.validate, encoding="utf-8") as f:
                 problems = validate_anim(json.load(f), rig_bones)
-            print("valide" if not problems else "\n".join(problems))
+            print("valid" if not problems else "\n".join(problems))
             return 0 if not problems else 1
         if not args.input:
-            ap.error("un fichier est requis")
+            ap.error("a file is required")
         if args.fps != FPS:
-            raise ConvertError("le format est fige a %d images par seconde" % FPS)
+            raise ConvertError("the format is frozen at %d frames per second" % FPS)
         if args.list:
             path = args.input
             with tempfile.TemporaryDirectory(prefix="skidded-convert-") as tmp:
                 if path.lower().endswith(".fbx"):
                     path = fbx_to_glb(path, find_blender(args.blender), tmp)
                 for cname, channels in Scene(load_gltf(path)).clips():
-                    print("%s : %.2f s, %d pistes" % (cname, max((c.times[-1] for c in channels), default=0.0), len(channels)))
+                    print("%s: %.2f s, %d tracks" % (cname, max((c.times[-1] for c in channels), default=0.0), len(channels)))
             return 0
         written, unmapped = convert_file(args.input, args.out, args.clip, args.fps, args.loop, args.rot_tol, args.pos_tol, args.blender, args.map,
                                          args.keep_root_motion, args.name)
         for target, doc in written:
             keys = sum(len(t) for tracks in doc["bones"].values() for t in tracks.values())
-            print("%s : %d images, %d os animes, %d cles" % (target, doc["length"], len(doc["bones"]), keys))
+            print("%s: %d frames, %d animated bones, %d keys" % (target, doc["length"], len(doc["bones"]), keys))
         if unmapped:
-            print("os du rig sans source (non animes) : " + ", ".join(unmapped))
+            print("rig bones without a source (not animated): " + ", ".join(unmapped))
         return 0
     except (ConvertError, OSError, ValueError, KeyError, subprocess.SubprocessError) as e:
-        print("erreur : %s" % e, file=sys.stderr)
+        print("error: %s" % e, file=sys.stderr)
         return 1
 
 

@@ -1,6 +1,6 @@
-# SHA-256 des jars de plugins de build de platform/ tels que le cache Gradle les contient, un par ligne : "<sha256>  <groupe>:<artefact>:<version>".
-# Lu par scripts/gate-matrix.ps1 (cellule plugins) : ces jars sont resolus par pluginManagement et ne passent pas par verifyPins.
-# Stonecutter 0.10 existe en deux jars differents (portail Gradle et Maven Kikugie, voir docs/p3-matrix.md) : celui du portail est le pin.
+# SHA-256 of the platform/ build plugin jars as the Gradle cache holds them, one per line: "<sha256>  <group>:<artifact>:<version>".
+# Read by scripts/gate-matrix.ps1 (plugins cell): these jars are resolved by pluginManagement and do not go through verifyPins.
+# Stonecutter 0.10 exists as two different jars (Gradle portal and Kikugie Maven, see docs/p3-matrix.md): the portal one is the pin.
 5f03f42ae3d519cdcd73268a75ee99b49105a540cfaa3c23bee3e4dae838fb3e  dev.kikugie:stonecutter:0.10
 89c08938d865621172e3fb31036081399b2731a4971f599b42724b2509ff5b64  net.fabricmc:fabric-loom:1.17.21
 04ece99cb468571d2f053fb6e3bffed56abc2661c33a0654358e6356a34cb863  net.ornithemc:ploceus:1.17.9

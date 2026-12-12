@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import skidded.platform.Platform;
 
-/** Mixin propre à 1.20.4 (noms Mojang) : le joueur local attaque une entité (clic ou module) ; un module peut annuler l'attaque. */
+/** Mixin specific to 1.20.4 (Mojang names): the local player attacks an entity (click or module); a module can cancel the attack. */
 @Mixin(MultiPlayerGameMode.class)
 public abstract class AttackMixin {
     @Inject(method = "attack", at = @At("HEAD"), cancellable = true)

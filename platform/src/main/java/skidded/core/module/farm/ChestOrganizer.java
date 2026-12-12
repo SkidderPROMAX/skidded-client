@@ -14,14 +14,14 @@ import skidded.core.module.Module;
 import skidded.core.module.Supported;
 
 /**
- * Trie le conteneur ouvert (coffre, tonneau, shulker : 27 cases ou plus, par multiples de 9) par identifiant d'objet, les cases vides à la
- * fin. Le module avance d'un clic de ramassage toutes les chestorganizer.delay ticks : il prend la pile mal placée, la pose à sa place
- * (en reprenant celle qui y était, puis la dépose), échange après échange, en relisant le conteneur à chaque échange. Il écrit une ligne
- * quand c'est fini, et recommence à l'ouverture suivante.
+ * Sorts the open container (chest, barrel, shulker: 27 slots or more, in multiples of 9) by item id, empty slots at the
+ * end. The module advances by one pickup click every chestorganizer.delay ticks: it takes the misplaced stack, puts it in its place
+ * (picking up the one that was there, then putting it down), swap after swap, re-reading the container on each swap. It prints a line
+ * when done, and starts over on the next opening.
  *
- * <p>shortcut : le tri est celui des identifiants (ordre alphabétique), pas des quantités ni des fusions de piles ; deux piles du même objet
- * ne sont jamais échangées (un ramassage les fusionnerait). Le curseur doit être vide à l'ouverture : l'hôte ne le lit pas. Plus de
- * trois échanges par case sans y arriver (le serveur refuse les clics) arrête le module avec un message.
+ * <p>shortcut: the sort is by id (alphabetical order), not by quantity or stack merging; two stacks of the same item
+ * are never swapped (a pickup would merge them). The cursor must be empty on opening: the host does not read it. More than
+ * three swaps per slot without getting there (the server refuses the clicks) stops the module with a message.
  */
 @Supported(from = "1.8.9")
 public final class ChestOrganizer extends Module {
@@ -57,7 +57,7 @@ public final class ChestOrganizer extends Module {
     protected void tick() {
         ContainerView c = host().container();
         if (c == null) {
-            if (finished || swaps > 0) reset();   // le conteneur s'est fermé : la prochaine ouverture repart de zéro
+            if (finished || swaps > 0) reset();   // the container closed: the next opening starts from scratch
             return;
         }
         if (c.containerSlots < MIN_SLOTS || c.containerSlots % 9 != 0) return;
@@ -67,7 +67,7 @@ public final class ChestOrganizer extends Module {
         }
         if (!clicks.isEmpty()) {
             host().clickSlot(clicks.poll().intValue(), 0, ClickType.PICKUP);
-            wait = clicks.isEmpty() ? delay.get().intValue() : delay.get().intValue() - 1;   // un tick de plus après le dernier clic d'un échange
+            wait = clicks.isEmpty() ? delay.get().intValue() : delay.get().intValue() - 1;   // one more tick after the last click of a swap
             return;
         }
         if (finished) return;
@@ -86,7 +86,7 @@ public final class ChestOrganizer extends Module {
         swaps++;
     }
 
-    /** Le premier échange {case mal placée, case qui a ce qu'il lui faut}, null si le conteneur est trié. */
+    /** The first swap {misplaced slot, slot that holds what it needs}, null if the container is sorted. */
     private static int[] nextSwap(ContainerView c) {
         int n = c.containerSlots;
         String[] have = new String[n];
@@ -103,12 +103,12 @@ public final class ChestOrganizer extends Module {
                 String wantJ = j < items.size() ? items.get(j) : "";
                 if (have[j].equals(want) && !have[j].equals(wantJ)) return new int[] {i, j};
             }
-            return null;   // ne peut pas arriver : toutes les cases avant i sont à leur place, un exemplaire de ce qu'il faut est donc plus loin
+            return null;   // cannot happen: all slots before i are in place, so a copy of what is needed lies further on
         }
         return null;
     }
 
-    /** Les clics de ramassage d'un échange : prendre i, poser sur j (en reprenant j), remettre sur i. Une case vide économise un clic. */
+    /** The pickup clicks of a swap: take i, put on j (picking up j), put back on i. An empty slot saves a click. */
     private void plan(ContainerView c, int i, int j) {
         boolean first = !c.slot(i).isEmpty();
         boolean second = !c.slot(j).isEmpty();

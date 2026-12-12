@@ -7,9 +7,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * JSON minimal, sans dépendance : objet {@link LinkedHashMap}, tableau {@link ArrayList}, nombre {@link Double}, texte, booléen,
- * null. Lit un texte qui peut venir du réseau ou d'un fichier d'autrui : profondeur limitée à {@value #MAX_DEPTH}, toute erreur
- * lève {@link IllegalArgumentException} avec la position, jamais autre chose.
+ * Minimal JSON, no dependency: object {@link LinkedHashMap}, array {@link ArrayList}, number {@link Double}, text, boolean,
+ * null. Reads a text that may come from the network or from someone else's file: depth limited to {@value #MAX_DEPTH}, every error
+ * throws {@link IllegalArgumentException} with the position, never anything else.
  */
 public final class Json {
     public static final int MAX_DEPTH = 128;
@@ -26,7 +26,7 @@ public final class Json {
         return value;
     }
 
-    // --- accès typés : une valeur du mauvais type donne la valeur par défaut, jamais une exception ---
+    // --- typed accessors: a value of the wrong type yields the default value, never an exception ---
 
     @SuppressWarnings("unchecked")
     public static Map<String, Object> obj(Object v) {
@@ -63,7 +63,7 @@ public final class Json {
         return index >= 0 && index < list.size() ? list.get(index) : null;
     }
 
-    // --- écriture ---
+    // --- writing ---
 
     public static String write(Object value, boolean pretty) {
         StringBuilder sb = new StringBuilder();
@@ -142,7 +142,7 @@ public final class Json {
         sb.append('"');
     }
 
-    // --- lecture ---
+    // --- reading ---
 
     private static final class Parser {
         private final String s;

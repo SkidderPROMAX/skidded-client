@@ -5,11 +5,11 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Texte stylé immuable : une suite de morceaux, chacun avec son style complet (pas d'héritage entre morceaux). Les hôtes de
- * version le convertissent vers leur type de texte natif ; {@link #toLegacy()} donne la forme à codes « § » du chat de 1.8.9.
+ * Immutable styled text: a sequence of pieces, each with its complete style (no inheritance between pieces). Version
+ * hosts convert it to their native text type; {@link #toLegacy()} gives the section-sign (U+00A7) code form of 1.8.9 chat.
  */
 public final class Text {
-    /** Un morceau de texte avec son style. */
+    /** A piece of text with its style. */
     public static final class Span {
         public final String text;
         public final Style style;
@@ -42,8 +42,8 @@ public final class Text {
     }
 
     /**
-     * Lit une chaîne à codes « § ». Une couleur remet les attributs à zéro, k l m n o les ajoutent, r remet tout à zéro, comme
-     * dans Minecraft. Un code inconnu est ignoré avec son caractère.
+     * Reads a string with section-sign codes. A color resets the attributes, k l m n o add them, r resets everything, as
+     * in Minecraft. An unknown code is ignored along with its character.
      */
     public static Text parseLegacy(String legacy) {
         List<Span> out = new ArrayList<Span>();
@@ -73,7 +73,7 @@ public final class Text {
         return out.isEmpty() ? EMPTY : new Text(Collections.unmodifiableList(out));
     }
 
-    /** Retire les codes « § » : le texte tel qu'un joueur le lit. */
+    /** Removes the section-sign codes: the text as a player reads it. */
     public static String stripLegacy(String legacy) {
         return parseLegacy(legacy).plain();
     }
@@ -95,7 +95,7 @@ public final class Text {
         return append(literal(plainText));
     }
 
-    /** Remplace le style de tous les morceaux. */
+    /** Replaces the style of all the pieces. */
     public Text withStyle(Style style) {
         List<Span> restyled = new ArrayList<Span>(spans.size());
         for (Span span : spans) restyled.add(new Span(span.text, style));
@@ -108,7 +108,7 @@ public final class Text {
         return sb.toString();
     }
 
-    /** Forme à codes « § ». Une couleur hors des 16 d'origine devient la plus proche. Chaque morceau stylé repart de « §r ». */
+    /** Section-sign code form. A color outside the original 16 becomes the closest. Each styled piece starts again from "section-sign r". */
     public String toLegacy() {
         StringBuilder sb = new StringBuilder();
         boolean styled = false;

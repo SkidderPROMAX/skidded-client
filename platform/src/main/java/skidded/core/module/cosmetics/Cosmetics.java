@@ -22,21 +22,21 @@ import skidded.core.module.Module;
 import skidded.core.module.Supported;
 
 /**
- * Le module cosmétique : modèle de joueur, emotes, cosmétiques, auras, orbiteurs, effets d'impact et de marche, skybox, en rendu pur côté
- * client (aucun paquet, aucun effet sur le jeu). Lot 0 : le socle seulement. Il lit {@code config/skidded/cosmetics/config.json} (écrit
- * avec ses défauts au premier lancement, documenté par config.schema.json à côté), s'active et se désactive par la touche toggle_key même
- * quand il est désactivé, relit le fichier quand il change (hot_reload) et garde l'ancienne config si la nouvelle a une erreur, applique des
- * presets nommés (.cosmetics preset nom). Le rendu arrive avec les lots suivants, par les ponts RenderBridge et ModelBridge.
+ * The cosmetics module: player model, emotes, cosmetics, auras, orbiters, impact and walk effects, skybox, as pure client-side
+ * rendering (no packet, no effect on the game). Lot 0: the foundation only. It reads {@code config/skidded/cosmetics/config.json} (written
+ * with its defaults on first launch, documented by config.schema.json next to it), is toggled by the toggle_key key even
+ * when it is disabled, rereads the file when it changes (hot_reload) and keeps the old config if the new one has an error, applies
+ * named presets (.cosmetics preset name). Rendering arrives with the following lots, through the RenderBridge and ModelBridge bridges.
  *
- * <p>shortcut : la détection de modification compare la date et la taille du fichier toutes les reload_poll_ticks ticks (20 = une seconde) ;
- * une écriture de même taille dans la même milliseconde passe inaperçue, « .cosmetics reload » la relit.
+ * <p>shortcut: change detection compares the file's date and size every reload_poll_ticks ticks (20 = one second);
+ * a same-size write within the same millisecond goes unnoticed, ".cosmetics reload" rereads it.
  */
 @Supported(from = "1.8.9")
 public final class Cosmetics extends Module {
     private static final String TAG = "[cosmetics] ";
     private static final int PENDING_MAX = 16;
     private static final int SHOWN_ISSUES = 4;
-    private static final long MAX_BYTES = 1L << 20;   // un config.json de plus de 1 Mo n'est pas une config
+    private static final long MAX_BYTES = 1L << 20;   // a config.json over 1 MB is not a config
 
     private final Param toggleKey = Schema.v1().find("toggle_key");
     private final Param hotReload = Schema.v1().find("hot_reload");
@@ -88,7 +88,7 @@ public final class Cosmetics extends Module {
         if (watched.lastModified() != lastModified || watched.length() != lastLength) load("fichier modifie");
     }
 
-    // --- commandes
+    // --- commands
 
     private void handle(String[] args) {
         if (args.length == 0) {
@@ -112,7 +112,7 @@ public final class Cosmetics extends Module {
         }
         say("preset " + name);
         if (file == null) return;
-        try {   // le choix survit au redémarrage : active_preset est réécrit dans le fichier
+        try {   // the choice survives a restart: active_preset is rewritten in the file
             Map<String, Object> root = Json.obj(Json.parse(read()));
             root.put("active_preset", name);
             Config.writeAtomic(file, (Json.write(root, true) + "\n").getBytes(StandardCharsets.UTF_8));
@@ -122,9 +122,9 @@ public final class Cosmetics extends Module {
         }
     }
 
-    // --- fichier
+    // --- file
 
-    /** Lit config.json (le crée avec ses défauts s'il manque) ; une config refusée laisse l'ancienne en place. */
+    /** Reads config.json (creates it with its defaults if missing); a rejected config leaves the previous one in place. */
     private void load(String why) {
         sinceCheck = 0;
         String text;
@@ -137,7 +137,7 @@ public final class Cosmetics extends Module {
             say("config illisible : " + e);
             return;
         }
-        remember();   // même refusé, ce contenu-là n'est relu que s'il change : l'erreur ne se répète pas à chaque contrôle
+        remember();   // even if rejected, this content is reread only if it changes: the error does not repeat on every check
         CosmeticsConfig.Result result = CosmeticsConfig.parse(text);
         report(result.issues);
         if (result.config == null) {
@@ -166,7 +166,7 @@ public final class Cosmetics extends Module {
 
     private void report(List<Issue> issues) {
         int shown = 0;
-        for (int pass = 0; pass < 2; pass++) {   // les erreurs d'abord, puis les avertissements
+        for (int pass = 0; pass < 2; pass++) {   // errors first, then warnings
             for (Issue i : issues) {
                 if (i.error != (pass == 0)) continue;
                 System.err.println("[skidded] cosmetics " + file + " : " + i);
@@ -176,7 +176,7 @@ public final class Cosmetics extends Module {
         if (shown > SHOWN_ISSUES) say("(" + (shown - SHOWN_ISSUES) + " autres dans le journal du jeu)");
     }
 
-    /** Une ligne pour le joueur : tout de suite s'il est en partie et le module actif, sinon à l'activation. */
+    /** One line for the player: right away if they are in a game and the module is active, otherwise on activation. */
     private void say(String message) {
         String line = TAG + message;
         if (isEnabled() && host().inWorld()) {

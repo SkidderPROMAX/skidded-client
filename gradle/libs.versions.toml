@@ -7,9 +7,9 @@ fabric-api = "0.161.1+26.2"
 # Plugins
 # Loom (https://github.com/FabricMC/fabric-loom) : release 1.17.21, jar SHA-256 89c08938d865621172e3fb31036081399b2731a4971f599b42724b2509ff5b64 (Maven Fabric)
 loom = "1.17.21"
-# loom-back-compat (https://github.com/Kikugie/loom-back-compat) : release 0.4.3 du Maven Kikugie
+# loom-back-compat (https://github.com/Kikugie/loom-back-compat) : release 0.4.3 from the Kikugie Maven
 # (https://maven.kikugie.dev/releases), jar SHA-256 5c78886d7ef216c4a2884e589eb80b50d23d853258c6ff7331aa79605dd1631f.
-# Inerte jusqu'a P3 : aucun script ne l'applique encore, le depot Kikugie sera declare a ce moment.
+# Inert until P3: no script applies it yet, the Kikugie repository will be declared then.
 loom-back-compat = "0.4.3"
 # Error Prone Plugin (https://github.com/tbroyer/gradle-errorprone-plugin)
 errorprone-plugin = "5.1.1"

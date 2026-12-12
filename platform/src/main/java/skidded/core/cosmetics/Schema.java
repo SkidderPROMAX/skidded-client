@@ -12,13 +12,13 @@ import skidded.core.json.Json;
 import skidded.core.module.Keys;
 
 /**
- * Le catalogue des paramètres de config.json, version 1 : l'unique source du fichier par défaut, de sa documentation
- * (config.schema.json) et du validateur. Ajouter un paramètre = une ligne ici ; un paramètre absent du fichier de l'utilisateur
- * prend son défaut, donc l'ajout ne casse aucune config existante et ne demande pas de nouvelle version de schéma.
+ * The catalog of config.json parameters, version 1: the single source of the default file, of its documentation
+ * (config.schema.json) and of the validator. Adding a parameter = one line here; a parameter absent from the user's file
+ * takes its default, so adding one breaks no existing config and requires no new schema version.
  */
 public final class Schema {
     public static final int VERSION = 1;
-    /** Les huit emplacements de cosmétiques, tels que le cahier des charges les nomme. */
+    /** The eight cosmetic slots, as the specification names them. */
     public static final List<String> SLOTS = Collections.unmodifiableList(Arrays.asList(
             "head", "back", "chest", "ceinture.L", "ceinture.R", "main.L", "main.R", "pieds"));
     public static final List<String> AURAS = Collections.unmodifiableList(Arrays.asList("ground_ring", "body_veil", "head_halo"));
@@ -26,7 +26,7 @@ public final class Schema {
     private static final List<String> GLOBAL_ROOTS = Arrays.asList("toggle_key", "hot_reload", "reload_poll_ticks", "safety");
     private static final Schema V1 = build();
 
-    /** Un niveau du fichier : des sous-objets, ou une feuille (le paramètre). */
+    /** One level of the file: sub-objects, or a leaf (the parameter). */
     static final class Node {
         final Map<String, Node> children = new LinkedHashMap<String, Node>();
         Param leaf;
@@ -51,10 +51,10 @@ public final class Schema {
         return params.size();
     }
 
-    /** Le paramètre de ce chemin ; IllegalArgumentException s'il n'existe pas (une faute de frappe dans le code, pas dans le fichier). */
+    /** The parameter at this path; IllegalArgumentException if it does not exist (a typo in the code, not in the file). */
     public Param find(String path) {
         Param p = byPath.get(path);
-        if (p == null) throw new IllegalArgumentException("parametre inconnu : " + path);
+        if (p == null) throw new IllegalArgumentException("unknown parameter: " + path);
         return p;
     }
 
@@ -67,100 +67,100 @@ public final class Schema {
         return v;
     }
 
-    // --- construction du catalogue
+    // --- building the catalog
 
     private static Schema build() {
         Schema s = new Schema();
-        s.text("toggle_key", "F9", Keys.names(), "Touche qui active ou desactive le module (F1 a F12 ou INSERT : jamais saisies dans un champ de texte).");
-        s.flag("hot_reload", true, "Relit ce fichier des qu'il change sur le disque.");
-        s.integer("reload_poll_ticks", 20, 5, 1200, "Delai entre deux verifications du fichier, en ticks du jeu (20 = 1 seconde).");
-        s.integer("safety/max_errors", 3, 1, 20, "Exceptions de rendu tolerees avant que le module se coupe de lui-meme, jusqu'au prochain rechargement.");
+        s.text("toggle_key", "F9", Keys.names(), "Key that toggles the module (F1 to F12 or INSERT: never typed into a text field).");
+        s.flag("hot_reload", true, "Reloads this file as soon as it changes on disk.");
+        s.integer("reload_poll_ticks", 20, 5, 1200, "Delay between two checks of the file, in game ticks (20 = 1 second).");
+        s.integer("safety/max_errors", 3, 1, 20, "Render exceptions tolerated before the module shuts itself off, until the next reload.");
 
-        s.num("performance/lod_distance", 32, 4, 128, "Au-dela de cette distance (blocs), l'avatar passe au modele basse definition.");
-        s.num("performance/aura_distance", 64, 4, 128, "Au-dela (blocs), les auras et les orbiteurs ne sont plus dessines.");
-        s.num("performance/cull_distance", 96, 8, 256, "Au-dela (blocs), plus rien de l'avatar n'est dessine : seul le skybox reste.");
-        s.integer("performance/draw_call_budget", 12, 1, 12, "Appels de dessin au plus pour l'avatar complet (12 est le maximum garanti).");
-        s.integer("performance/triangle_budget", 4500, 300, 4500, "Triangles au plus pour l'avatar complet (4500 est le maximum garanti).");
-        s.integer("performance/max_particles", 220, 0, 220, "Particules simultanees au plus, tous effets confondus (0 = aucune, aucun cout).");
+        s.num("performance/lod_distance", 32, 4, 128, "Beyond this distance (blocks), the avatar switches to the low-definition model.");
+        s.num("performance/aura_distance", 64, 4, 128, "Beyond this distance (blocks), auras and orbiters are no longer drawn.");
+        s.num("performance/cull_distance", 96, 8, 256, "Beyond this distance (blocks), nothing of the avatar is drawn: only the skybox remains.");
+        s.integer("performance/draw_call_budget", 12, 1, 12, "Maximum draw calls for the full avatar (12 is the guaranteed maximum).");
+        s.integer("performance/triangle_budget", 4500, 300, 4500, "Maximum triangles for the full avatar (4500 is the guaranteed maximum).");
+        s.integer("performance/max_particles", 220, 0, 220, "Maximum simultaneous particles, all effects combined (0 = none, no cost).");
 
-        s.flag("avatar/enabled", true, "Remplace le modele du joueur par le modele du module.");
-        s.text("avatar/model", "steve_grotesque_hd", null, "Identifiant du modele (dossier model/).");
-        s.integer("avatar/variant", 0, 0, 7, "Variante de l'atlas de textures (0 = atlas de base).");
-        s.flag("avatar/first_person", true, "Remplace aussi le bras vanilla en premiere personne.");
+        s.flag("avatar/enabled", true, "Replaces the player model with the module's model.");
+        s.text("avatar/model", "steve_grotesque_hd", null, "Model identifier (model/ folder).");
+        s.integer("avatar/variant", 0, 0, 7, "Texture atlas variant (0 = base atlas).");
+        s.flag("avatar/first_person", true, "Also replaces the vanilla arm in first person.");
 
-        s.flag("emotes/enabled", true, "Autorise les emotes.");
-        s.num("emotes/blend_in", 0.15, 0, 1, "Fondu d'entree d'une animation, en secondes.");
-        s.num("emotes/blend_out", 0.2, 0, 1, "Fondu de sortie d'une animation, en secondes.");
+        s.flag("emotes/enabled", true, "Allows emotes.");
+        s.num("emotes/blend_in", 0.15, 0, 1, "Fade-in of an animation, in seconds.");
+        s.num("emotes/blend_out", 0.2, 0, 1, "Fade-out of an animation, in seconds.");
         s.text("emotes/easing", "ease_in_out", Arrays.asList("linear", "ease_in", "ease_out", "ease_in_out", "smoothstep", "expo_out", "back_out"),
-                "Courbe des fondus entre animations.");
+                "Easing curve of the fades between animations.");
 
-        s.flag("cosmetics/enabled", true, "Affiche les cosmetiques (les huit emplacements).");
+        s.flag("cosmetics/enabled", true, "Shows the cosmetics (the eight slots).");
         for (String slot : SLOTS) {
-            s.flag("cosmetics/slots/" + slot + "/enabled", true, "Affiche l'emplacement " + slot + ".");
-            s.integer("cosmetics/slots/" + slot + "/variant", 0, 0, 1, "Variante de la piece de l'emplacement " + slot + " (0 ou 1).");
+            s.flag("cosmetics/slots/" + slot + "/enabled", true, "Shows the " + slot + " slot.");
+            s.integer("cosmetics/slots/" + slot + "/variant", 0, 0, 1, "Variant of the piece in the " + slot + " slot (0 or 1).");
         }
 
         double[][] auras = {{0.6, 280, 0.9, 0.6, 0.5}, {0.35, 295, 0.8, 0.65, 0.3}, {0.5, 265, 0.9, 0.7, 0.8}};
         for (int i = 0; i < AURAS.size(); i++) {
             String base = "auras/" + AURAS.get(i);
-            s.flag(base + "/enabled", true, "Affiche cette couche d'aura.");
-            s.num(base + "/intensity", auras[i][0], 0, 1, "Intensite de la couche (0 = invisible).");
+            s.flag(base + "/enabled", true, "Shows this aura layer.");
+            s.num(base + "/intensity", auras[i][0], 0, 1, "Intensity of the layer (0 = invisible).");
             s.hsl(base, auras[i][1], auras[i][2], auras[i][3]);
-            s.num(base + "/speed", auras[i][4], 0, 4, "Vitesse de rotation de la couche, en tours par seconde.");
-            s.text(base + "/direction", "cw", Arrays.asList("cw", "ccw"), "Sens de rotation : cw (horaire) ou ccw (antihoraire).");
+            s.num(base + "/speed", auras[i][4], 0, 4, "Rotation speed of the layer, in turns per second.");
+            s.text(base + "/direction", "cw", Arrays.asList("cw", "ccw"), "Rotation direction: cw (clockwise) or ccw (counter-clockwise).");
         }
 
-        s.flag("orbiters/enabled", true, "Affiche les orbiteurs.");
-        s.integer("orbiters/count", 3, 0, ORBITERS, "Nombre d'orbiteurs affiches (les n premiers de o1 a o5).");
+        s.flag("orbiters/enabled", true, "Shows the orbiters.");
+        s.integer("orbiters/count", 3, 0, ORBITERS, "Number of orbiters shown (the first n of o1 to o5).");
         double[] phases = {0, 120, 240, 60, 180};
         double[] heights = {1.0, 1.3, 0.7, 1.6, 0.4};
         for (int i = 0; i < ORBITERS; i++) {
             String base = "orbiters/o" + (i + 1);
-            s.num(base + "/radius", 0.9, 0.3, 3, "Rayon de l'orbite, en blocs.");
-            s.num(base + "/height", heights[i], -0.5, 2.5, "Hauteur du centre de l'orbite au-dessus des pieds, en blocs.");
-            s.num(base + "/speed", 1.5, -12.6, 12.6, "Vitesse angulaire autour du joueur, en radians par seconde (negative : sens inverse).");
-            s.num(base + "/phase", phases[i], 0, 360, "Angle de depart, en degres.");
-            s.num(base + "/scale", 0.35, 0.1, 2, "Echelle de la piece.");
-            s.num(base + "/spin", 2, -12.6, 12.6, "Rotation propre de la piece, en radians par seconde.");
-            s.text(base + "/path", "circle", Arrays.asList("circle", "helix"), "Trajectoire : cercle ou helice.");
-            s.num(base + "/helix_amplitude", 0.4, 0, 1.5, "Amplitude verticale de l'helice, en blocs (ignoree en cercle).");
-            s.num(base + "/trail", 0.5, 0, 1, "Longueur de la traine, proportionnelle a la vitesse (0 = aucune).");
+            s.num(base + "/radius", 0.9, 0.3, 3, "Orbit radius, in blocks.");
+            s.num(base + "/height", heights[i], -0.5, 2.5, "Height of the orbit center above the feet, in blocks.");
+            s.num(base + "/speed", 1.5, -12.6, 12.6, "Angular speed around the player, in radians per second (negative: reverse direction).");
+            s.num(base + "/phase", phases[i], 0, 360, "Starting angle, in degrees.");
+            s.num(base + "/scale", 0.35, 0.1, 2, "Scale of the piece.");
+            s.num(base + "/spin", 2, -12.6, 12.6, "Own rotation of the piece, in radians per second.");
+            s.text(base + "/path", "circle", Arrays.asList("circle", "helix"), "Path: circle or helix.");
+            s.num(base + "/helix_amplitude", 0.4, 0, 1.5, "Vertical amplitude of the helix, in blocks (ignored for a circle).");
+            s.num(base + "/trail", 0.5, 0, 1, "Trail length, proportional to speed (0 = none).");
         }
 
-        s.flag("hit_fx/enabled", true, "Affiche les effets d'impact (a l'attaque et aux degats recus).");
-        s.num("hit_fx/shake", 0.08, 0, 0.3, "Amplitude de la secousse a l'impact, en blocs.");
-        s.fx("hit_fx/normal", "un coup normal", 0.8, 0, 0, 1, 0.35, 0.5, true);
-        s.fx("hit_fx/critical", "un coup critique", 1, 45, 1, 0.55, 0.5, 0.8, true);
-        s.fx("hit_fx/blocked", "un coup pare", 0.6, 200, 0.6, 0.6, 0.25, 0.3, true);
+        s.flag("hit_fx/enabled", true, "Shows the hit effects (when attacking and when taking damage).");
+        s.num("hit_fx/shake", 0.08, 0, 0.3, "Amplitude of the shake on impact, in blocks.");
+        s.fx("hit_fx/normal", "a normal hit", 0.8, 0, 0, 1, 0.35, 0.5, true);
+        s.fx("hit_fx/critical", "a critical hit", 1, 45, 1, 0.55, 0.5, 0.8, true);
+        s.fx("hit_fx/blocked", "a blocked hit", 0.6, 200, 0.6, 0.6, 0.25, 0.3, true);
 
-        s.flag("walk_fx/enabled", true, "Affiche les effets de marche.");
-        s.fx("walk_fx/dust", "la poussiere au contact du pied", 0.5, 35, 0.2, 0.6, 0.6, 0.4, true);
-        s.fx("walk_fx/sole_trail", "la traine de semelle", 0.5, 280, 0.9, 0.6, 0.8, 0.5, true);
-        s.fx("walk_fx/water_splash", "l'eclaboussure dans l'eau", 0.7, 200, 0.8, 0.7, 0.5, 0.6, true);
-        s.fx("walk_fx/block_particles", "les particules du bloc sous les pieds", 0.5, 0, 0, 0, 0.6, 0.5, false);
+        s.flag("walk_fx/enabled", true, "Shows the walking effects.");
+        s.fx("walk_fx/dust", "the dust on foot contact", 0.5, 35, 0.2, 0.6, 0.6, 0.4, true);
+        s.fx("walk_fx/sole_trail", "the sole trail", 0.5, 280, 0.9, 0.6, 0.8, 0.5, true);
+        s.fx("walk_fx/water_splash", "the splash in water", 0.7, 200, 0.8, 0.7, 0.5, 0.6, true);
+        s.fx("walk_fx/block_particles", "the particles of the block under the feet", 0.5, 0, 0, 0, 0.6, 0.5, false);
 
-        s.flag("skybox/enabled", true, "Remplace le ciel.");
-        s.text("skybox/mood", "nebula", Arrays.asList("nebula", "painted_storm", "night_city"), "Ambiance : nebuleuse, tempete peinte ou ville de nuit.");
-        s.text("skybox/format", "cubemap", Arrays.asList("cubemap", "equirect"), "Source du ciel : cubemap 6 x 1024 ou equirectangulaire 4096 x 2048.");
-        s.num("skybox/fade_seconds", 2, 0, 10, "Duree du fondu entre deux ambiances, en secondes.");
-        s.num("skybox/rotation", 0.004, 0, 0.02, "Rotation lente du ciel, en radians par seconde.");
-        s.text("skybox/sync_aura", "off", Arrays.asList("off", "ground_ring", "body_veil", "head_halo"), "Reprend la couleur de cette couche d'aura (off = couleur propre a l'ambiance).");
+        s.flag("skybox/enabled", true, "Replaces the sky.");
+        s.text("skybox/mood", "nebula", Arrays.asList("nebula", "painted_storm", "night_city"), "Mood: nebula, painted storm or night city.");
+        s.text("skybox/format", "cubemap", Arrays.asList("cubemap", "equirect"), "Sky source: cubemap 6 x 1024 or equirectangular 4096 x 2048.");
+        s.num("skybox/fade_seconds", 2, 0, 10, "Duration of the fade between two moods, in seconds.");
+        s.num("skybox/rotation", 0.004, 0, 0.02, "Slow rotation of the sky, in radians per second.");
+        s.text("skybox/sync_aura", "off", Arrays.asList("off", "ground_ring", "body_veil", "head_halo"), "Takes the color of this aura layer (off = the mood's own color).");
         return s;
     }
 
     private void hsl(String base, double hue, double saturation, double lightness) {
-        num(base + "/hue", hue, 0, 360, "Teinte HSL, en degres.");
-        num(base + "/saturation", saturation, 0, 1, "Saturation HSL.");
-        num(base + "/lightness", lightness, 0, 1, "Luminosite HSL.");
+        num(base + "/hue", hue, 0, 360, "HSL hue, in degrees.");
+        num(base + "/saturation", saturation, 0, 1, "HSL saturation.");
+        num(base + "/lightness", lightness, 0, 1, "HSL lightness.");
     }
 
-    /** Un effet : interrupteur, intensité, couleur HSL (sauf si elle vient du jeu), durée et densité. Intensité 0 ou densité 0 = effet sans coût. */
+    /** An effect: switch, intensity, HSL color (unless it comes from the game), duration and density. Intensity 0 or density 0 = effect with no cost. */
     private void fx(String base, String what, double intensity, double hue, double saturation, double lightness, double duration, double density, boolean color) {
-        flag(base + "/enabled", true, "Affiche " + what + ".");
-        num(base + "/intensity", intensity, 0, 1, "Intensite de " + what + " (0 = aucun effet, aucun cout).");
+        flag(base + "/enabled", true, "Shows " + what + ".");
+        num(base + "/intensity", intensity, 0, 1, "Intensity of " + what + " (0 = no effect, no cost).");
         if (color) hsl(base, hue, saturation, lightness);
-        num(base + "/duration", duration, 0.05, 3, "Duree de " + what + ", en secondes.");
-        num(base + "/density", density, 0, 1, "Densite de particules de " + what + " (0 = aucune).");
+        num(base + "/duration", duration, 0.05, 3, "Duration of " + what + ", in seconds.");
+        num(base + "/density", density, 0, 1, "Particle density of " + what + " (0 = none).");
     }
 
     private void flag(String path, boolean def, String doc) {
@@ -180,9 +180,9 @@ public final class Schema {
     }
 
     private void add(Kind kind, String path, double def, double min, double max, String defText, List<String> choices, String doc) {
-        if (byPath.containsKey(path)) throw new IllegalStateException("parametre en double : " + path);
+        if (byPath.containsKey(path)) throw new IllegalStateException("duplicate parameter: " + path);
         if (kind == Kind.TEXT ? choices != null && !choices.contains(defText) : def < min || def > max) {
-            throw new IllegalStateException("defaut hors plage : " + path);
+            throw new IllegalStateException("default out of range: " + path);
         }
         Param p = new Param(params.size(), path, kind, def, min, max, defText, choices, GLOBAL_ROOTS.contains(path.split("/")[0]), doc);
         params.add(p);
@@ -196,13 +196,13 @@ public final class Schema {
             }
             node = child;
         }
-        if (node.leaf != null || !node.children.isEmpty()) throw new IllegalStateException("chemin ambigu : " + path);
+        if (node.leaf != null || !node.children.isEmpty()) throw new IllegalStateException("ambiguous path: " + path);
         node.leaf = p;
     }
 
-    // --- sorties
+    // --- outputs
 
-    /** Le fichier par défaut : version_schema, active_preset, tous les paramètres dans l'ordre du catalogue, puis les presets fournis. */
+    /** The default file: version_schema, active_preset, all the parameters in catalog order, then the supplied presets. */
     public Map<String, Object> defaultTree(Map<String, Map<String, Object>> presets) {
         Map<String, Object> tree = new LinkedHashMap<String, Object>();
         tree.put("version_schema", Double.valueOf(VERSION));
@@ -228,15 +228,15 @@ public final class Schema {
         node.put(segments[segments.length - 1], value);
     }
 
-    /** config.schema.json : la documentation de chaque paramètre (type, défaut, bornes, rôle). */
+    /** config.schema.json: the documentation of each parameter (type, default, bounds, role). */
     public String describe() {
         Map<String, Object> doc = new LinkedHashMap<String, Object>();
         doc.put("version_schema", Double.valueOf(VERSION));
-        doc.put("fichier", "config.json : un objet. Un parametre absent prend son defaut ; une cle inconnue est signalee puis ignoree ; une valeur invalide fait refuser tout le fichier (l'ancienne config reste active).");
+        doc.put("fichier", "config.json: an object. A missing parameter takes its default; an unknown key is reported then ignored; an invalid value makes the whole file rejected (the previous config stays active).");
         Map<String, Object> special = new LinkedHashMap<String, Object>();
-        special.put("version_schema", "Obligatoire, vaut " + VERSION + ". Un schema plus recent que celui du client est refuse.");
-        special.put("active_preset", "Nom du preset applique : \"" + CosmeticsConfig.BASE + "\" (aucun) ou une cle de presets.");
-        special.put("presets", "Objet nom -> valeurs partielles. Un preset peut redefinir tout parametre sauf ceux marques global.");
+        special.put("version_schema", "Required, equals " + VERSION + ". A schema newer than the client's is rejected.");
+        special.put("active_preset", "Name of the applied preset: \"" + CosmeticsConfig.BASE + "\" (none) or a key of presets.");
+        special.put("presets", "Object name -> partial values. A preset can override any parameter except those marked global.");
         doc.put("cles_speciales", special);
         List<Object> list = new ArrayList<Object>();
         for (Param p : params) {
@@ -257,7 +257,7 @@ public final class Schema {
         return Json.write(doc, true) + "\n";
     }
 
-    /** Le candidat le plus proche de key (distance d'édition au plus 2), ou null : pour « cle inconnue, vouliez-vous dire … ». */
+    /** The candidate closest to key (edit distance at most 2), or null: for the "unknown key, did you mean ..." hint. */
     static String closest(String key, Collection<String> candidates) {
         String best = null;
         int bestDistance = 3;

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Skidded Launcher
+Comment=Launcher for Skidded Client
+Exec=skidded-launcher
+Icon=skidded-launcher
+Categories=Game;
+Terminal=false

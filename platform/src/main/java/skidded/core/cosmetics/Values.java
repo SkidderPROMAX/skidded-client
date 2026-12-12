@@ -1,9 +1,9 @@
 package skidded.core.cosmetics;
 
 /**
- * Les valeurs de tous les paramètres d'un {@link Schema}, rangées par {@link Param#index}. Une lecture est un accès à un tableau :
- * aucune allocation, aucun texte. Les valeurs sont écrites au chargement ({@link CosmeticsConfig}), jamais pendant le rendu ; un
- * objet Values déjà publié ne change plus.
+ * The values of all the parameters of a {@link Schema}, stored by {@link Param#index}. A read is an array access:
+ * no allocation, no text. Values are written at load time ({@link CosmeticsConfig}), never during rendering; a
+ * Values object that has been published no longer changes.
  */
 public final class Values {
     private final double[] num;

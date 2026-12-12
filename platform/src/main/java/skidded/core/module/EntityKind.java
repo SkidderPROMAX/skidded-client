@@ -1,6 +1,6 @@
 package skidded.core.module;
 
-/** Le genre d'une entité, tel que l'hôte de la version le déduit de ses classes. Fermé : un module ne dépend d'aucun nom de classe. */
+/** The kind of an entity, as the version's host infers it from its classes. Closed: no module depends on a class name. */
 public enum EntityKind {
     PLAYER, MONSTER, ANIMAL, SHEEP, EYE_OF_ENDER, ENDER_PEARL, FISHING_BOBBER, ITEM, OTHER
 }

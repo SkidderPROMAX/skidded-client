@@ -6,15 +6,15 @@ import skidded.core.math.BlockPos;
 import skidded.core.math.Rotation;
 import skidded.core.math.Vec3;
 
-/** Choix de cibles pour les modules de combat : qui est une cible, qui est sous le regard, qui est dans le champ de vision. */
+/** Target selection for combat modules: who is a target, who is under the crosshair, who is in the field of view. */
 public final class Targets {
-    /** Marge ajoutée à la boîte d'une entité pour la viser (celle du jeu : 0,1 bloc). */
+    /** Margin added to an entity's box when aiming at it (the game's own: 0.1 block). */
     public static final double MARGIN = 0.1;
 
     private Targets() {
     }
 
-    /** Un joueur ou un monstre encore en vie. */
+    /** A player or a monster that is still alive. */
     public static boolean hostile(EntityView e) {
         return (e.kind == EntityKind.PLAYER || e.kind == EntityKind.MONSTER) && e.health > 0;
     }
@@ -28,8 +28,8 @@ public final class Targets {
     }
 
     /**
-     * La cible la plus proche que le regard touche à moins de max blocs, sans bloc plein entre les deux ; null sinon. Une case dont le
-     * bloc est inconnu compte comme pleine : dans le doute, on ne vise pas.
+     * The nearest target the line of sight hits within max blocks, with no solid block in between; null otherwise. A cell whose
+     * block is unknown counts as solid: when in doubt, do not aim.
      */
     public static EntityView onRay(Host host, PlayerView me, List<EntityView> entities, double max) {
         Vec3 eye = me.eye();
@@ -55,7 +55,7 @@ public final class Targets {
         return true;
     }
 
-    /** La cible la plus proche (du centre à l'oeil) à moins de range blocs et à moins de fov/2 degrés du regard ; null sinon. */
+    /** The nearest target (center to eye) within range blocks and within fov/2 degrees of the line of sight; null otherwise. */
     public static EntityView inCone(PlayerView me, List<EntityView> entities, double range, double fov) {
         Vec3 eye = me.eye();
         EntityView best = null;
@@ -71,7 +71,7 @@ public final class Targets {
         return best;
     }
 
-    /** Une cible à moins de range blocs, où qu'elle soit (SwordBlock, XpFarmLoop). */
+    /** A target within range blocks, wherever it is (SwordBlock, XpFarmLoop). */
     public static boolean anyWithin(PlayerView me, List<EntityView> entities, double range) {
         Vec3 eye = me.eye();
         for (EntityView e : entities) {

@@ -10,11 +10,11 @@ import skidded.core.module.PlayerView;
 import skidded.core.module.Supported;
 
 /**
- * Convertit des coordonnées entre l'Overworld et le Nether (échelle 8) et dit dans quel rayon le jeu cherche un portail existant
- * avant d'en créer un. Rayon relevé dans le bytecode du jeu : 128 blocs dans les deux sens en 1.8.9 et 1.16.1 ; depuis 1.16.2, 16
- * blocs vers le Nether et 128 vers l'Overworld (vérifié en 1.16.5, 1.20.4 et 1.21.11).
+ * Converts coordinates between the Overworld and the Nether (scale 8) and states the radius in which the game looks for an existing portal
+ * before creating one. Radius read from the game bytecode: 128 blocks both ways in 1.8.9 and 1.16.1; since 1.16.2, 16
+ * blocks toward the Nether and 128 toward the Overworld (checked in 1.16.5, 1.20.4 and 1.21.11).
  *
- * <p>shortcut : la destination est bornée à 29 999 872 blocs (bordure par défaut), pas à la bordure réelle du monde.
+ * <p>shortcut: the destination is capped at 29,999,872 blocks (default border), not at the world's actual border.
  */
 @Supported(from = "1.8.9")
 public final class PortalCalculator extends Module {
@@ -25,17 +25,17 @@ public final class PortalCalculator extends Module {
         super(Category.SPEEDRUN, "Convertit Overworld et Nether (x8) et donne le rayon de recherche du portail", Capability.PLAYER, Capability.PRINT, Capability.COMMANDS);
     }
 
-    /** Coordonnée d'arrivée dans le Nether pour une coordonnée de l'Overworld. */
+    /** Arrival coordinate in the Nether for an Overworld coordinate. */
     public static double toNether(double overworld) {
         return MathUtil.clamp(overworld / 8.0, -LIMIT, LIMIT);
     }
 
-    /** Coordonnée d'arrivée dans l'Overworld pour une coordonnée du Nether. */
+    /** Arrival coordinate in the Overworld for a Nether coordinate. */
     public static double toOverworld(double nether) {
         return MathUtil.clamp(nether * 8.0, -LIMIT, LIMIT);
     }
 
-    /** Rayon (en blocs, autour du point d'arrivée) où le jeu cherche un portail avant d'en créer un. */
+    /** Radius (in blocks, around the arrival point) where the game looks for a portal before creating one. */
     public static int searchRadius(McVersion version, boolean toNether) {
         return toNether && version.isAtLeast(NARROW_NETHER_SEARCH_SINCE) ? 16 : 128;
     }

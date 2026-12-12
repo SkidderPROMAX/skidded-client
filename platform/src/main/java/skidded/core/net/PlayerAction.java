@@ -1,6 +1,6 @@
 package skidded.core.net;
 
-/** Les actions du joueur qui voyagent par un paquet d'action : sprint et accroupissement. */
+/** The player actions that travel in an action packet: sprinting and sneaking. */
 public enum PlayerAction {
     START_SPRINTING,
     STOP_SPRINTING,

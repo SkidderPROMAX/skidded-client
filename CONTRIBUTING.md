@@ -34,4 +34,4 @@ Known issue inherited from Ember: opening the click GUI from the title screen cr
 
 ## Mixins
 
-Every mixin config for a third-party mod (Baritone, Sodium, Lithium, Indigo, ViaFabricPlus) must stay `"required": false`. Why: [docs/compat-matrix.md](docs/compat-matrix.md#mixins--les-configs-de-mods-tiers-restent-requiredfalse).
+Every mixin config for a third-party mod (Baritone, Sodium, Lithium, Indigo, ViaFabricPlus) must stay `"required": false`. Why: [docs/compat-matrix.md](docs/compat-matrix.md#mixins-third-party-mod-configs-stay-requiredfalse).

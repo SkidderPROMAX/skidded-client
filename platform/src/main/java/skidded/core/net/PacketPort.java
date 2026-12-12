@@ -1,17 +1,17 @@
 package skidded.core.net;
 
 /**
- * Envoi de paquets vers le serveur, tel que le coeur le voit. L'hôte de chaque version l'implémente avec les paquets natifs
- * (1.8.9 : le gestionnaire réseau du client et le paquet d'action d'entité ; 1.16 à 1.21 : l'écouteur de paquets du client).
- * Un paquet envoyé ne change pas l'état local du client : sprinter ou s'accroupir pour de bon reste l'affaire de l'hôte.
+ * Sending packets to the server, as the core sees it. Each version's host implements it with the native packets
+ * (1.8.9: the client's network manager and the entity action packet; 1.16 to 1.21: the client's packet listener).
+ * A sent packet does not change the client's local state: actually sprinting or sneaking remains the host's business.
  */
 public interface PacketPort {
-    /** Vrai quand une partie est en cours (joueur et connexion existent). Les autres méthodes l'exigent. */
+    /** True when a game is in progress (player and connection exist). The other methods require it. */
     boolean isConnected();
 
-    /** Envoie une ligne de chat ; un message qui commence par « / » est une commande. IllegalStateException hors partie. */
+    /** Sends a chat line; a message starting with "/" is a command. IllegalStateException outside a game. */
     void sendChat(String message);
 
-    /** Envoie un paquet d'action de joueur. IllegalStateException hors partie. */
+    /** Sends a player action packet. IllegalStateException outside a game. */
     void sendAction(PlayerAction action);
 }

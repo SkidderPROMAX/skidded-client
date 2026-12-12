@@ -1,6 +1,6 @@
 package skidded.core.math;
 
-/** Position entière d'un bloc, immuable. Java 8 strict. */
+/** Integer position of a block, immutable. Strict Java 8. */
 public final class BlockPos {
     public final int x;
     public final int y;
@@ -12,7 +12,7 @@ public final class BlockPos {
         this.z = z;
     }
 
-    /** Le bloc qui contient ce point (arrondi par le bas sur chaque axe). */
+    /** The block containing this point (floored on each axis). */
     public static BlockPos containing(Vec3 point) {
         return new BlockPos(MathUtil.floor(point.x), MathUtil.floor(point.y), MathUtil.floor(point.z));
     }
@@ -21,12 +21,12 @@ public final class BlockPos {
         return new BlockPos(x + dx, y + dy, z + dz);
     }
 
-    /** Centre du bloc. */
+    /** Center of the block. */
     public Vec3 center() {
         return new Vec3(x + 0.5, y + 0.5, z + 0.5);
     }
 
-    /** Distance au carré entre blocs, en long pour ne pas déborder sur de grandes coordonnées. */
+    /** Squared distance between blocks, as a long so as not to overflow on large coordinates. */
     public double distanceSquared(BlockPos o) {
         double dx = (long) x - o.x;
         double dy = (long) y - o.y;

@@ -13,11 +13,11 @@ import skidded.core.module.Host;
 import skidded.core.module.PlayerView;
 
 /**
- * Ce que les modules de ferme savent de la terre : les cultures et l'âge où elles sont mûres, les semis que chaque sol accepte, et la
- * recherche du bloc le plus proche du joueur. Identifiants sans espace de noms, ceux que donnent les hôtes (« wheat », « farmland »).
+ * What the farm modules know about the land: the crops and the age at which they are ripe, the seeds each soil accepts, and the
+ * search for the block nearest to the player. Ids without namespace, as the hosts give them ("wheat", "farmland").
  *
- * <p>shortcut : cinq cultures à âge (blé, carottes, pommes de terre, betteraves, verrues du Nether). Les pastèques, citrouilles, cannes et
- * cacaoyers ne sont pas dans la table ; les betteraves n'existent qu'à partir de 1.9, leur entrée est inerte avant.
+ * <p>shortcut: five age-based crops (wheat, carrots, potatoes, beetroots, Nether wart). Melons, pumpkins, sugar cane and
+ * cocoa are not in the table; beetroots only exist from 1.9, so their entry is inert before that.
  */
 public final class Crops {
     private static final Map<String, Integer> RIPE = new HashMap<String, Integer>();
@@ -35,13 +35,13 @@ public final class Crops {
     private Crops() {
     }
 
-    /** Une culture de la table, arrivée à son âge maximal. */
+    /** A crop from the table, at its maximum age. */
     public static boolean ripe(BlockView block) {
         Integer age = RIPE.get(block.id);
         return age != null && block.age >= age.intValue();
     }
 
-    /** Les objets que ce sol accepte comme semis ; null si on n'y plante rien. */
+    /** The items this soil accepts as seeds; null if nothing is planted there. */
     public static Set<String> seeds(String soilId) {
         if (soilId.equals("farmland")) return FARMLAND_SEEDS;
         if (soilId.equals("soul_sand")) return SOUL_SAND_SEEDS;
@@ -49,9 +49,9 @@ public final class Crops {
     }
 
     /**
-     * Le bloc le plus proche de l'oeil du joueur (centre du bloc, à moins de range blocs) qui passe le test, null s'il n'y en a pas. La
-     * recherche couvre la couche des pieds, celle d'au-dessous et celle d'au-dessus ; un bloc que l'hôte ne connaît pas (chunk absent)
-     * est ignoré.
+     * The block nearest to the player's eye (block center, within range blocks) that passes the test, null if there is none. The
+     * search covers the feet layer, the one below and the one above; a block the host does not know (missing chunk)
+     * is ignored.
      */
     public static BlockPos nearest(Host host, PlayerView me, double range, BiPredicate<BlockPos, BlockView> test) {
         Vec3 eye = me.eye();

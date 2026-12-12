@@ -11,8 +11,8 @@ import net.minecraft.world.entity.player.Input;
 import skidded.core.net.PacketPort;
 import skidded.core.net.PlayerAction;
 
-// Hote des versions a noms Mojang, 1.16 a 1.21. 1.8.9 (noms Feather) a son propre fichier du meme nom dans versions/1.8.9 :
-// sous 1.8.9, ce fichier-ci est tout entier inactif (la premiere condition). Pas de Javadoc dans les blocs conditionnels.
+// Host of the Mojang-named versions, 1.16 to 1.21. 1.8.9 (Feather names) has its own file of the same name in versions/1.8.9:
+// under 1.8.9, this file is entirely inactive (the first condition). No Javadoc inside conditional blocks.
 public final class ClientPacketPort implements PacketPort {
     @Override
     public boolean isConnected() {
@@ -27,7 +27,7 @@ public final class ClientPacketPort implements PacketPort {
         /*if (message.startsWith("/")) player.connection.sendCommand(message.substring(1));
         else player.connection.sendChat(message);
         *///?} else {
-        player.chat(message);   // chat() envoie aussi une commande "/" telle quelle
+        player.chat(message);   // chat() also sends a "/" command as is
         //?}
     }
 
@@ -48,7 +48,7 @@ public final class ClientPacketPort implements PacketPort {
                 sneak(player, false);
                 break;
             default:
-                throw new IllegalArgumentException("action inconnue : " + action);
+                throw new IllegalArgumentException("unknown action: " + action);
         }
     }
 
@@ -68,7 +68,7 @@ public final class ClientPacketPort implements PacketPort {
 
     private static LocalPlayer player() {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null || player.connection == null) throw new IllegalStateException("hors partie");
+        if (player == null || player.connection == null) throw new IllegalStateException("not in game");
         return player;
     }
 }

@@ -16,11 +16,11 @@ import skidded.core.net.VelocityPacket;
 import skidded.core.render.Renderer2D;
 
 /**
- * Le point d'entrée des crochets : les mixins de chaque version n'appellent que cette classe, qui tient le gestionnaire de modules
- * et le bus d'événements de la version. Aucun type Minecraft ici : commun aux cinq versions. Un crochet ne lève jamais dans le jeu.
+ * The entry point of the hooks: each version's mixins call only this class, which holds the module manager
+ * and the version's event bus. No Minecraft type here: shared by all five versions. A hook never throws into the game.
  */
 public final class Platform {
-    /** Retours de velocity() : le jeu applique la vélocité du serveur, ou celle que les modules ont changée, ou aucune. */
+    /** Return values of velocity(): the game applies the server's velocity, or the one the modules changed, or none. */
     public static final int VELOCITY_KEEP = 0;
     public static final int VELOCITY_REPLACE = 1;
     public static final int VELOCITY_DROP = 2;
@@ -31,33 +31,33 @@ public final class Platform {
     private static Path configFile;
     private static int ticks;
     private static boolean broken;
-    private static boolean ownOutput;   // un message que la plateforme affiche elle-meme : aucun module ne le relit
+    private static boolean ownOutput;   // a message the platform displays itself: no module reads it back
     private static boolean inChat;
     private static boolean inAttack;
 
     private Platform() {
     }
 
-    /** file : le fichier de réglages (null : ni lecture ni écriture, c'est le cas du smoke). */
+    /** file: the settings file (null: neither read nor written, as in the smoke). */
     public static synchronized void init(Host host, Path file) {
-        if (manager != null) throw new IllegalStateException("plateforme deja initialisee");
+        if (manager != null) throw new IllegalStateException("platform already initialized");
         Config c = new Config();
-        // les fichiers du client (config/skidded/...) : un dossier voisin du fichier de reglages ; sans fichier (smoke), aucun dossier
+        // the client's files (config/skidded/...): a folder next to the settings file; without a file (smoke), no folder
         ModuleManager m = new ModuleManager(host, BUS, c, new Random(), file == null ? null : file.toAbsolutePath().getParent().resolve("skidded"));
         m.onKeyToggle(new Runnable() {
             @Override
             public void run() {
-                save();   // comme apres une commande : l'etat des modules survit au redemarrage
+                save();   // as after a command: the modules' state survives a restart
             }
         });
         for (Module module : Modules.create()) m.register(module);
         if (file != null) {
             try {
-                for (String problem : c.load(file)) System.err.println("[skidded] " + file + " : " + problem);
+                for (String problem : c.load(file)) System.err.println("[skidded] " + file + ": " + problem);
             } catch (IOException e) {
-                System.err.println("[skidded] reglages illisibles : " + e);
+                System.err.println("[skidded] unreadable settings: " + e);
             }
-            for (String refused : m.restoreFromConfig()) System.err.println("[skidded] module non restaure : " + refused);
+            for (String refused : m.restoreFromConfig()) System.err.println("[skidded] module not restored: " + refused);
         }
         config = c;
         configFile = file;
@@ -72,7 +72,7 @@ public final class Platform {
         return BUS;
     }
 
-    /** Nombre de ticks du jeu vus par la plateforme : le smoke s'en sert pour savoir que le crochet de tick est branché. */
+    /** Number of game ticks seen by the platform: the smoke uses it to know the tick hook is wired. */
     public static int ticks() {
         return ticks;
     }
@@ -98,16 +98,16 @@ public final class Platform {
         }
     }
 
-    /** L'hôte encadre ainsi ses propres affichages (print) : ils repassent par le crochet du chat, et les modules ne doivent pas s'y reconnaître. */
+    /** The host brackets its own output (print) this way: it goes back through the chat hook, and modules must not recognize themselves in it. */
     public static void ownOutput(boolean on) {
         ownOutput = on;
     }
 
-    /** Un message vient de s'afficher dans le chat (texte brut) : les modules le reçoivent comme un ChatPacket entrant. */
+    /** A message was just displayed in the chat (plain text): modules receive it as an incoming ChatPacket. */
     public static void chatReceived(String text) {
         ModuleManager m = manager;
         if (m == null || broken || ownOutput || inChat || text == null) return;
-        inChat = true;   // un module qui répond en affichant ne relance pas la distribution
+        inChat = true;   // a module that replies by printing does not re-trigger the dispatch
         try {
             BUS.post(new PacketEvent(PacketEvent.Direction.INBOUND, new ChatPacket(text)));
         } catch (RuntimeException | LinkageError e) {
@@ -118,8 +118,8 @@ public final class Platform {
     }
 
     /**
-     * Le joueur local va attaquer l'entité : vrai si un module annule l'attaque. Une attaque lancée par un module (Host.attack) passe
-     * aussi par ici, mais ne relance pas la distribution : un module qui réagit à une attaque en attaquant ne boucle pas.
+     * The local player is about to attack the entity: true if a module cancels the attack. An attack launched by a module (Host.attack) also goes
+     * through here, but does not re-trigger the dispatch: a module that reacts to an attack by attacking does not loop.
      */
     public static boolean attack(int entityId) {
         ModuleManager m = manager;
@@ -130,14 +130,14 @@ public final class Platform {
             BUS.post(event);
             return event.isCancelled();
         } catch (RuntimeException | LinkageError e) {
-            fault("attaque", e);
+            fault("attack", e);
             return false;
         } finally {
             inAttack = false;
         }
     }
 
-    /** La vélocité que le serveur impose au joueur local, en blocs par tick : VELOCITY_KEEP, REPLACE (lire x, y, z du paquet) ou DROP. */
+    /** The velocity the server imposes on the local player, in blocks per tick: VELOCITY_KEEP, REPLACE (read x, y, z from the packet) or DROP. */
     public static int velocity(VelocityPacket packet) {
         ModuleManager m = manager;
         if (m == null || broken) return VELOCITY_KEEP;
@@ -147,19 +147,19 @@ public final class Platform {
             if (event.isCancelled()) return VELOCITY_DROP;
             return packet.changed() ? VELOCITY_REPLACE : VELOCITY_KEEP;
         } catch (RuntimeException | LinkageError e) {
-            fault("velocite", e);
+            fault("velocity", e);
             return VELOCITY_KEEP;
         }
     }
 
-    /** Une ligne tapée par le joueur : vrai si c'est une commande « .nom », que l'hôte ne doit alors pas envoyer au serveur. */
+    /** A line typed by the player: true if it is a ".name" command, which the host must then not send to the server. */
     public static boolean command(String line) {
         ModuleManager m = manager;
         if (m == null || broken) return false;
         try {
             if (!m.command(line)) return false;
         } catch (RuntimeException | LinkageError e) {
-            fault("commande", e);
+            fault("command", e);
             return false;
         }
         save();
@@ -171,13 +171,13 @@ public final class Platform {
         try {
             config.save(configFile);
         } catch (IOException e) {
-            System.err.println("[skidded] reglages non ecrits : " + e);
+            System.err.println("[skidded] settings not written: " + e);
         }
     }
 
-    // Une faute du gestionnaire lui-même (pas d'un module : ceux-là sont isolés) coupe la plateforme plutôt que de planter le jeu.
+    // A fault of the manager itself (not of a module: those are isolated) shuts the platform down rather than crashing the game.
     private static void fault(String where, Throwable e) {
         broken = true;
-        System.err.println("[skidded] plateforme coupee (" + where + ") : " + e);
+        System.err.println("[skidded] platform shut down (" + where + "): " + e);
     }
 }

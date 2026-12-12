@@ -6,17 +6,17 @@ import skidded.core.math.BlockPos;
 import skidded.core.net.PacketPort;
 
 /**
- * Le jeu, tel qu'un module le voit. Une implémentation par famille de versions (1.8.9 : Feather ; 1.16 à 1.21 : Mojang). Toutes les
- * méthodes s'appellent depuis le fil principal du jeu. Les lectures hors partie renvoient null ou une liste vide ; les actions hors
- * partie ne font rien. Une méthode n'a de sens que si capabilities() contient la capacité qui la couvre.
+ * The game, as a module sees it. One implementation per version family (1.8.9: Feather; 1.16 to 1.21: Mojang). All methods
+ * are called from the game's main thread. Reads outside a game return null or an empty list; actions outside a game do nothing.
+ * A method only makes sense if capabilities() contains the capability that covers it.
  */
 public interface Host {
-    /** La version de Minecraft qui tourne (« 1.16.5 »). */
+    /** The Minecraft version that is running ("1.16.5"). */
     String mcVersion();
 
     Set<Capability> capabilities();
 
-    /** Horloge monotone en nanosecondes (System.nanoTime pour un vrai hôte). */
+    /** Monotonic clock in nanoseconds (System.nanoTime for a real host). */
     long nanos();
 
     boolean inWorld();
@@ -29,61 +29,61 @@ public interface Host {
 
     BlockView block(BlockPos pos);
 
-    /** L'entité visée par le réticule, ou null. */
+    /** The entity under the crosshair, or null. */
     EntityView crosshairEntity();
 
-    /** Le bloc visé par le réticule, ou null. */
+    /** The block under the crosshair, or null. */
     BlockPos crosshairBlock();
 
-    /** La latence du joueur en millisecondes, -1 si inconnue. */
+    /** The player's latency in milliseconds, -1 if unknown. */
     int latencyMillis();
 
     /** CHAT_SEND */
     PacketPort packets();
 
-    /** PRINT : une ligne locale dans le chat, sans l'envoyer. */
+    /** PRINT: a local line in the chat, without sending it. */
     void print(String line);
 
     // INPUT
 
     boolean isDown(Key key);
 
-    /** KEYBOARD : vrai si la touche est enfoncée en ce moment ; name est l'un des noms de {@link Keys}. */
+    /** KEYBOARD: true if the key is down right now; name is one of the {@link Keys} names. */
     boolean isKeyDown(String name);
 
-    /** Un clic virtuel, traité au prochain tick du jeu comme si la touche avait été pressée puis relâchée. */
+    /** A virtual click, handled on the game's next tick as if the key had been pressed then released. */
     void click(Key key);
 
-    /** Force l'état d'une touche, jusqu'à ce que le joueur la change ou que le module la relâche. */
+    /** Forces the state of a key, until the player changes it or the module releases it. */
     void hold(Key key, boolean down);
 
-    /** SLOT : choisit la case 0 à 8 de la barre d'objets. */
+    /** SLOT: selects hotbar slot 0 to 8. */
     void selectSlot(int slot);
 
-    /** ROTATE : oriente le joueur (degrés, yaw 0 vers +z). */
+    /** ROTATE: orients the player (degrees, yaw 0 towards +z). */
     void setRotation(double yaw, double pitch);
 
-    /** ATTACK : attaque l'entité et balance le bras. */
+    /** ATTACK: attacks the entity and swings the arm. */
     void attack(int entityId);
 
     // INTERACT
 
-    /** Continue de casser ce bloc (mode survie : un appel par tick jusqu'à ce qu'il casse). */
+    /** Keeps breaking this block (survival mode: one call per tick until it breaks). */
     void breakBlock(BlockPos pos);
 
-    /** Clic droit sur la face supérieure du bloc avec l'objet en main : poser, planter, utiliser. */
+    /** Right-click on the block's top face with the held item: place, plant, use. */
     void useBlock(BlockPos pos);
 
-    /** Clic droit sur une entité avec l'objet en main : nourrir, tondre. */
+    /** Right-click on an entity with the held item: feed, shear. */
     void useEntity(int entityId);
 
     // CONTAINER
 
-    /** Le conteneur ouvert, ou null. */
+    /** The open container, or null. */
     ContainerView container();
 
     void clickSlot(int slot, int button, ClickType type);
 
-    /** RESET : quitte la partie, retour à l'écran titre. */
+    /** RESET: leaves the game, back to the title screen. */
     void resetWorld();
 }

@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import skidded.platform.Platform;
 import skidded.platform.render.LegacyRenderer2D;
 
-/** Mixin propre à 1.8.9 (noms Feather) : fin du dessin du HUD du jeu, les modules dessinent par-dessus avec le moteur de rendu de la version. */
+/** Mixin specific to 1.8.9 (Feather names): end of the game HUD drawing, modules draw on top with the version's renderer. */
 @Mixin(GameGui.class)
 public abstract class HudMixin {
     @Inject(method = "render", at = @At("TAIL"))

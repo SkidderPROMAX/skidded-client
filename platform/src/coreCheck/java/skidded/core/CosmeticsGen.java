@@ -9,16 +9,16 @@ import skidded.core.cosmetics.CosmeticsConfig;
 import skidded.core.cosmetics.Schema;
 
 /**
- * Écrit les deux fichiers générés du module cosmétique dans le dossier donné : config.json (les défauts et les presets livrés) et
- * config.schema.json (la documentation des paramètres). À lancer quand le catalogue de Schema change ; CosmeticsCheck vérifie ensuite
- * que les fichiers livrés dans resources/skidded/cosmetics/config sont identiques à ce que le code produit.
+ * Writes the two generated files of the cosmetics module into the given folder: config.json (the shipped defaults and presets) and
+ * config.schema.json (the documentation of the parameters). To be run when the Schema catalog changes; CosmeticsCheck then checks
+ * that the files shipped in resources/skidded/cosmetics/config are identical to what the code produces.
  */
 public final class CosmeticsGen {
     private CosmeticsGen() {
     }
 
     public static void main(String[] args) throws IOException {
-        if (args.length != 1) throw new IllegalArgumentException("usage : CosmeticsGen <dossier>");
+        if (args.length != 1) throw new IllegalArgumentException("usage: CosmeticsGen <folder>");
         Path dir = Paths.get(args[0]);
         Files.createDirectories(dir);
         Files.write(dir.resolve("config.json"), CosmeticsConfig.defaultJson().getBytes(StandardCharsets.UTF_8));

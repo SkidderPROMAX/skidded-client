@@ -3,34 +3,67 @@
 </p>
 
 <h1 align="center">Skidded Client</h1>
-<p align="center">A multi-version Minecraft utility client for Fabric, forked from <a href="https://github.com/femboypuppy/ember-client">Ember Client</a>, itself a fork of <a href="https://github.com/MeteorDevelopment/meteor-client">Meteor Client</a>.</p>
 
-> **Work in progress.** The 26.2 client is the Meteor-based mod under a new name. The multi-version build in `platform/` compiles and starts on five Minecraft versions, but none of its modules has been run in a world yet (see [Status](#status)). Use it on single-player worlds, on your own server, or where the server rules allow it: several modules give an advantage over other players.
+Skidded Client is a multi-version Minecraft utility client for Fabric, forked from [Ember Client](https://github.com/femboypuppy/ember-client), itself a fork of [Meteor Client](https://github.com/MeteorDevelopment/meteor-client).
+The 26.2 client is the Meteor-based mod under a new name; `platform/` builds a shared, Java 8 strict core for 1.21.11, 1.20.4, 1.16.5, 1.16.1 and 1.8.9.
+A native Rust launcher installs and starts any of the six versions in an isolated instance.
+
+> **Work in progress.** None of the modules in `platform/` has been run in a world yet (see [Status](#status)). Use it on single-player worlds, on your own server, or where the server rules allow it: several modules give an advantage over other players.
+
+## Prerequisites
+
+| Tool | Needed for | Notes |
+|---|---|---|
+| JDK 25 and Gradle | the client (root build and `platform/`) | Temurin recommended, `JAVA_HOME` pointing at it. Gradle is the wrapper (9.9.1): always use `./gradlew`. Older JDKs (8, 17, 21) used to compile and run each version are downloaded by Gradle (foojay resolver). See [CONTRIBUTING.md](CONTRIBUTING.md#toolchain). |
+| Rust stable with cargo | the launcher in `launcher/` | The compiler is pinned in `launcher/rust-toolchain.toml` (1.100.1); `Cargo.lock` is committed. |
+| Windows PowerShell 5.1 | `scripts/` | Smoke tests and gates. They run the game on a dedicated Windows desktop. |
+| Python 3 | `tools/cosmetics/` only | Standard library only. Blender is needed to convert FBX files. Python is not involved in building or launching the client. |
+
+## Build and run
+
+```
+./gradlew build                          # Minecraft 26.2, jar in build/libs/
+./gradlew -p platform build              # 1.21.11, 1.20.4, 1.16.5, 1.16.1, 1.8.9; jars in platform/versions/<version>/build/libs/
+./gradlew -p platform :1.8.9:coreCheck   # the core test-suite, run under the JDK of that version
+
+scripts/smoke-matrix.ps1 -Version 1.8.9  # starts the game to the title screen on a dedicated desktop, then stops it
+scripts/gate-matrix.ps1                  # every check of the matrix, one cell per (version, check)
+
+cd launcher && cargo build --release     # launcher/target/release/skidded-launcher(.exe)
+```
+
+Start `skidded-launcher`, add an offline account, pick a version, press Install, then Play. The launcher takes the client jar from the build output when it runs from inside a checkout, or from `client-jars/<version>/` in its data folder; see [launcher/README.md](launcher/README.md). To install by hand instead, put the jar for your Minecraft version in the `mods` folder of a Fabric profile (Fabric Loader 0.20.1 or newer, plus the Fabric API for that version; Ornithe for 1.8.9).
 
 ## Repository layout
 
 | Path | What it is |
 |---|---|
-| `src/`, root Gradle build | The client for Minecraft **26.2** (Meteor Client code base, Fabric, Mojang mappings). |
-| `platform/` | A separate Gradle + [Stonecutter](https://stonecutter.kikugie.dev) build for **1.21.11** (reference), **1.20.4**, **1.16.5**, **1.16.1** and **1.8.9**: one shared, Java 8 strict core (`skidded.core`, no Minecraft import), one host and one 2D renderer per version family, one jar per version. |
-| `launcher/` | A small Python/tkinter launcher (offline accounts, Fabric, the client jar). Only useful on servers that accept offline accounts. |
-| `tools/cosmetics/` | Offline converter from FBX / GLB / glTF animations to the JSON animation format of the Cosmetics module (Python standard library; Blender is needed for FBX). |
-| `scripts/` | Build gates and smoke tests (Windows PowerShell). |
-| `docs/` | Design notes, gate baselines and the version matrix. **Most of it is written in French for now.** |
+| `src/` | The 26.2 client (Meteor Client code base, Fabric, Mojang mappings): `src/main`, the Fabric client gametest in `src/gametest`, and the Java 8 entry class of the jar in `src/launcher`. Built by the root Gradle build. |
+| `platform/` | A separate Gradle + [Stonecutter](https://stonecutter.kikugie.dev) build for the other five versions. `platform/src/main/java/skidded/platform` is the shared platform code, `platform/versions/<version>/` holds what differs per version (host, mixins, 2D renderer, toolchain pins), `platform/src/coreCheck` is the core test-suite. |
+| `platform/src/main/java/skidded/core` | **skidded.core**: modules, config, events, math, geometry and the Cosmetics foundation. Java 8 strict, no Minecraft import: it compiles alone with `--release 8` and is the same text for every version. |
+| `launcher/` | The launcher, a standalone Rust crate (egui, tokio, reqwest on rustls). Not part of the Gradle build. |
+| `tools/cosmetics/` | Offline converter from FBX / GLB / glTF animations to the JSON animation format of the Cosmetics module (Python). |
+| `scripts/` | Smoke tests and gates for the client builds (Windows PowerShell). |
+| `docs/` | Design notes, gate baselines, the version matrix, the optimization-mod matrix and the version audit. |
+| `build-logic/` | Gradle convention plugin of the root build (`skidded.conventions`, version helpers). |
+| `gradle/` | Version catalog, toolchain pins (`pins.sha256`) and the wrapper. |
+| `compat/` | Third-party compatibility code compiled in separate source sets (Sodium, ViaFabricPlus) and `mods.json`, the one list of mods the launcher installs and Gradle pins. |
+| `.github/` | Issue templates, the inherited Meteor workflows (they trigger on `master` only and need secrets this fork does not have) and the launcher workflow. |
 
 ## Supported versions
 
-| Minecraft | Build | Mappings | Render engine |
-|---|---|---|---|
-| 26.2 | root | Mojang | Meteor's own |
-| 1.21.11 (reference) | `platform/` | Mojang | `GuiGraphics` |
-| 1.20.4 | `platform/` | Mojang | `GuiGraphics` |
-| 1.16.5, 1.16.1 | `platform/` | Mojang | `PoseStack` |
-| 1.8.9 | `platform/` | Feather gen2 (Ornithe) | fixed-function OpenGL |
+| Minecraft | Build | Mappings | Render engine | Game JDK | Verified |
+|---|---|---|---|---|---|
+| 26.2 | root | Mojang | Meteor's own | 25 | built; smoke green (title screen, world, GUI; also with Sodium and with Sodium + ViaFabricPlus) |
+| 1.21.11 (reference) | `platform/` | Mojang | `GuiGraphics` | 21 | built; smoke green to the title screen; `coreCheck` 3311 checks |
+| 1.20.4 | `platform/` | Mojang | `GuiGraphics` | 17 | built; smoke green to the title screen; `coreCheck` 3311 checks |
+| 1.16.5 | `platform/` | Mojang | `PoseStack` | 8 | built; smoke green to the title screen; `coreCheck` 3311 checks |
+| 1.16.1 | `platform/` | Mojang | `PoseStack` | 8 | built; smoke green to the title screen; `coreCheck` 3311 checks |
+| 1.8.9 | `platform/` | Feather gen2 (Ornithe) | fixed-function OpenGL | 8 | built; smoke green to the title screen; `coreCheck` 3311 checks |
 
-The games of the matrix run on Java 21, 17, 8, 8 and 8 respectively. Pins for every version: [docs/compat-matrix.md](docs/compat-matrix.md) and [docs/p3-matrix.md](docs/p3-matrix.md). The Fabric Loader floor is 0.20.1.
+Toolchain pins for every version: [docs/compat-matrix.md](docs/compat-matrix.md) and [docs/p3-matrix.md](docs/p3-matrix.md). Comparison with LiquidBounce and per-version wiring: [docs/version-audit.md](docs/version-audit.md). The Fabric Loader floor is 0.20.1.
 
-Sodium, Baritone and ViaFabricPlus are optional. Sodium and ViaFabricPlus compatibility code lives in separate source sets, and every third-party mixin config is `"required": false`. Baritone is still a `compileOnly` dependency of the 26.2 build (isolating it is pending).
+Sodium, Baritone and ViaFabricPlus are optional. Sodium and ViaFabricPlus compatibility code lives in separate source sets, and every third-party mixin config is `"required": false`. Baritone is still a `compileOnly` dependency of the 26.2 build (isolating it is pending). Optimization mods (Lithium, FerriteCore, ImmediatelyFast) are listed per version in `compat/mods.json`, pinned and hashed; see the optimization section of [docs/compat-matrix.md](docs/compat-matrix.md).
 
 ## Modules in `platform/`
 
@@ -51,53 +84,38 @@ Client-side only: no packet, no server mod. Lot 0 is the foundation and renders 
 
 Planned next: model, rig, animations, cosmetic slots, auras and orbiters, hit and walk effects, skybox. Details: [platform/src/main/resources/skidded/cosmetics/README.md](platform/src/main/resources/skidded/cosmetics/README.md).
 
-## Building
-
-Install a JDK 25 (Temurin recommended) and point `JAVA_HOME` at it; see [CONTRIBUTING.md](CONTRIBUTING.md#toolchain).
-
-```
-./gradlew build                          # Minecraft 26.2, jar in build/libs/
-./gradlew -p platform build              # the five versions of the matrix, jars in platform/versions/<version>/build/libs/
-./gradlew -p platform :1.8.9:coreCheck   # the core test-suite, run under the JDK of that version
-```
-
-On Windows PowerShell:
-
-```
-scripts/smoke-matrix.ps1 -Version 1.8.9   # starts the game to the title screen on a dedicated desktop, then stops it
-scripts/gate-matrix.ps1                   # every check of the matrix, one cell per (version, check)
-```
-
-To use a jar, put the one for your Minecraft version in the `mods` folder of a Fabric profile (Fabric Loader 0.20.1 or newer, plus the Fabric API for that version).
-
 ## Status
 
 Checked by the gates:
 
-- every version of the matrix compiles at its own bytecode level and passes its toolchain pin checks;
-- the core test-suite (3,311 checks) passes under JDK 8, 17 and 21;
-- on each version the game reaches the title screen, every mixin target loads, the module manager enables every module in range, and a render probe draws the same pixels (628 text pixels, same hash) on all five versions.
+- `scripts/gate-matrix.ps1` (2026-12-12): green on every cell for the five `platform/` versions (pins, core, build, class baseline, smoke, mixin and module lines) and for the 26.2 root cell (build, smoke with no mod, with Sodium and with Sodium + ViaFabricPlus, 1,393-class baseline, source fingerprint).
+- One render line, identical on the six versions: `rect=ok text-pixels=628 text-hash=a89a9ea4296f09b`.
+- `./gradlew build`, `./gradlew -p platform build` and `coreCheck` under JDK 21, 17 and 8.
+- Lithium, FerriteCore and ImmediatelyFast (where a build exists): smoke green on 1.21.11, 1.20.4 and 1.16.5 with the same render hash. Sodium on top of them: green on the same three versions (0.8.15, 0.5.8, 0.2.0).
+- Launcher: `cargo fmt --check`, `cargo clippy -- -D warnings` and 26 tests pass; a real install and start of 1.8.9 reached the title screen with the platform mod loaded.
 
-**Not checked:** the behavior of any module in a world (the smoke tests stop at the title screen), the Cosmetics toggle key in a real game, Sodium 0.9.4 (the pin stays on 0.9.1) and ViaFabricPlus in a full play session. Opening the click GUI from the title screen crashes (inherited from Ember).
+**Not checked:** the behavior of any module in a world (the smoke tests of `platform/` stop at the title screen), the Cosmetics toggle key in a real game, Sodium 0.9.4 on 26.2 (the pin stays on 0.9.1), Lithium, FerriteCore and ImmediatelyFast on 26.2 (hashed, not run), ViaFabricPlus in a full play session, the Rust CI workflow (never run), and the launcher's installers (`cargo bundle`, `cargo deb`, `cargo wix`, AppImage) and its installs of versions other than 1.8.9. Opening the click GUI from the title screen crashes (inherited from Ember).
 
 ## Contributions
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the toolchain and the smoke test. Guidelines:
 
-- Keep the build green: `scripts/gate-matrix.ps1` for `platform/`, `scripts/gate.ps1` for the 26.2 build.
+- Keep the build green: `scripts/gate-matrix.ps1` for `platform/`, `scripts/gate.ps1` for the 26.2 build, `cargo fmt --check`, `cargo clippy -- -D warnings` and `cargo test` in `launcher/`.
 - Keep every third-party mixin config `"required": false`.
 - Do not move files in a commit that changes behavior.
 - IDE or system-related files go in `.gitignore`, never in a pull request.
 - Favour readability over compactness, and match the code that is already there.
+- The language of the repository is English: documentation, comments, log and exception messages, commit messages.
 
 Bugs and suggestions go in this repository's issue tracker.
 
-## Credits
+## License and credits
+
+[GNU General Public License v3.0](LICENSE). Skidded Client is a derivative of Meteor Client and keeps its original copyright headers. If you use any code from this repository, you must publish your modified source under the same license and state clearly that your application uses code from this project. The Meteor Client name, website, Discord server and donation page belong to the Meteor Development team, and this fork is not affiliated with them.
+
+Third-party mods are only bundled or installed by the launcher when their license is compatible with the GPL-3.0; licenses are recorded per mod in `compat/mods.json`. Mods under licenses that are not (Sodium: PolyForm Shield 1.0.0) are never redistributed by this project: compatibility code targets them, and users install them themselves.
 
 - [MeteorDevelopment](https://github.com/MeteorDevelopment/meteor-client) for Meteor Client, the code base this project forks, and [femboypuppy](https://github.com/femboypuppy/ember-client) for Ember Client.
 - [Cabaletta](https://github.com/cabaletta) and [WagYourTail](https://github.com/wagyourtail) for [Baritone](https://github.com/cabaletta/baritone).
-- The [Fabric](https://github.com/FabricMC) team, [Ornithe](https://ornithemc.net) for the 1.8.9 tooling, [Stonecutter](https://stonecutter.kikugie.dev), [Sodium](https://github.com/CaffeineMC/sodium) and [ViaFabricPlus](https://github.com/ViaVersion/ViaFabricPlus).
-
-## License
-
-[GNU General Public License v3.0](LICENSE). Skidded Client is a derivative of Meteor Client and keeps its original copyright headers. If you use any code from this repository, you must publish your modified source under the same license and state clearly that your application uses code from this project. The Meteor Client name, website, Discord server and donation page belong to the Meteor Development team, and this fork is not affiliated with them.
+- The [Fabric](https://github.com/FabricMC) team, [Ornithe](https://ornithemc.net) for the 1.8.9 tooling, [Stonecutter](https://stonecutter.kikugie.dev), [Sodium](https://github.com/CaffeineMC/sodium), [Lithium](https://github.com/CaffeineMC/lithium), [FerriteCore](https://github.com/malte0811/FerriteCore), [ImmediatelyFast](https://github.com/RaphiMC/ImmediatelyFast) and [ViaFabricPlus](https://github.com/ViaVersion/ViaFabricPlus).
+- [Eclipse Temurin](https://adoptium.net) (the launcher downloads its JREs), [egui](https://github.com/emilk/egui), and the Rajdhani font (SIL OFL, `launcher/assets/OFL.txt`).

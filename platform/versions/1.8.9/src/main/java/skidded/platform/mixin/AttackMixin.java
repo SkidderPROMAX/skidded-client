@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import skidded.platform.Platform;
 
-/** Mixin propre à 1.8.9 (noms Feather) : le joueur local attaque une entité (clic ou module) ; un module peut annuler l'attaque. */
+/** Mixin specific to 1.8.9 (Feather names): the local player attacks an entity (click or module); a module can cancel the attack. */
 @Mixin(ClientPlayerInteractionManager.class)
 public abstract class AttackMixin {
     @Inject(method = "attackEntity", at = @At("HEAD"), cancellable = true)

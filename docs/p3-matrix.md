@@ -1,138 +1,138 @@
-# Matrice de versions (P3)
+# Version matrix (P3)
 
-La matrice vit dans `platform/`, un build Gradle indépendant du build racine (client Meteor, 26.2). Le build racine, `scripts/gate.ps1` et `scripts/smoke.ps1` ne le voient pas : 26.2 est admis avant P3 et reste hors de l'axe de la matrice (sa liste de 1 393 classes devient une cellule du gate en P3d).
+The matrix lives in `platform/`, a Gradle build independent of the root build (Meteor client, 26.2). The root build, `scripts/gate.ps1` and `scripts/smoke.ps1` do not see it: 26.2 is admitted before P3 and stays off the matrix axis (its list of 1,393 classes becomes a gate cell in P3d).
 
 ```
-.\gradlew.bat -p platform build                      # les cinq versions : compilation, jar remappé, verifyPins
-.\gradlew.bat -p platform :1.8.9:verifyPins          # une version
-.\gradlew.bat -p platform :1.8.9:coreCheck           # le coeur Java 8 strict, exécuté sous le JDK du jeu
-.\scripts\smoke-matrix.ps1 -Version 1.8.9            # le jeu démarre jusqu'à l'écran titre, dessine la sonde de rendu, lit l'écran, puis s'arrête (bureau Windows dédié)
-.\scripts\gate-matrix.ps1                           # le gate de matrice : toutes les cellules, 26.2 comprise (4 minutes)
-.\scripts\gate-matrix.ps1 -Versions 1.8.9 -Only build,classes   # un sous-ensemble de cellules
+.\gradlew.bat -p platform build                      # the five versions: compilation, remapped jar, verifyPins
+.\gradlew.bat -p platform :1.8.9:verifyPins          # one version
+.\gradlew.bat -p platform :1.8.9:coreCheck           # the strict Java 8 core, run under the game's JDK
+.\scripts\smoke-matrix.ps1 -Version 1.8.9            # the game starts up to the title screen, draws the render probe, reads the screen, then stops (dedicated Windows desktop)
+.\scripts\gate-matrix.ps1                           # the matrix gate: every cell, 26.2 included (4 minutes)
+.\scripts\gate-matrix.ps1 -Versions 1.8.9 -Only build,classes   # a subset of cells
 ```
 
-## Matrice (fermée)
+## Matrix (closed)
 
-| Version | Famille | Plugin | Mappings | Java du jeu | `--release` | Moteur de rendu | Smoke (menu, hôte, rendu, mixins, modules) |
+| Version | Family | Plugin | Mappings | Game Java | `--release` | Render engine | Smoke (menu, host, render, mixins, modules) |
 |---|---|---|---|---|---|---|---|
-| 1.21.11 | moderne, référence | Loom 1.17.21 | Mojang | 21 | 21 | `GuiGraphics` | vert, 19 s |
-| 1.20.4 | moderne, compat | Loom 1.17.21 | Mojang | 17 | 17 | `GuiGraphics` | vert, 20 s |
-| 1.16.5 | intermédiaire | Loom 1.17.21 | Mojang | 8 | 8 | `PoseStack` | vert, 19 s |
-| 1.16.1 | intermédiaire (méta RSG) | Loom 1.17.21 | Mojang | 8 | 8 | `PoseStack` | vert, 18 s |
-| 1.8.9 | legacy | Loom 1.17.21 + Ploceus 1.17.9 (Ornithe) | Feather gen2 `1.8.9+build.2` | 8 | 8 | fonction fixe | vert, 16 s |
+| 1.21.11 | modern, reference | Loom 1.17.21 | Mojang | 21 | 21 | `GuiGraphics` | green, 19 s |
+| 1.20.4 | modern, compat | Loom 1.17.21 | Mojang | 17 | 17 | `GuiGraphics` | green, 20 s |
+| 1.16.5 | intermediate | Loom 1.17.21 | Mojang | 8 | 8 | `PoseStack` | green, 19 s |
+| 1.16.1 | intermediate (RSG meta) | Loom 1.17.21 | Mojang | 8 | 8 | `PoseStack` | green, 18 s |
+| 1.8.9 | legacy | Loom 1.17.21 + Ploceus 1.17.9 (Ornithe) | Feather gen2 `1.8.9+build.2` | 8 | 8 | fixed-function | green, 16 s |
 
-Le Java du jeu et le `--release` viennent de la version Minecraft (`requiredJava` dans chaque `build.*.gradle.kts`), jamais d'une constante. Le code est compilé par un JDK 21 (`--release` n'existe pas avant JDK 9) et le jeu est lancé par un JDK du niveau exigé, fourni par le résolveur foojay.
+The game's Java and `--release` come from the Minecraft version (`requiredJava` in each `build.*.gradle.kts`), never from a constant. The code is compiled by a JDK 21 (`--release` does not exist before JDK 9) and the game is launched by a JDK of the required level, provided by the foojay resolver.
 
-**Règle d'admission.** Une version n'entre dans la matrice qu'avec : loader épinglé, hash des jars de sa chaîne d'outils vérifié par `verifyPins`, build vert, smoke vert (menu, hôte de paquets, sonde de rendu, cibles de mixins, gestionnaire de modules). Aucune version à moitié ajoutée ne reste dans l'arbre. La « cellule de gate » d'une version est l'ensemble de ses cellules dans `scripts/gate-matrix.ps1` (voir « Gate de matrice ») ; sa cellule `admission` est rouge pour un dossier, une déclaration, un pin ou une baseline qui n'a pas ses semblables.
+**Admission rule.** A version only enters the matrix with: pinned loader, hash of its toolchain jars checked by `verifyPins`, green build, green smoke (menu, packet host, render probe, mixin targets, module manager). No half-added version stays in the tree. A version's "gate cell" is the set of its cells in `scripts/gate-matrix.ps1` (see "Matrix gate"); its `admission` cell is red for a folder, a declaration, a pin or a baseline that lacks its counterparts.
 
-## Ajouter une version
+## Adding a version
 
-1. `version("<mc>").buildscript(...)` dans `platform/settings.gradle.kts`, une table `["<mc>"]` dans `platform/stonecutter.properties.toml`.
-2. Trois mixins dédiés dans `platform/versions/<mc>/src/main/java/skidded/platform/mixin/` : `TitleScreenMixin` (menu atteint, dessin de la sonde), `DisplayMixin` (fin d'image) et `TickMixin` (`Minecraft.tick`, fin du tick). Un hôte aussi : `host/ClientHost.java` (noms Feather, fichier propre à 1.8.9) ou la branche de `platform/src/main/java/skidded/platform/host/ClientHost.java` qui couvre la version (noms Mojang, seuils `//? if`) ; voir `docs/p3-modules.md`. Un mixin ne se partage jamais entre familles. Une version qui n'a aucun des trois moteurs de rendu a besoin du sien (voir « Rendu »). Pour un jeu de mappings inconnu, lire le nom de classe avec `javap` dans le jar remappé de `platform/.gradle/loom-cache` (le chemin dépasse 260 caractères sous OneDrive : un outil sans préfixe `\\?\` ne l'ouvre pas, Java si).
-3. `platform/versions/<mc>/pins.sha256` : un SHA-256 par coordonnée listée dans `extra["pins"]`, recoupé avec le `.sha256` publié à côté du jar sur le Maven d'origine.
-4. `.\gradlew.bat -p platform :<mc>:build`, puis `.\scripts\smoke-matrix.ps1 -Version <mc>`.
-5. Le major de bytecode attendu dans `$bytecode` de `scripts/gate-matrix.ps1` (52 pour Java 8, 61 pour 17, 65 pour 21), puis `.\scripts\gate-matrix.ps1 -Versions <mc> -Only classes,smoke,modules -Accept` pour écrire `docs/p3-gate/classes-<mc>.txt` et `docs/p3-gate/modules-<mc>.txt` (à relire : la ligne `modules` dit les capacités de l'hôte et les modules activés ou refusés) et `-Only admission` pour vérifier que la version est complète.
+1. `version("<mc>").buildscript(...)` in `platform/settings.gradle.kts`, a `["<mc>"]` table in `platform/stonecutter.properties.toml`.
+2. Three dedicated mixins in `platform/versions/<mc>/src/main/java/skidded/platform/mixin/`: `TitleScreenMixin` (menu reached, probe drawing), `DisplayMixin` (end of frame) and `TickMixin` (`Minecraft.tick`, end of tick). A host too: `host/ClientHost.java` (Feather names, a file specific to 1.8.9) or the branch of `platform/src/main/java/skidded/platform/host/ClientHost.java` that covers the version (Mojang names, `//? if` thresholds); see `docs/p3-modules.md`. A mixin is never shared between families. A version that has none of the three render engines needs its own (see "Rendering"). For an unknown set of mappings, read the class name with `javap` in the remapped jar under `platform/.gradle/loom-cache` (the path exceeds 260 characters under OneDrive: a tool without the `\\?\` prefix cannot open it, Java can).
+3. `platform/versions/<mc>/pins.sha256`: one SHA-256 per coordinate listed in `extra["pins"]`, cross-checked with the `.sha256` published next to the jar on the original Maven.
+4. `.\gradlew.bat -p platform :<mc>:build`, then `.\scripts\smoke-matrix.ps1 -Version <mc>`.
+5. The expected bytecode major in `$bytecode` of `scripts/gate-matrix.ps1` (52 for Java 8, 61 for 17, 65 for 21), then `.\scripts\gate-matrix.ps1 -Versions <mc> -Only classes,smoke,modules -Accept` to write `docs/p3-gate/classes-<mc>.txt` and `docs/p3-gate/modules-<mc>.txt` (review them: the `modules` line states the host's capabilities and the enabled or refused modules) and `-Only admission` to check that the version is complete.
 
-## Coeur Java 8 strict (`skidded.core`, P3b)
+## Strict Java 8 core (`skidded.core`, P3b)
 
-Le coeur est `platform/src/main/java/skidded/core/**` : le même texte pour les cinq versions, sans type Minecraft, Fabric ni Mixin. Les contrôles sont dans `platform/src/coreCheck/java/skidded/core/CoreCheck.java`, qui n'est pas livré dans le jar.
+The core is `platform/src/main/java/skidded/core/**`: the same text for all five versions, with no Minecraft, Fabric or Mixin type. The checks are in `platform/src/coreCheck/java/skidded/core/CoreCheck.java`, which is not shipped in the jar.
 
-| Paquet | Contenu | Contrat |
+| Package | Content | Contract |
 |---|---|---|
-| `skidded.core` | `Identifier` | `espace:chemin` immuable, mêmes jeux de caractères que Minecraft, sans registre (valable sous 1.8.9) |
-| `math` | `Vec3`, `BlockPos`, `Rotation`, `MathUtil` | valeurs immuables ; convention d'angles de Minecraft (yaw 0 vers +z, pitch -90 vers le haut) ; `floor` par le bas, `wrapDegrees` dans [-180, 180) |
-| `text` | `Text`, `Style`, `LegacyColor` | morceaux stylés sans héritage ; `toLegacy()` donne les codes `§` de 1.8.9 (couleur la plus proche parmi les 16), `parseLegacy()` les relit |
-| `event` | `EventBus`, `CancellableEvent` | abonnement par classe exacte, priorités puis ordre d'abonnement, exception d'écouteur isolée, aucune réflexion à l'émission |
-| `schedule` | `Scheduler` | ticks pilotés par l'hôte ; `runLater` utilisable depuis n'importe quel fil : c'est la passerelle du fil réseau vers le fil principal |
-| `config` | `Setting`, `Config` | réglages typés et bornés ; fichier trié, écriture atomique ; une clé qu'aucun réglage ne déclare (module d'une autre version) est gardée et réécrite |
-| `net` | `PacketPort`, `PlayerAction`, `PacketEvent` | envoi de chat et d'actions (sprint, accroupissement) ; l'événement de paquet n'a pas encore de producteur |
-| `render` | `Renderer2D`, `PixelGrid`, `RenderProbe` | l'interface de dessin 2D (rectangle, texte, taille de l'écran GUI) que chaque moteur implémente, la lecture de pixels, et la sonde qui vérifie les deux ; voir « Rendu » |
+| `skidded.core` | `Identifier` | immutable `namespace:path`, same character sets as Minecraft, no registry (valid under 1.8.9) |
+| `math` | `Vec3`, `BlockPos`, `Rotation`, `MathUtil` | immutable values; Minecraft's angle convention (yaw 0 towards +z, pitch -90 upwards); `floor` rounds down, `wrapDegrees` into [-180, 180) |
+| `text` | `Text`, `Style`, `LegacyColor` | styled pieces without inheritance; `toLegacy()` gives the `§` codes of 1.8.9 (closest colour among the 16), `parseLegacy()` reads them back |
+| `event` | `EventBus`, `CancellableEvent` | subscription by exact class, priorities then subscription order, listener exception isolated, no reflection at emit time |
+| `schedule` | `Scheduler` | ticks driven by the host; `runLater` usable from any thread: it is the bridge from the network thread to the main thread |
+| `config` | `Setting`, `Config` | typed, bounded settings; sorted file, atomic write; a key that no setting declares (module of another version) is kept and rewritten |
+| `net` | `PacketPort`, `PlayerAction`, `PacketEvent` | sending chat and actions (sprint, sneak); the packet event has no producer yet |
+| `render` | `Renderer2D`, `PixelGrid`, `RenderProbe` | the 2D drawing interface (rectangle, text, GUI screen size) that each engine implements, pixel reading, and the probe that checks both; see "Rendering" |
 
-**Contrôles, par version.**
-- `verifyCore` compile le coeur seul : aucun classpath, `--release 8`, `-Xlint:all,-options -Werror`. Il refuse aussi toute directive Stonecutter dans le coeur : ce qui est vérifié est ce qui est livré partout. Il est accroché à `compileJava`. Essais négatifs, tous rouges : import `net.minecraft`, `var`, `List.of` (API Java 9), directive `//?`, cast redondant.
-- `coreCheck` exécute `CoreCheck` sous le JDK du jeu (8 pour 1.8.9, 1.16.1, 1.16.5 ; 17 pour 1.20.4 ; 21 pour 1.21.11), compilé au `--release` de la version, avec pour seul classpath les classes du mod : un coeur qui aurait besoin de Minecraft échouerait en `NoClassDefFoundError`. Accroché à `check`, donc à `build`. Une condition fausse donne une sortie 1.
-- Mesure : **227 contrôles ok** sous java 8, 8, 8, 17, 21 ; `gradlew -p platform build` en 5 à 10 s une fois les caches chauds.
+**Checks, per version.**
+- `verifyCore` compiles the core alone: no classpath, `--release 8`, `-Xlint:all,-options -Werror`. It also rejects any Stonecutter directive in the core: what is checked is what ships everywhere. It is hooked to `compileJava`. Negative trials, all red: `net.minecraft` import, `var`, `List.of` (Java 9 API), `//?` directive, redundant cast.
+- `coreCheck` runs `CoreCheck` under the game's JDK (8 for 1.8.9, 1.16.1, 1.16.5; 17 for 1.20.4; 21 for 1.21.11), compiled at the version's `--release`, with only the mod's classes on the classpath: a core that needed Minecraft would fail with `NoClassDefFoundError`. Hooked to `check`, hence to `build`. A false condition gives exit code 1.
+- Measurement: **227 checks ok** under java 8, 8, 8, 17, 21; `gradlew -p platform build` in 5 to 10 s once the caches are warm.
 
-**Hôtes de paquets.** `skidded.platform.host.ClientPacketPort` existe sous le même nom dans chaque version. Les noms viennent d'un `javap` sur le jar remappé de chaque version.
-- 1.8.9 (Feather), fichier dédié : `ClientPlayNetworkHandler.sendPacket` (NetHandlerPlayClient) envoie `PlayerMovementActionC2SPacket(Entity, Action)` (C0BPacketEntityAction) ; chat par `LocalClientPlayerEntity.sendChat`.
-- 1.16.1, 1.16.5, 1.20.4, 1.21.11 (noms Mojang), un seul fichier partagé avec deux écarts en directives (moins de 20 lignes) : le chat (`LocalPlayer.chat` avant 1.19.1, `connection.sendChat` et `sendCommand` après) et l'accroupissement (`PRESS_SHIFT_KEY` avant 1.21.2 ; à partir de 1.21.2 l'enum `Action` n'a plus ces constantes et l'accroupissement passe par `ServerboundPlayerInputPacket(Input)`).
-- Au menu, le smoke charge l'hôte et imprime `[skidded-smoke] packet-port connected=false`. Prouvé : l'hôte se charge et les noms remappés de `isConnected()` se résolvent. Non prouvé : `sendChat` et `sendAction` ne sont vérifiés que par compilation et remap, pas dans une partie.
+**Packet hosts.** `skidded.platform.host.ClientPacketPort` exists under the same name in every version. The names come from a `javap` on each version's remapped jar.
+- 1.8.9 (Feather), dedicated file: `ClientPlayNetworkHandler.sendPacket` (NetHandlerPlayClient) sends `PlayerMovementActionC2SPacket(Entity, Action)` (C0BPacketEntityAction); chat through `LocalClientPlayerEntity.sendChat`.
+- 1.16.1, 1.16.5, 1.20.4, 1.21.11 (Mojang names), a single shared file with two directive gaps (under 20 lines): chat (`LocalPlayer.chat` before 1.19.1, `connection.sendChat` and `sendCommand` after) and sneaking (`PRESS_SHIFT_KEY` before 1.21.2; from 1.21.2 the `Action` enum no longer has these constants and sneaking goes through `ServerboundPlayerInputPacket(Input)`).
+- At the menu, the smoke test loads the host and prints `[skidded-smoke] packet-port connected=false`. Proven: the host loads and the remapped names of `isConnected()` resolve. Not proven: `sendChat` and `sendAction` are only checked by compilation and remap, not in a game.
 
-## Rendu (P3c) : trois moteurs, une interface
+## Rendering (P3c): three engines, one interface
 
-Le coeur ne dessine pas : il parle à `skidded.core.render.Renderer2D` (`fillRect`, `drawText`, `textWidth`, `fontHeight`, `guiWidth`, `guiHeight`, `guiScale` ; pixels GUI, couleurs ARGB). Chaque famille a son moteur, aucun ne cherche à cacher l'autre : ils n'ont en commun que cette interface.
+The core does not draw: it talks to `skidded.core.render.Renderer2D` (`fillRect`, `drawText`, `textWidth`, `fontHeight`, `guiWidth`, `guiHeight`, `guiScale`; GUI pixels, ARGB colours). Each family has its engine, and none tries to hide the other: all they share is this interface.
 
-| Moteur | Versions | Fichier | Appels du jeu |
+| Engine | Versions | File | Game calls |
 |---|---|---|---|
-| fonction fixe | 1.8.9 | `versions/1.8.9/.../render/LegacyRenderer2D.java` (dédié) | `GuiElement.fill`, `TextRenderer.draw`, `Window` (échelle) |
-| `PoseStack` | 1.16.1, 1.16.5 | `src/main/.../render/PoseStackRenderer2D.java` (partagé, garde `>=1.16 <1.20`) | `GuiComponent.fill(PoseStack, ...)`, `Font.draw(PoseStack, ...)` |
-| `GuiGraphics` | 1.20.4, 1.21.11 | `src/main/.../render/GuiGraphicsRenderer2D.java` (partagé, garde `>=1.20`) | `GuiGraphics.fill`, `GuiGraphics.drawString` |
+| fixed-function | 1.8.9 | `versions/1.8.9/.../render/LegacyRenderer2D.java` (dedicated) | `GuiElement.fill`, `TextRenderer.draw`, `Window` (scale) |
+| `PoseStack` | 1.16.1, 1.16.5 | `src/main/.../render/PoseStackRenderer2D.java` (shared, guard `>=1.16 <1.20`) | `GuiComponent.fill(PoseStack, ...)`, `Font.draw(PoseStack, ...)` |
+| `GuiGraphics` | 1.20.4, 1.21.11 | `src/main/.../render/GuiGraphicsRenderer2D.java` (shared, guard `>=1.20`) | `GuiGraphics.fill`, `GuiGraphics.drawString` |
 
-Le moteur est construit dans le crochet `TitleScreen.render` (fin de méthode) de chaque version, avec l'objet de rendu que le jeu y passe (`PoseStack` ou `GuiGraphics` ; 1.8.9 n'en a pas). Les deux fichiers partagés sont écrits pour l'état de la version active (1.16.5) : `PoseStackRenderer2D` y est actif, `GuiGraphicsRenderer2D` y est commenté par Stonecutter.
+The engine is built in the `TitleScreen.render` hook (end of method) of each version, with the render object that the game passes there (`PoseStack` or `GuiGraphics`; 1.8.9 has none). The two shared files are written for the state of the active version (1.16.5): `PoseStackRenderer2D` is active there, `GuiGraphicsRenderer2D` is commented out there by Stonecutter.
 
-**Sonde.** `RenderProbe` dessine un rectangle magenta de 24 sur 16 en (4, 4), puis en (4, 24) un cadre noir opaque portant le texte blanc « Skidded 0123 », sans ombre. Elle vérifie les pixels réellement affichés : lus par `glReadPixels` (`FramebufferReader`, commun à LWJGL 2 et 3) sur `GL_BACK`, en tête de `Minecraft.updateDisplay` (1.8.9) ou de `Window.updateDisplay` (les autres, `DisplayMixin`), donc image complète et tampons pas encore échangés. Le rectangle doit être exact, le texte ne contenir que du blanc et du noir. Ligne imprimée : `render rect=ok text-pixels=N text-other=M text-hash=H ok`, où `H` est l'empreinte FNV-1a 64 bits du masque du texte.
+**Probe.** `RenderProbe` draws a 24 by 16 magenta rectangle at (4, 4), then at (4, 24) an opaque black frame carrying the white text "Skidded 0123", without shadow. It checks the pixels actually displayed: read by `glReadPixels` (`FramebufferReader`, common to LWJGL 2 and 3) on `GL_BACK`, at the head of `Minecraft.updateDisplay` (1.8.9) or `Window.updateDisplay` (the others, `DisplayMixin`), hence a complete frame with buffers not yet swapped. The rectangle must be exact, and the text must contain only white and black. Printed line: `render rect=ok text-pixels=N text-other=M text-hash=H ok`, where `H` is the 64-bit FNV-1a fingerprint of the text mask.
 
-**Mesure, cinq versions, bureau dédié : la même ligne.**
+**Measurement, five versions, dedicated desktop: the same line.**
 
 ```
 render rect=ok text-pixels=628 text-other=0 text-hash=a89a9ea4296f09b ok
 ```
 
-`scripts/smoke-matrix.ps1` exige cette ligne (sinon rouge) et l'écrit dans `platform/build/smoke/<version>/render.txt`. La comparaison entre versions est faite par le gate de matrice (P3d). Sous 1.21.11, le GUI est différé (le `GuiGraphics` accumule des commandes dessinées en fin d'image) : la lecture en tête de `Window.updateDisplay(TracyFrameCapture)` voit pourtant le résultat.
+`scripts/smoke-matrix.ps1` requires this line (red otherwise) and writes it to `platform/build/smoke/<version>/render.txt`. The comparison between versions is done by the matrix gate (P3d). Under 1.21.11, the GUI is deferred (`GuiGraphics` accumulates commands drawn at the end of the frame): the read at the head of `Window.updateDisplay(TracyFrameCapture)` nevertheless sees the result.
 
-**Limites.** La sonde attend 120 images après le menu avant de dessiner (`SETTLE_FRAMES`) : le fondu du logo de chargement et celui des widgets du titre recouvriraient le dessin. 120 est suffisant dans les mesures, pas démontré ; au bout de 600 images (`FRAME_LIMIT`) sans dessin, la ligne est `render timeout` et le smoke est rouge. La sonde prouve rectangle et texte sans anticrénelage à l'échelle GUI de la fenêtre du smoke (non imprimée ; le même nombre de pixels sur les cinq versions l'implique identique) ; ni les dégradés, ni la transparence, ni d'autres échelles GUI ne sont couverts.
+**Limits.** The probe waits 120 frames after the menu before drawing (`SETTLE_FRAMES`): the fade of the loading logo and that of the title widgets would cover the drawing. 120 is enough in the measurements, not proven; after 600 frames (`FRAME_LIMIT`) without drawing, the line is `render timeout` and the smoke test is red. The probe proves rectangle and text without antialiasing at the GUI scale of the smoke window (not printed; the same pixel count on the five versions implies it is identical); neither gradients, nor transparency, nor other GUI scales are covered.
 
-## Gate de matrice (P3d)
+## Matrix gate (P3d)
 
-`scripts/gate-matrix.ps1` : une cellule par (version, contrôle). Une cellule rouge fait sortir en 1 : la phase n'est pas sortie. À lancer avant chaque commit qui touche `platform/`, `scripts/` ou `docs/p3-*`. Quatre minutes en tout : 104 s pour les cinq versions, 125 s pour la colonne 26.2.
+`scripts/gate-matrix.ps1`: one cell per (version, check). A red cell makes it exit 1: the phase is not done. Run it before every commit that touches `platform/`, `scripts/` or `docs/p3-*`. Four minutes in all: 104 s for the five versions, 125 s for the 26.2 column.
 
-| Cellule | Portée | Contrôle |
+| Cell | Scope | Check |
 |---|---|---|
-| `admission` | matrice | `settings.gradle.kts`, `platform/versions/*`, l'oracle de bytecode du script, `pins.sha256` et la baseline de classes désignent exactement les mêmes versions (aucune version à moitié ajoutée) |
-| `plugins` | matrice | SHA-256 des jars Stonecutter, Loom, Ploceus et foojay du cache Gradle = `platform/plugins.sha256` ; toute copie en cache doit être le pin |
-| `refresh` | matrice | `Refresh active project` ne change aucun des 138 sources ; la version active de Stonecutter est `vcsVersion` |
+| `admission` | matrix | `settings.gradle.kts`, `platform/versions/*`, the script's bytecode oracle, `pins.sha256` and the class baseline designate exactly the same versions (no half-added version) |
+| `plugins` | matrix | SHA-256 of the Stonecutter, Loom, Ploceus and foojay jars in the Gradle cache = `platform/plugins.sha256`; every cached copy must be the pin |
+| `refresh` | matrix | `Refresh active project` changes none of the 138 sources; Stonecutter's active version is `vcsVersion` |
 | `pins` | version | `verifyPins --rerun` |
-| `core` | version | `verifyCore --rerun`, puis `coreCheck --rerun` sous le JDK du jeu (1 210 contrôles) |
+| `core` | version | `verifyCore --rerun`, then `coreCheck --rerun` under the game's JDK (1,210 checks) |
 | `build` | version | `:<v>:build` |
-| `classes` | version | la liste des classes du jar est `docs/p3-gate/classes-<v>.txt` (124 classes par version, seuls le moteur de rendu, l'hôte et les mixins diffèrent) ; le major de chaque classe, lu dans le jar, est 52 (1.8.9, 1.16.1, 1.16.5), 61 (1.20.4) ou 65 (1.21.11) |
-| `smoke` | version | `smoke-matrix.ps1` : sortie 0, menu, hôte de paquets, sonde de rendu, `mixins … ok` (toutes les cibles de la config de mixins se chargent : chacune est forcée par `Class.forName`, car un mixin ne s'applique ou ne rate qu'au chargement de sa cible), `chat-in received=1 ok` (un message de chat poussé au menu arrive une fois, et une seule, aux modules : le crochet du chat entrant est appliqué et lit le bon texte), `host input=ok idle=ok` (l'hôte tient une touche et la relâche : `isDown` le relit, sur les options du jeu ; hors partie, `player()`, `entities()`, `block()`, `crosshair*()`, `latencyMillis()` et `container()` répondent « rien » au lieu de lever, car un module actif dès le menu ne doit pas planter le jeu), `modules … errors=0 ticked=yes ok` (le gestionnaire active ce que la plage et l'hôte permettent, refuse le reste, recalcule la règle indépendamment, et le jeu tique au moins 5 fois pendant l'essai) |
-| `render` | matrice | les lignes de rendu des cinq versions sont identiques et égales à `docs/p3-gate/render.txt` |
-| `modules` | version | les quatre lignes `mixins`, `chat-in`, `host` et `modules` du smoke sont égales à `docs/p3-gate/modules-<v>.txt` : mêmes cibles de mixins, mêmes capacités d'hôte, mêmes modules activés et refusés (avec la raison, plage ou capacité) |
-| `root` | 26.2 | `scripts/gate.ps1` rejoué tel quel : ses quatre étapes sont les cellules `build`, `smoke` (nu, Sodium, Sodium+Vfp), `fingerprint` (sources racine contre 1.21.11 : 1 071 erreurs, 217 empreintes) et `classes` (1 393) de la colonne 26.2 |
+| `classes` | version | the jar's class list is `docs/p3-gate/classes-<v>.txt` (124 classes per version, only the render engine, the host and the mixins differ); the major of each class, read from the jar, is 52 (1.8.9, 1.16.1, 1.16.5), 61 (1.20.4) or 65 (1.21.11) |
+| `smoke` | version | `smoke-matrix.ps1`: exit 0, menu, packet host, render probe, `mixins ... ok` (every target of the mixin config loads: each is forced by `Class.forName`, because a mixin is only applied or fails when its target loads), `chat-in received=1 ok` (a chat message pushed at the menu reaches the modules once, and only once: the incoming chat hook is applied and reads the right text), `host input=ok idle=ok` (the host holds a key and releases it: `isDown` reads it back, on the game options; outside a game, `player()`, `entities()`, `block()`, `crosshair*()`, `latencyMillis()` and `container()` answer "nothing" instead of throwing, because a module active from the menu must not crash the game), `modules ... errors=0 ticked=yes ok` (the manager enables what the range and the host allow, refuses the rest, recomputes the rule independently, and the game ticks at least 5 times during the trial) |
+| `render` | matrix | the render lines of the five versions are identical and equal to `docs/p3-gate/render.txt` |
+| `modules` | version | the four smoke lines `mixins`, `chat-in`, `host` and `modules` are equal to `docs/p3-gate/modules-<v>.txt`: same mixin targets, same host capabilities, same enabled and refused modules (with the reason, range or capability) |
+| `root` | 26.2 | `scripts/gate.ps1` replayed as is: its four steps are the cells `build`, `smoke` (bare, Sodium, Sodium+Vfp), `fingerprint` (root sources against 1.21.11: 1,071 errors, 217 fingerprints) and `classes` (1,393) of the 26.2 column |
 
-**Baselines.** `-Accept` réécrit `classes-<v>.txt`, `render.txt` et `modules-<v>.txt` ; le delta se justifie dans le message du commit. Il ne rattrape jamais un mauvais niveau de bytecode. Les invariants « exactement −144 » du gate de P2 ne passent pas la version 1.21.11 : chaque version a sa liste, et 26.2 garde la sienne (1 393) par la cellule `root`.
+**Baselines.** `-Accept` rewrites `classes-<v>.txt`, `render.txt` and `modules-<v>.txt`; the delta is justified in the commit message. It never covers for a wrong bytecode level. The "exactly -144" invariants of the P2 gate do not apply to version 1.21.11: each version has its list, and 26.2 keeps its own (1,393) through the `root` cell.
 
-**Le gate refuse (essais négatifs, chacun restauré ensuite).** Un pin altéré (`verifyPins` en échec) ; un hash de plugin altéré ; une baseline de classes tronquée ; un major attendu changé (48 classes hors major) ; `--release 21` forcé sous 1.8.9 (`coreCheck` lève `UnsupportedClassVersionError` sous JDK 8 : build rouge ; c'est la cellule `core` qui le voit en premier, le major lu dans le jar est la seconde barrière, et la seule qui voit un `--release` trop bas) ; Stonecutter laissé dans l'état 1.20.4 avec le marqueur à 1.16.5 (le refresh modifie 3 sources) ; un bloc `//? if` sans fermeture (Stonecutter refuse) ; une version qui rend 627 pixels au lieu de 628 ; une baseline de rendu différente ; un `render.txt` absent ; un dossier `platform/versions/1.12.2` sans pin ni baseline ; la baseline de classes de 26.2 tronquée (cellule 26.2 rouge, sortie 1) ; une baseline `modules` altérée (`ticked=no`) ou absente (la cellule `modules` et la cellule `admission` rougissent) ; un mixin dont la méthode cible n'existe pas, sous 1.16.5 (la classe est chargée dès le menu : le jeu plante, smoke rouge) et sous 1.21.11 (`ClientPacketListener` n'est pas chargée au menu : seul l'audit la voit, `failed=[…ClientPacketListener:RuntimeException] KO`) ; le crochet du chat entrant neutralisé (`chat-in received=0 KO`). Côté `coreCheck`, trois mutations du code des modules sont vues : l'ordre des deux tirages de position de `BastionLocator` échangé, le type de bastion inversé, la gravité de `PearlPhase` à 0,04 au lieu de 0,03 ; et, pour les modules de combat, six autres : une cible animale acceptée par `Targets.hostile`, la phase fractionnaire d'`AutoClicker` perdue (160 clics au lieu de 180 à 220 sur 400 ticks), l'eau qui n'arrête plus `CritAura`, `HitSelect` qui annule à `hurtTime >= maxhurt` au lieu de `>`, `Reach` sans front montant (attaque à l'activation, bouton enfoncé), le facteur de `LagCompensation` ignoré (13 au lieu de 12) ; et, pour les modules de ferme, dix autres : une culture récoltée un âge trop tôt, un semis posé sans vide au-dessus, les rangs de la pierre et du fer échangés, le seuil de faim exclusif, le vol du flotteur pris pour une touche, la pause par animal supprimée, la pile à déplacer jamais ramassée par `ChestOrganizer`, sa garde contre une pile déjà bien placée retirée (6 clics au lieu de 3), le plafond de clics de `ShulkerUnload` retiré (150 clics au lieu de 54), la vie au seuil non arrêtée de `XpFarmLoop` (chacune restaurée ensuite ; une onzième, `!first || second` remplacé par `second`, est équivalente (les deux cases ne sont jamais vides ensemble) et n'est pas comptée).
+**The gate rejects (negative trials, each restored afterwards).** A tampered pin (`verifyPins` fails); a tampered plugin hash; a truncated class baseline; a changed expected major (48 classes outside the major); `--release 21` forced under 1.8.9 (`coreCheck` throws `UnsupportedClassVersionError` under JDK 8: red build; the `core` cell sees it first, the major read from the jar is the second barrier, and the only one that sees a `--release` that is too low); Stonecutter left in the 1.20.4 state with the marker at 1.16.5 (the refresh modifies 3 sources); an `//? if` block without a closing (Stonecutter rejects it); a version that renders 627 pixels instead of 628; a different render baseline; a missing `render.txt`; a `platform/versions/1.12.2` folder without pin or baseline; the 26.2 class baseline truncated (26.2 cell red, exit 1); a tampered `modules` baseline (`ticked=no`) or a missing one (the `modules` cell and the `admission` cell turn red); a mixin whose target method does not exist, under 1.16.5 (the class is loaded from the menu: the game crashes, smoke red) and under 1.21.11 (`ClientPacketListener` is not loaded at the menu: only the audit sees it, `failed=[...ClientPacketListener:RuntimeException] KO`); the incoming chat hook neutralised (`chat-in received=0 KO`). On the `coreCheck` side, three mutations of the module code are seen: the order of the two position draws of `BastionLocator` swapped, the bastion type inverted, the gravity of `PearlPhase` at 0.04 instead of 0.03; and, for the combat modules, six others: an animal target accepted by `Targets.hostile`, the fractional phase of `AutoClicker` lost (160 clicks instead of 180 to 220 over 400 ticks), water no longer stopping `CritAura`, `HitSelect` cancelling at `hurtTime >= maxhurt` instead of `>`, `Reach` without a rising edge (attack on activation, button held), the factor of `LagCompensation` ignored (13 instead of 12); and, for the farm modules, ten others: a crop harvested one age too early, a seedling placed without air above, the stone and iron ranks swapped, the hunger threshold made exclusive, the bobber steal taken for a key, the per-animal pause removed, the stack to move never picked up by `ChestOrganizer`, its guard against an already well-placed stack removed (6 clicks instead of 3), the click cap of `ShulkerUnload` removed (150 clicks instead of 54), the at-threshold health not stopped in `XpFarmLoop` (each restored afterwards; an eleventh, `!first || second` replaced by `second`, is equivalent (the two slots are never empty together) and is not counted).
 
-**Ce que le gate ne voit pas.** Aucune partie n'est rejointe : `sendChat` et `sendAction` ne sont vérifiés que par compilation ; la sonde de rendu ne couvre qu'une échelle GUI ; les jars de plugins sont contrôlés dans le cache, pas au téléchargement (un build lancé hors du gate exécute déjà le jar qu'il trouve) ; la distribution Gradle du wrapper n'a pas de hash dans `gradle-wrapper.properties`.
+**What the gate does not see.** No game is joined: `sendChat` and `sendAction` are only checked by compilation; the render probe covers only one GUI scale; plugin jars are checked in the cache, not at download (a build run outside the gate already executes the jar it finds); the wrapper's Gradle distribution has no hash in `gradle-wrapper.properties`.
 
-**Smoke sans écran.** Le bureau Windows dédié de `smoke-matrix.ps1` est l'équivalent de xvfb : aucune fenêtre chez l'utilisateur, aucune dépendance au focus. xvfb lui-même n'est pas essayé : cette machine n'a pas de Linux (`wsl.exe` : sous-système non installé), et `smoke-matrix.ps1` est propre à Windows. Sur un CI Linux, le même `runClient -Pskidded.smoke` sous `xvfb-run` reste à écrire et à mesurer.
+**Smoke without a display.** The dedicated Windows desktop of `smoke-matrix.ps1` is the equivalent of xvfb: no window on the user's desktop, no dependency on focus. xvfb itself has not been tried: this machine has no Linux (`wsl.exe`: subsystem not installed), and `smoke-matrix.ps1` is Windows-specific. On a Linux CI, the same `runClient -Pskidded.smoke` under `xvfb-run` remains to be written and measured.
 
-## Faits d'outillage mesurés
+## Measured tooling facts
 
-- **`remapJar` peut échouer une fois sur cinq versions en parallèle.** `Failed to remap … java.lang.RuntimeException: Failed to create service instance` sous `:1.16.1:remapJar` (P3e, un cas sur une trentaine de builds) ; la même tâche relancée seule passe. La cellule `build` du gate est alors rouge et le détail pointe `platform\build\gate\gradle.log` : relancer le gate suffit. Cause non analysée.
-- **Gate de matrice : `--continue` et `--rerun`.** Un seul appel Gradle pour toutes les versions (`--continue --console=plain`, tâches `:<v>:verifyPins --rerun`, etc.) ; l'état de chaque tâche vient de la ligne `> Task :<v>:<tâche>` (sans suffixe = exécutée, `FAILED`, `UP-TO-DATE`, absente = non exécutée, donc rouge). `scripts/gate.ps1` est rejoué dans le même processus avec `6>&1` : par `powershell -File`, une liste `a,b` arrive en une seule chaîne, et le détail rouge d'une étape tient sur plusieurs lignes dans un seul message (regex `(?s)`).
+- **`remapJar` can fail once in five versions in parallel.** `Failed to remap ... java.lang.RuntimeException: Failed to create service instance` under `:1.16.1:remapJar` (P3e, one case in about thirty builds); the same task rerun alone passes. The gate's `build` cell is then red and the detail points to `platform\build\gate\gradle.log`: rerunning the gate is enough. Cause not analysed.
+- **Matrix gate: `--continue` and `--rerun`.** A single Gradle call for all versions (`--continue --console=plain`, tasks `:<v>:verifyPins --rerun`, etc.); the state of each task comes from the line `> Task :<v>:<task>` (no suffix = executed, `FAILED`, `UP-TO-DATE`, absent = not executed, hence red). `scripts/gate.ps1` is replayed in the same process with `6>&1`: through `powershell -File`, a list `a,b` arrives as a single string, and a step's red detail spans several lines in a single message (regex `(?s)`).
 
-- **Stonecutter, directives.** Les conditions imbriquées fonctionnent (le bloc `/* */` intérieur d'un bloc inactif est réécrit en `/^ ^/`). Une condition peut envelopper un fichier entier : c'est ainsi que `ClientPacketPort` partagé est inactif sous 1.8.9. Pas de Javadoc (`/** */`) dans un bloc conditionnel. La version active (`vcsVersion`, 1.16.5) se compile en place : le texte partagé doit rester dans son état, ce que vérifie `Refresh active project` (rien ne doit changer dans `git status`). Les autres versions se compilent depuis `versions/<v>/build/generated/stonecutter/`. Lancer cette tâche depuis PowerShell : depuis Git Bash, son nom avec espaces donne une erreur de guillemets de `cmd`.
+- **Stonecutter, directives.** Nested conditions work (the inner `/* */` block of an inactive block is rewritten as `/^ ^/`). A condition can wrap a whole file: this is how the shared `ClientPacketPort` is inactive under 1.8.9. No Javadoc (`/** */`) in a conditional block. The active version (`vcsVersion`, 1.16.5) is compiled in place: the shared text must stay in its state, which `Refresh active project` checks (nothing must change in `git status`). The other versions are compiled from `versions/<v>/build/generated/stonecutter/`. Run this task from PowerShell: from Git Bash, its name with spaces gives a `cmd` quoting error.
 
-- **Stonecutter 0.10 exige une JVM 25 pour exécuter Gradle** (« Dependency requires at least JVM runtime version 25 »). `platform/gradle/gradle-daemon-jvm.properties` fixe `toolchainVersion=25` ; le build racine reste sur la JVM 21.
-- **Ornithe n'est pas un autre loader.** Pour 1.8.9, le build utilise Loom 1.17.21 (le même pin que la racine), le plugin Ploceus 1.17.9 (la ligne de release alignée sur Loom 1.17 ; la ligne 1.18 exige un Loom 1.18), `setIntermediaryGeneration(2)` et les mappings `feather-gen2`. Le loader est Fabric Loader 0.20.1, dont les classes sont en bytecode Java 8. « Pas de Fabric sous 1.8.9 » ne vaut que pour Fabric API.
-- **Mixin vaut 0.8.7 partout**, livré par le loader (`sponge-mixin 0.17.5+mixin.0.8.7`), 1.8.9 compris ; le brief annonçait 0.8.5. MixinExtras 0.5.5 est chargé aussi.
-- 1.8.9 tourne sous LWJGL `2.9.4+legacyfabric`. Sous Windows, le smoke ouvre une vraie fenêtre GL, sur un bureau dédié (voir plus bas) ; xvfb relève de P3d.
-- **Le smoke tourne sur un bureau Windows dédié** (`CreateDesktop`, process dans un objet Job, tués ensemble). Mesuré sur 1.20.4 et 1.21.11 lancés sur le bureau courant, fenêtre derrière une autre application : le menu n'arrive qu'après un clic sur la fenêtre du jeu (3 min 39 s et 6 min 14 s d'attente). Le fil de rendu tourne (`glfwWaitEventsTimeout`), tous les autres fils sont inactifs, et aucun code Minecraft de ce chemin ne lit le focus. Sans effet : lever la bride d'énergie du process, poster des `WM_MOUSEMOVE` ; Windows refuse `SetForegroundWindow` et `SwitchToThisWindow` quand une autre application a le premier plan. La cause exacte n'est pas établie ; le contournement est mesuré (1.20.4 : 17 s sur le bureau dédié). 1.8.9, 1.16.1 et 1.16.5 ne la voient pas : leur écran titre est créé avant le premier rechargement des ressources, celui de 1.20.4 et 1.21.11 après.
-- **Arrêt du jeu : `Minecraft.getInstance().stop()`, pas `Runtime.halt`.** Avec `halt(0)`, 1.20.4 et 1.21.11 (LWJGL 3) sortent en `0xC0000409` (arrêt d'urgence natif) alors que le menu est atteint. `stop()` existe sous le même nom dans les cinq versions (Feather : `stop()` pose `running=false`, la boucle appelle ensuite `shutdown()`). La cause du `0xC0000409` n'est pas analysée.
-- **Le Maven Ornithe ne publie ni `raven`, ni `sparrow`, ni `nests` pour 1.8.9** (`maven-metadata.xml` : aucune version 1.8.9). Ils ne sont pas déclarés. OSL n'est pas déclaré non plus : le smoke n'en a pas besoin ; à ajouter avec le premier module qui en dépend.
-- **Classe du menu sous Feather : `net.minecraft.client.gui.screen.menu.TitleScreen#init`** (et non `gui.screen.TitleScreen`).
-- **`downloadAssets` tourne sur 1 thread pour 1.8.9** : l'index d'assets 1.8 contient des hashs en double, et Loom 1.17.21 supprime deux fois le même `.lock` en parallèle (`NoSuchFileException`, reproduit deux fois). Les autres versions n'en ont pas besoin.
-- Le « Realms module missing » du journal 1.8.9 est le comportement normal de `RealmsRemover` (Ploceus), pas un crash.
+- **Stonecutter 0.10 requires a JVM 25 to run Gradle** ("Dependency requires at least JVM runtime version 25"). `platform/gradle/gradle-daemon-jvm.properties` sets `toolchainVersion=25`; the root build stays on JVM 21.
+- **Ornithe is not another loader.** For 1.8.9, the build uses Loom 1.17.21 (the same pin as the root), the Ploceus 1.17.9 plugin (the release line aligned with Loom 1.17; the 1.18 line requires a Loom 1.18), `setIntermediaryGeneration(2)` and the `feather-gen2` mappings. The loader is Fabric Loader 0.20.1, whose classes are Java 8 bytecode. "No Fabric under 1.8.9" only holds for Fabric API.
+- **Mixin is 0.8.7 everywhere**, shipped by the loader (`sponge-mixin 0.17.5+mixin.0.8.7`), 1.8.9 included; the brief said 0.8.5. MixinExtras 0.5.5 is loaded too.
+- 1.8.9 runs under LWJGL `2.9.4+legacyfabric`. Under Windows, the smoke test opens a real GL window, on a dedicated desktop (see below); xvfb belongs to P3d.
+- **The smoke test runs on a dedicated Windows desktop** (`CreateDesktop`, processes in a Job object, killed together). Measured on 1.20.4 and 1.21.11 launched on the current desktop, window behind another application: the menu only arrives after a click on the game window (3 min 39 s and 6 min 14 s of waiting). The render thread runs (`glfwWaitEventsTimeout`), all other threads are idle, and no Minecraft code on this path reads the focus. No effect: lifting the process's power throttling, posting `WM_MOUSEMOVE`; Windows refuses `SetForegroundWindow` and `SwitchToThisWindow` when another application has the foreground. The exact cause is not established; the workaround is measured (1.20.4: 17 s on the dedicated desktop). 1.8.9, 1.16.1 and 1.16.5 do not see it: their title screen is created before the first resource reload, that of 1.20.4 and 1.21.11 after.
+- **Stopping the game: `Minecraft.getInstance().stop()`, not `Runtime.halt`.** With `halt(0)`, 1.20.4 and 1.21.11 (LWJGL 3) exit with `0xC0000409` (native emergency stop) even though the menu is reached. `stop()` exists under the same name in the five versions (Feather: `stop()` sets `running=false`, the loop then calls `shutdown()`). The cause of the `0xC0000409` is not analysed.
+- **The Ornithe Maven publishes no `raven`, `sparrow` or `nests` for 1.8.9** (`maven-metadata.xml`: no 1.8.9 version). They are not declared. OSL is not declared either: the smoke test does not need it; to be added with the first module that depends on it.
+- **Menu class under Feather: `net.minecraft.client.gui.screen.menu.TitleScreen#init`** (and not `gui.screen.TitleScreen`).
+- **`downloadAssets` runs on 1 thread for 1.8.9**: the 1.8 asset index contains duplicate hashes, and Loom 1.17.21 deletes the same `.lock` twice in parallel (`NoSuchFileException`, reproduced twice). The other versions do not need it.
+- The "Realms module missing" in the 1.8.9 log is the normal behaviour of `RealmsRemover` (Ploceus), not a crash.
 
 ## Pins
 
-### Jars de chaîne d'outils, vérifiés par `verifyPins`
+### Toolchain jars, checked by `verifyPins`
 
-Chaque valeur est aussi celle du fichier `.sha256` publié à côté du jar. Le détail est dans `platform/versions/<mc>/pins.sha256`.
+Each value is also the one in the `.sha256` file published next to the jar. The detail is in `platform/versions/<mc>/pins.sha256`.
 
-| Coordonnée | SHA-256 |
+| Coordinate | SHA-256 |
 |---|---|
 | `net.fabricmc:fabric-loader:0.20.1` | `d0c5a082e07410aaff9de7ab196aa6b4236002870f9ba3ad5c1260fcce5110ad` |
 | `net.fabricmc:intermediary:1.16.1:v2` | `1daffb2da1503d79ab3f9ea3cf258ec5045cc41204d2a1151321e26652f3c654` |
@@ -142,24 +142,24 @@ Chaque valeur est aussi celle du fichier `.sha256` publié à côté du jar. Le 
 | `net.ornithemc:feather-gen2:1.8.9+build.2:v2` | `e64635f25a8bed6633690528ebe346a01ceb7c40a38d6d782a36726150e2e030` |
 | `net.ornithemc:calamus-intermediary-gen2:1.8.9:v2` | `45552a6227c40bbd172c2b33c2130365c0c155baaef906a19e4ad313fdc88a25` |
 
-`verifyPins` échoue sur un hash différent et sur une liste de coordonnées qui n'est pas celle du fichier (essayé : hash faux, ligne absente ; un BOM est toléré). Il détecte un jar republié ou altéré. Il ne protège pas d'une purge du Maven : un build à froid échoue alors.
+`verifyPins` fails on a different hash and on a list of coordinates that is not the file's (tried: wrong hash, missing line; a BOM is tolerated). It detects a republished or tampered jar. It does not protect against a Maven purge: a cold build then fails.
 
-### Plugins de build, vérifiés par le gate
+### Build plugins, checked by the gate
 
-Ces jars sont résolus par `pluginManagement` et ne passent pas par `verifyPins`. Leurs hashs sont ici et dans `platform/plugins.sha256` ; la cellule `plugins` du gate de matrice les compare à ceux du cache Gradle avant tout appel Gradle du gate. Le build lui-même ne les vérifie pas.
+These jars are resolved by `pluginManagement` and do not go through `verifyPins`. Their hashes are here and in `platform/plugins.sha256`; the `plugins` cell of the matrix gate compares them with those of the Gradle cache before any Gradle call of the gate. The build itself does not check them.
 
-| Plugin | Source utilisée par le build | SHA-256 |
+| Plugin | Source used by the build | SHA-256 |
 |---|---|---|
-| Stonecutter `dev.kikugie:stonecutter:0.10` | portail Gradle (`plugins-artifacts.gradle.org`, chemin adressé par le hash, 7 495 231 octets) | `5f03f42ae3d519cdcd73268a75ee99b49105a540cfaa3c23bee3e4dae838fb3e` |
-| Loom `net.fabricmc:fabric-loom:1.17.21` | Maven Fabric | `89c08938d865621172e3fb31036081399b2731a4971f599b42724b2509ff5b64` |
-| Ploceus `net.ornithemc:ploceus:1.17.9` | Maven Ornithe | `04ece99cb468571d2f053fb6e3bffed56abc2661c33a0654358e6356a34cb863` |
-| foojay `org.gradle.toolchains:foojay-resolver:1.0.0` | portail Gradle | `78b86a47dfdf7697c9bd15da78983fd80da7247d6e02fc106bdf07e0388b60a8` |
+| Stonecutter `dev.kikugie:stonecutter:0.10` | Gradle portal (`plugins-artifacts.gradle.org`, hash-addressed path, 7,495,231 bytes) | `5f03f42ae3d519cdcd73268a75ee99b49105a540cfaa3c23bee3e4dae838fb3e` |
+| Loom `net.fabricmc:fabric-loom:1.17.21` | Fabric Maven | `89c08938d865621172e3fb31036081399b2731a4971f599b42724b2509ff5b64` |
+| Ploceus `net.ornithemc:ploceus:1.17.9` | Ornithe Maven | `04ece99cb468571d2f053fb6e3bffed56abc2661c33a0654358e6356a34cb863` |
+| foojay `org.gradle.toolchains:foojay-resolver:1.0.0` | Gradle portal | `78b86a47dfdf7697c9bd15da78983fd80da7247d6e02fc106bdf07e0388b60a8` |
 
-**Stonecutter 0.10 existe en deux jars différents.** Le Maven de Kikugie sert `f2c08076f7cade607ffd80ced18b174ce0ba99a06c8445df7302a117f6307ae6` (7 511 042 octets). Entre les deux : 115 classes ont un CRC différent, 13 n'existent que dans la copie du portail, 22 que dans celle du Maven de Kikugie (le packaging d'antlr-kotlin diffère). Une des deux a été republiée sous le même numéro de version. Le build prend la copie du portail, parce que `gradlePluginPortal()` précède le Maven de Kikugie dans `pluginManagement.repositories` et que le portail est immuable (chemin adressé par le hash). Changer l'ordre des dépôts changerait le jar sans changer la version : ne pas le faire sans mettre le pin à jour.
+**Stonecutter 0.10 exists as two different jars.** Kikugie's Maven serves `f2c08076f7cade607ffd80ced18b174ce0ba99a06c8445df7302a117f6307ae6` (7,511,042 bytes). Between the two: 115 classes have a different CRC, 13 exist only in the portal's copy, 22 only in Kikugie's Maven copy (the antlr-kotlin packaging differs). One of the two was republished under the same version number. The build takes the portal's copy, because `gradlePluginPortal()` comes before Kikugie's Maven in `pluginManagement.repositories` and the portal is immutable (hash-addressed path). Changing the repository order would change the jar without changing the version: do not do it without updating the pin.
 
-## Conditions ouvertes reportées
+## Open conditions carried over
 
-- Sodium reste bloqué à 0.9.1, la variante `sodium094` n'est pas faite, le rendu des fluides de Xray n'est pas rétabli. Rien de cela ne touche `platform/`.
-- Baritone et Iris sont `compileOnly` dans `main` (racine) ; leur isolation par version est hors de P3a.
-- Le gate racine compile avec `--release 21` et ne voit pas le niveau Java 17 (76 `case <Type> <nom>` dans 11 fichiers, `getFirst`/`getLast`/`reversed`). Dans `platform/`, chaque version compile avec son propre `--release`, donc ce trou n'y existe pas pour le code de `platform/`.
-- Le gate racine reste celui de P2 (`scripts/gate.ps1`) ; le gate de matrice le rejoue dans sa colonne 26.2. Ni l'un ni l'autre n'est branché sur un CI : il n'y en a pas dans ce dépôt pour `platform/`.
+- Sodium stays blocked at 0.9.1, the `sodium094` variant is not done, Xray's fluid rendering is not restored. None of this touches `platform/`.
+- Baritone and Iris are `compileOnly` in `main` (root); their per-version isolation is outside P3a.
+- The root gate compiles with `--release 21` and does not see the Java 17 level (76 `case <Type> <name>` in 11 files, `getFirst`/`getLast`/`reversed`). In `platform/`, each version compiles with its own `--release`, so this gap does not exist there for the code of `platform/`.
+- The root gate is still the P2 one (`scripts/gate.ps1`); the matrix gate replays it in its 26.2 column. Neither is hooked to a CI: there is none in this repository for `platform/`.

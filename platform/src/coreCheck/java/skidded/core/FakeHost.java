@@ -22,7 +22,7 @@ import skidded.core.module.PlayerView;
 import skidded.core.net.PacketPort;
 import skidded.core.net.PlayerAction;
 
-/** Un hôte de test : un monde réglable à la main, et le journal de tout ce que les modules lui demandent. */
+/** A test host: a hand-adjustable world, and the log of everything the modules ask of it. */
 final class FakeHost implements Host {
     String version;
     Set<Capability> capabilities = EnumSet.allOf(Capability.class);
@@ -31,19 +31,19 @@ final class FakeHost implements Host {
     PlayerView player = player(0, 64, 0, 0, 0);
     List<EntityView> entities = new ArrayList<EntityView>();
     Map<BlockPos, BlockView> blocks = new HashMap<BlockPos, BlockView>();
-    /** Si non null : un bloc absent de blocks est de la pierre jusqu'a cette hauteur (comprise), de l'air au-dessus. */
+    /** If non-null: a block absent from blocks is stone up to this height (inclusive), air above. */
     Integer floor;
     EntityView crosshairEntity;
     BlockPos crosshairBlock;
     int latency = 40;
     ContainerView container;
-    /** Si vrai, clickSlot modifie le conteneur (et le curseur) comme le jeu ; sinon il se contente de noter le clic. */
+    /** If true, clickSlot modifies the container (and the cursor) like the game; otherwise it just records the click. */
     boolean simulateClicks;
     ItemView cursor = ItemView.EMPTY;
     final Map<Key, Boolean> down = new HashMap<Key, Boolean>();
-    /** Les touches du clavier (noms de Keys) tenues en ce moment. */
+    /** The keyboard keys (Keys names) held right now. */
     final java.util.Set<String> keysDown = new java.util.HashSet<String>();
-    /** Si non null, isKeyDown le leve (un hote dont le clavier est indisponible). */
+    /** If non-null, isKeyDown throws it (a host whose keyboard is unavailable). */
     RuntimeException keyFault;
     final List<String> printed = new ArrayList<String>();
     final List<String> actions = new ArrayList<String>();
@@ -236,7 +236,7 @@ final class FakeHost implements Host {
         ItemView[] items = new ItemView[container.size()];
         for (int i = 0; i < items.length; i++) items[i] = container.slot(i);
         ItemView in = items[slot];
-        if (type == ClickType.PICKUP) {   // comme le jeu : prendre, poser, fusionner deux piles du meme objet, ou echanger
+        if (type == ClickType.PICKUP) {   // like the game: pick up, put down, merge two stacks of the same item, or swap
             if (cursor.isEmpty()) {
                 cursor = in;
                 items[slot] = ItemView.EMPTY;
@@ -250,7 +250,7 @@ final class FakeHost implements Host {
                 items[slot] = cursor;
                 cursor = in;
             }
-        } else if (!in.isEmpty()) {   // deplacement rapide : vers la premiere case libre de l'autre moitie (conteneur <-> inventaire)
+        } else if (!in.isEmpty()) {   // quick move: to the first free slot of the other half (container <-> inventory)
             boolean fromContainer = slot < container.containerSlots;
             for (int i = fromContainer ? container.containerSlots : 0, end = fromContainer ? items.length : container.containerSlots; i < end; i++) {
                 if (items[i].isEmpty()) {

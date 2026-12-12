@@ -6,7 +6,7 @@ import skidded.core.module.Capability;
 import skidded.core.module.Category;
 import skidded.core.module.Module;
 
-/** Base de WTap, STap et BlockHit : réagit à chaque attaque du joueur qui n'a pas été annulée (écoute en dernier, après HitSelect). */
+/** Base of WTap, STap and BlockHit: reacts to each player attack that was not cancelled (listens last, after HitSelect). */
 abstract class AfterHit extends Module {
     AfterHit(String description, Capability... requires) {
         super(Category.PVP, description, requires);
@@ -19,6 +19,6 @@ abstract class AfterHit extends Module {
         });
     }
 
-    /** L'attaque part : agir sur les touches. */
+    /** The attack goes out: act on the keys. */
     abstract void afterHit();
 }

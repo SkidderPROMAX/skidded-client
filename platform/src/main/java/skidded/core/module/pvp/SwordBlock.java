@@ -10,12 +10,12 @@ import skidded.core.module.Supported;
 import skidded.core.module.Targets;
 
 /**
- * Garde l'épée levée tant qu'un adversaire est à moins de swordblock.range blocs : le module maintient le clic droit, et le relâche dès
- * qu'il n'y a plus personne, que l'épée change de main ou que le module s'arrête. Uniquement en 1.8.9, où l'épée pare : depuis 1.9 il n'y a
- * rien à lever (le bouclier est un autre objet).
+ * Keeps the sword raised while an opponent is within swordblock.range blocks: the module holds right click, and releases it as soon
+ * as nobody is left, the sword changes hands or the module stops. 1.8.9 only, where the sword blocks: since 1.9 there is
+ * nothing to raise (the shield is a different item).
  *
- * <p>shortcut : « épée en main » se lit à l'identifiant (il contient « sword ») ; si le joueur tient lui-même le clic droit, le module ne
- * touche à rien tant qu'il ne l'a pas forcé.
+ * <p>shortcut: "sword in hand" is read from the identifier (it contains "sword"); if the player holds right click themselves, the module does not
+ * touch anything as long as it has not forced it.
  */
 @Supported(from = "1.8.9", to = "1.8.9")
 public final class SwordBlock extends Module {

@@ -3,11 +3,11 @@ package skidded.core.schedule;
 import java.util.PriorityQueue;
 
 /**
- * Planificateur par ticks, piloté par l'hôte : il appelle tick() une fois par tick du jeu, sur le fil principal. Sert aussi de
- * passerelle vers ce fil : runLater peut être appelé depuis n'importe quel fil (le réseau, par exemple), la tâche s'exécute
- * dans tick(). Une tâche demandée avec un délai d s'exécute au d-ième tick() suivant, au moins le prochain (0 vaut 1) ; une
- * tâche demandée pendant tick() ne s'exécute jamais dans ce même tick(). Une tâche qui lève une exception est annulée, l'erreur
- * est transmise au gestionnaire et les autres tâches continuent.
+ * Tick-based scheduler, driven by the host: it calls tick() once per game tick, on the main thread. It also serves as a
+ * gateway to that thread: runLater can be called from any thread (the network, for example), the task runs
+ * in tick(). A task requested with a delay d runs on the d-th following tick(), at least the next one (0 counts as 1); a
+ * task requested during tick() never runs in that same tick(). A task that throws an exception is canceled, the error
+ * is passed to the handler and the other tasks continue.
  */
 public final class Scheduler {
     public interface Task {
@@ -22,7 +22,7 @@ public final class Scheduler {
 
     private static final class Entry implements Task, Comparable<Entry> {
         final Runnable action;
-        final int period;   // 0 : une seule fois
+        final int period;   // 0: only once
         long due;
         long order;
         volatile boolean cancelled;
@@ -55,7 +55,7 @@ public final class Scheduler {
     private volatile ErrorHandler errors = new ErrorHandler() {
         @Override
         public void onError(Throwable error) {
-            System.err.println("[skidded-core] erreur de tache");
+            System.err.println("[skidded-core] task error");
             error.printStackTrace();
         }
     };
@@ -68,7 +68,7 @@ public final class Scheduler {
         return schedule(new Entry(action, 0), Math.max(delayTicks, 1));
     }
 
-    /** Première exécution après delayTicks, puis toutes les periodTicks (au moins 1). */
+    /** First run after delayTicks, then every periodTicks (at least 1). */
     public Task runEvery(int delayTicks, int periodTicks, Runnable action) {
         return schedule(new Entry(action, Math.max(periodTicks, 1)), Math.max(delayTicks, 1));
     }

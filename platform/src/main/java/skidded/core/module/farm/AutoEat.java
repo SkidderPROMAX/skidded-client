@@ -10,13 +10,13 @@ import skidded.core.module.PlayerView;
 import skidded.core.module.Supported;
 
 /**
- * Mange quand la faim descend à autoeat.hunger (sur 20) ou moins : prend dans la barre la meilleure nourriture de la liste autoeat.foods
- * (la première de la liste qui s'y trouve), maintient le clic droit jusqu'à ce que la faim dépasse le seuil (au plus 40 ticks d'affilée),
- * relâche, et rend la case d'origine.
+ * Eats when hunger drops to autoeat.hunger (out of 20) or less: takes the best food from the autoeat.foods list out of the hotbar
+ * (the first one in the list that is there), holds right-click until hunger exceeds the threshold (at most 40 ticks in a row),
+ * releases, and gives back the original slot.
  *
- * <p>shortcut : la liste est celle des identifiants séparés par des virgules (noms de 1.8.9 et de 1.13 : « cooked_fish », « cooked_cod »,
- * « cooked_salmon »), sans pommes d'or ni nourriture à effet fâcheux ; la barre seule est lue ; le module ne regarde ni le combat ni les
- * écrans ouverts.
+ * <p>shortcut: the list is comma-separated ids (1.8.9 and 1.13 names: "cooked_fish", "cooked_cod",
+ * "cooked_salmon"), with no golden apples or food with unwanted effects; only the hotbar is read; the module looks at neither combat nor
+ * open screens.
  */
 @Supported(from = "1.8.9")
 public final class AutoEat extends Module {

@@ -12,13 +12,13 @@ import skidded.core.module.PlayerView;
 import skidded.core.module.Supported;
 
 /**
- * Relève la ligne quand le flotteur plonge : le module suit la hauteur du flotteur le plus proche (à moins de 40 blocs) et, si elle baisse de
- * plus de autofish.threshold bloc en un tick, clique une fois (la touche d'utilisation relève la canne). Avec autofish.cast, il relance
- * ensuite, autofish.delay ticks plus tard, tant que la canne est en main.
+ * Reels in the line when the bobber dips: the module tracks the height of the nearest bobber (within 40 blocks) and, if it drops by
+ * more than autofish.threshold block in one tick, clicks once (the use key reels in the rod). With autofish.cast, it then
+ * casts again, autofish.delay ticks later, as long as the rod is in hand.
  *
- * <p>shortcut : la hauteur est mesurée par les positions successives du flotteur (la vitesse que donne l'hôte n'est pas fiable pour une
- * entité distante) ; les 40 premiers ticks d'un flotteur sont ignorés, car il tombe en vol avant d'atteindre l'eau. Le flotteur d'un autre
- * joueur plus proche que le sien le trompe : l'appartenance du flotteur n'est pas lue.
+ * <p>shortcut: the height is measured from the bobber's successive positions (the velocity the host gives is not reliable for a
+ * remote entity); the first 40 ticks of a bobber are ignored, because it falls in flight before reaching the water. Another
+ * player's bobber closer than one's own fools it: bobber ownership is not read.
  */
 @Supported(from = "1.8.9")
 public final class AutoFish extends Module {
@@ -65,7 +65,7 @@ public final class AutoFish extends Module {
             return;
         }
         seen++;
-        boolean bite = seen > SETTLE_TICKS && lastY - bobber.pos.y > threshold.get().doubleValue();   // faux tant que lastY est NaN
+        boolean bite = seen > SETTLE_TICKS && lastY - bobber.pos.y > threshold.get().doubleValue();   // false while lastY is NaN
         lastY = bobber.pos.y;
         if (bite && cooldown == 0) {
             host().click(Key.USE);

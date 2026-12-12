@@ -1,6 +1,6 @@
 package skidded.core.event;
 
-/** Base des événements annulables : un écouteur appelle cancel(), l'émetteur lit isCancelled() après post(). */
+/** Base of cancellable events: a listener calls cancel(), the emitter reads isCancelled() after post(). */
 public abstract class CancellableEvent {
     private boolean cancelled;
 

@@ -12,12 +12,12 @@ import skidded.core.module.Module;
 import skidded.core.module.PlayerView;
 
 /**
- * La base d'AutoBreed et d'AutoShear : l'animal le plus proche qui convient (wants), à portée, reçoit un clic droit avec l'objet qui convient
- * (holds), pris dans la barre puis rendu quand il n'y a plus d'animal. Une fois traité, un animal n'est pas retouché avant le délai de
- * récupération : un animal qui refuse l'objet n'est pas retenté à chaque tick.
+ * The base of AutoBreed and AutoShear: the nearest suitable animal (wants), in range, gets a right-click with the suitable item
+ * (holds), taken from the hotbar then given back when there are no more animals. Once handled, an animal is not touched again before the
+ * cooldown: an animal that refuses the item is not retried every tick.
  *
- * <p>Réglages, préfixés par le nom du module : range (3 blocs, la portée de contact du jeu), delay (ticks entre deux animaux), cooldown
- * (ticks avant de retoucher le même animal).
+ * <p>Settings, prefixed by the module name: range (3 blocks, the game's interaction reach), delay (ticks between two animals), cooldown
+ * (ticks before touching the same animal again).
  */
 abstract class UseOnAnimals extends Module {
     private static final int IDLE_TICKS = 5;
@@ -39,13 +39,13 @@ abstract class UseOnAnimals extends Module {
         this.defaultCooldown = defaultCooldown;
     }
 
-    /** L'animal est à traiter. */
+    /** The animal is to be handled. */
     abstract boolean wants(EntityView animal);
 
-    /** L'objet de cet identifiant est celui qu'il faut avoir en main. */
+    /** The item with this id is the one to hold in hand. */
     abstract boolean holds(String itemId);
 
-    /** Les réglages propres au module, déclarés après les trois communs. */
+    /** The module's own settings, declared after the three common ones. */
     void moreSettings(String prefix) {
     }
 

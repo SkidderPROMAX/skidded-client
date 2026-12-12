@@ -16,28 +16,28 @@ import skidded.core.module.PlayerView;
 import skidded.core.module.Supported;
 
 /**
- * Calcule, depuis la graine, où le jeu tente de placer un bastion ou une forteresse du Nether. Bastions et forteresses partagent la
- * même grille : une région de 27x27 chunks porte au plus une tentative, décalée de 0 à 22 chunks sur chaque axe par un tirage
- * seedé (graine du monde, région, sel 30084232). Un second tirage décide du type : 3 chances sur 5 de bastion, 2 sur 5 de forteresse.
+ * Computes, from the seed, where the game attempts to place a bastion or a Nether fortress. Bastions and fortresses share the
+ * same grid: a 27x27 chunk region holds at most one attempt, offset by 0 to 22 chunks on each axis by a
+ * seeded draw (world seed, region, salt 30084232). A second draw decides the type: 3 chances in 5 of bastion, 2 in 5 of fortress.
  *
- * <p>Vérifié contre le jeu (bytecode de 1.16.5, 1.20.4 et 1.21.11, et exécution de WorldgenRandom de 1.16.1, 1.16.5, 1.20.4 et
- * 1.21.11 sur 30 régions) : position identique partout ; le tirage du type diffère. Jusqu'en 1.17 c'est le troisième tirage du
- * générateur de région ; dès 1.18.2 (ensembles de structures pondérés) le générateur est reseedé sur le chunk de départ. Ce module
- * suit la règle de la version qui tourne ; seules les versions de la matrice ont été confrontées au jeu.
+ * <p>Checked against the game (bytecode of 1.16.5, 1.20.4 and 1.21.11, and execution of WorldgenRandom of 1.16.1, 1.16.5, 1.20.4 and
+ * 1.21.11 on 30 regions): position identical everywhere; the type draw differs. Up to 1.17 it is the third draw of the
+ * region generator; from 1.18.2 (weighted structure sets) the generator is reseeded on the start chunk. This module
+ * follows the rule of the running version; only the versions of the matrix were checked against the game.
  *
- * <p>shortcut : le biome n'est pas lu. Un chunk candidat peut ne rien porter (un bastion ne naît pas dans les deltas de basalte ;
- * dès 1.18.2 le jeu y met alors une forteresse), et la position donnée est le coin du chunk de départ, le bastion s'étend autour.
+ * <p>shortcut: the biome is not read. A candidate chunk may hold nothing (a bastion does not spawn in basalt deltas;
+ * from 1.18.2 the game then places a fortress there), and the given position is the corner of the start chunk, the bastion extends around it.
  */
 @Supported(from = "1.16.1")
 public final class BastionLocator extends Module {
     public static final int SPACING = 27;
     public static final int SEPARATION = 4;
     public static final int SALT = 30084232;
-    /** Première version où le type se tire par le générateur reseedé sur le chunk. */
+    /** First version where the type is drawn by the generator reseeded on the chunk. */
     private static final McVersion CHUNK_ROLL_SINCE = McVersion.parse("1.18.2");
     private static final int REGION_RADIUS = 3;
 
-    /** Un chunk où le jeu tente de placer la structure. */
+    /** A chunk where the game attempts to place the structure. */
     public static final class Candidate {
         public final int chunkX;
         public final int chunkZ;
@@ -49,7 +49,7 @@ public final class BastionLocator extends Module {
             this.bastion = bastion;
         }
 
-        /** Coin nord-ouest du chunk, coordonnées du Nether. */
+        /** North-west corner of the chunk, Nether coordinates. */
         public int blockX() {
             return chunkX * 16;
         }
@@ -71,7 +71,7 @@ public final class BastionLocator extends Module {
                 Capability.PLAYER, Capability.PRINT, Capability.COMMANDS);
     }
 
-    /** La tentative de la région (regionX, regionZ). chunkRoll : règle de 1.18.2 et après ; sinon règle de 1.16 à 1.17. */
+    /** The attempt of region (regionX, regionZ). chunkRoll: rule of 1.18.2 and later; otherwise rule of 1.16 to 1.17. */
     public static Candidate candidate(long seed, int regionX, int regionZ, boolean chunkRoll) {
         Random r = new Random((long) regionX * 341873128712L + (long) regionZ * 132897987541L + seed + SALT);
         int cx = regionX * SPACING + r.nextInt(SPACING - SEPARATION);
@@ -89,7 +89,7 @@ public final class BastionLocator extends Module {
         return new Candidate(cx, cz, roll >= 2);
     }
 
-    /** Les tentatives des régions voisines de (x, z), coordonnées du Nether, de la plus proche à la plus lointaine. */
+    /** The attempts of the regions neighbouring (x, z), Nether coordinates, from nearest to farthest. */
     public static List<Candidate> nearest(long seed, double x, double z, boolean chunkRoll, boolean withFortresses) {
         int regionX = Math.floorDiv(MathUtil.floor(x / 16), SPACING);
         int regionZ = Math.floorDiv(MathUtil.floor(z / 16), SPACING);

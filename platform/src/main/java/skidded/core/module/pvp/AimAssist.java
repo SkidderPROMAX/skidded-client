@@ -13,13 +13,13 @@ import skidded.core.module.Supported;
 import skidded.core.module.Targets;
 
 /**
- * Tire doucement le regard vers la cible la plus proche du champ de vision. À chaque tick le module avance d'une fraction (aimassist.speed)
- * de l'écart jusqu'au centre de la cible, sans jamais tourner de plus de aimassist.maxstep degrés par tick ; il ne vise que dans un cône
- * de aimassist.fov degrés autour du regard et à moins de aimassist.range blocs. Par défaut il n'agit que pendant que le bouton d'attaque
- * est maintenu.
+ * Gently pulls the gaze toward the target closest to the field of view. Each tick the module advances by a fraction (aimassist.speed)
+ * of the gap to the centre of the target, never turning more than aimassist.maxstep degrees per tick; it only aims within a cone
+ * of aimassist.fov degrees around the gaze and within aimassist.range blocks. By default it only acts while the attack button
+ * is held.
  *
- * <p>shortcut : pas de bruit humain sur la trajectoire, le mouvement est une approche exponentielle bornée ; la position visée est celle
- * de LagCompensation si ce module est actif.
+ * <p>shortcut: no human noise on the trajectory, the movement is a bounded exponential approach; the aimed position is that
+ * of LagCompensation if that module is active.
  */
 @Supported(from = "1.8.9")
 public final class AimAssist extends Module {

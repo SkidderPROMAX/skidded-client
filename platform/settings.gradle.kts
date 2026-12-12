@@ -1,5 +1,5 @@
-// Build indépendant de la matrice de versions (P3). Le build racine (client Meteor, 26.2) n'en dépend pas.
-// Lancement : ../gradlew -p platform <tâche>   (le wrapper est celui de la racine)
+// Build independent of the version matrix (P3). The root build (Meteor client, 26.2) does not depend on it.
+// Launch: ../gradlew -p platform <task>   (the wrapper is the root one)
 pluginManagement {
     repositories {
         mavenCentral()
@@ -8,7 +8,7 @@ pluginManagement {
         maven("https://maven.kikugie.dev/releases") { name = "Kikugie" }
         maven("https://maven.ornithemc.net/releases") { name = "Ornithe" }
     }
-    // Versions exactes des plugins, jar SHA-256 dans docs/p3-matrix.md. Loom doit rester aligné à la main sur gradle/libs.versions.toml.
+    // Exact plugin versions, jar SHA-256 in docs/p3-matrix.md. Loom must be kept aligned by hand with gradle/libs.versions.toml.
     plugins {
         id("net.fabricmc.fabric-loom-remap") version "1.17.21"
         id("ploceus") version "1.17.9"

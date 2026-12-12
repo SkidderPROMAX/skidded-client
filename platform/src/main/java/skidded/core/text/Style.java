@@ -1,6 +1,6 @@
 package skidded.core.text;
 
-/** Style d'un morceau de texte : couleur RVB (-1 : aucune) et cinq attributs. Immuable. */
+/** Style of a piece of text: RGB color (-1: none) and five attributes. Immutable. */
 public final class Style {
     public static final Style NONE = new Style(-1, false, false, false, false, false);
 

@@ -31,7 +31,7 @@ import skidded.core.module.speedrun.PortalCalculator;
 import skidded.core.module.speedrun.SetSeed;
 import skidded.core.module.speedrun.StrongholdFinder;
 
-/** La liste des modules du client : chaque module écrit dans le coeur s'ajoute ici, avec sa plage déclarée par @Supported. */
+/** The client's module list: every module written in the core is added here, with its range declared by @Supported. */
 public final class Modules {
     private Modules() {
     }

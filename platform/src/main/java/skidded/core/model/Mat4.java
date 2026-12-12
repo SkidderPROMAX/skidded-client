@@ -1,8 +1,8 @@
 package skidded.core.model;
 
 /**
- * Matrices 4x4 en colonnes (convention glTF et OpenGL) et quaternions (x, y, z, w) sur des float[] avec décalage : aucune allocation.
- * Sauf mention contraire, la sortie ne doit pas recouvrir les entrées.
+ * Column-major 4x4 matrices (glTF and OpenGL convention) and quaternions (x, y, z, w) on float[] with an offset: no allocation.
+ * Unless stated otherwise, the output must not overlap the inputs.
  */
 public final class Mat4 {
     private Mat4() {
@@ -13,7 +13,7 @@ public final class Mat4 {
         m[o] = m[o + 5] = m[o + 10] = m[o + 15] = 1f;
     }
 
-    /** out = T * R * S ; t = (x,y,z), r = quaternion (x,y,z,w) unitaire, s = (x,y,z). */
+    /** out = T * R * S ; t = (x,y,z), r = unit quaternion (x,y,z,w), s = (x,y,z). */
     public static void fromTrs(float[] out, int oo, float[] t, int to, float[] r, int ro, float[] s, int so) {
         float x = r[ro], y = r[ro + 1], z = r[ro + 2], w = r[ro + 3];
         float x2 = x + x, y2 = y + y, z2 = z + z;
@@ -47,7 +47,7 @@ public final class Mat4 {
         }
     }
 
-    /** Inverse générale ; renvoie false (et laisse l'identité) si la matrice est singulière. */
+    /** General inverse; returns false (and leaves the identity) if the matrix is singular. */
     public static boolean invert(float[] out, int oo, float[] m, int mo) {
         float a00 = m[mo], a01 = m[mo + 1], a02 = m[mo + 2], a03 = m[mo + 3];
         float a10 = m[mo + 4], a11 = m[mo + 5], a12 = m[mo + 6], a13 = m[mo + 7];
@@ -82,7 +82,7 @@ public final class Mat4 {
         return true;
     }
 
-    /** Décompose une matrice affine en translation, quaternion et échelle (sans cisaillement). */
+    /** Decomposes an affine matrix into translation, quaternion and scale (without shear). */
     public static void decompose(float[] m, int mo, float[] t, int to, float[] r, int ro, float[] s, int so) {
         t[to] = m[mo + 12];
         t[to + 1] = m[mo + 13];
@@ -148,7 +148,7 @@ public final class Mat4 {
         q[o + 3] *= inv;
     }
 
-    /** Interpolation sphérique de a vers b (chemin le plus court), résultat unitaire dans out (peut recouvrir a ou b). */
+    /** Spherical interpolation from a to b (shortest path), unit result in out (may overlap a or b). */
     public static void slerp(float[] out, int oo, float[] a, int ao, float[] b, int bo, float t) {
         float ax = a[ao], ay = a[ao + 1], az = a[ao + 2], aw = a[ao + 3];
         float bx = b[bo], by = b[bo + 1], bz = b[bo + 2], bw = b[bo + 3];
@@ -177,7 +177,7 @@ public final class Mat4 {
         normalize(out, oo);
     }
 
-    /** Quaternion de la rotation euler X puis Y puis Z intrinsèque (convention Blockbench / Three.js « XYZ »), angles en radians. */
+    /** Quaternion of the intrinsic euler rotation X then Y then Z (Blockbench / Three.js "XYZ" convention), angles in radians. */
     public static void fromEulerXyz(float[] q, int o, float x, float y, float z) {
         float c1 = (float) Math.cos(x / 2), c2 = (float) Math.cos(y / 2), c3 = (float) Math.cos(z / 2);
         float s1 = (float) Math.sin(x / 2), s2 = (float) Math.sin(y / 2), s3 = (float) Math.sin(z / 2);
@@ -188,8 +188,8 @@ public final class Mat4 {
     }
 
     /**
-     * Quaternion de la rotation Rz * Ry * Rx : X d'abord, puis Y, puis Z, autour des axes fixes du repère (la convention de Blockbench, de
-     * Bedrock et de ModelPart), angles en radians.
+     * Quaternion of the rotation Rz * Ry * Rx: X first, then Y, then Z, around the fixed axes of the frame (the convention of Blockbench,
+     * Bedrock and ModelPart), angles in radians.
      */
     public static void fromEulerZyx(float[] q, int o, float x, float y, float z) {
         float cx = (float) Math.cos(x / 2), cy = (float) Math.cos(y / 2), cz = (float) Math.cos(z / 2);
@@ -200,7 +200,7 @@ public final class Mat4 {
         q[o + 3] = cx * cy * cz + sx * sy * sz;
     }
 
-    /** Quaternion de la rotation d'un angle (radians) autour d'un axe unitaire. */
+    /** Quaternion of the rotation by an angle (radians) around a unit axis. */
     public static void fromAxisAngle(float[] q, int o, float ax, float ay, float az, float angle) {
         float h = angle * 0.5f, s = (float) Math.sin(h);
         q[o] = ax * s;
@@ -209,7 +209,7 @@ public final class Mat4 {
         q[o + 3] = (float) Math.cos(h);
     }
 
-    /** Point transformé par la matrice, écrit dans out (peut recouvrir p). */
+    /** Point transformed by the matrix, written into out (may overlap p). */
     public static void point(float[] out, int oo, float[] m, int mo, float[] p, int po) {
         float x = p[po], y = p[po + 1], z = p[po + 2];
         out[oo] = m[mo] * x + m[mo + 4] * y + m[mo + 8] * z + m[mo + 12];
