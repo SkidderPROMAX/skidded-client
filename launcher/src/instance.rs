@@ -251,18 +251,28 @@ pub async fn install(ctx: &InstallCtx) -> Result<()> {
     for stale in old_marker.iter().flat_map(|m| m.managed_mods.iter()).filter(|n| !managed.contains(n) && !n.starts_with("skidded-client-")) {
         let _ = tokio::fs::remove_file(inst.mods().join(stale)).await;
     }
-    let jar = find_client_jar(&ctx.dirs, t).ok_or_else(|| {
-        Error::msg(format!("no client jar for Minecraft {0}: build it (see the README) or put it in {1}", t.id, ctx.dirs.client_jars().join(t.id).display()))
-    })?;
     let jar_name = format!("skidded-client-{}.jar", t.id);
     for old in old_marker.iter().flat_map(|m| m.managed_mods.iter()).filter(|n| n.starts_with("skidded-client-") && **n != jar_name) {
         let _ = tokio::fs::remove_file(inst.mods().join(old)).await;
     }
     let dest = inst.mods().join(&jar_name);
-    let tmp = dest.with_extension("jar.part");
-    tokio::fs::copy(&jar, &tmp).await.map_err(|e| Error::io(&jar, e))?;
-    tokio::fs::rename(&tmp, &dest).await.map_err(|e| Error::io(&dest, e))?;
-    tracing::info!("client jar {} copied to {}", jar.display(), dest.display());
+    if let Some(jar) = find_client_jar(&ctx.dirs, t) {
+        // A local jar (data folder or checkout build) wins over the published one: it is what a developer wants to run.
+        let tmp = dest.with_extension("jar.part");
+        tokio::fs::copy(&jar, &tmp).await.map_err(|e| Error::io(&jar, e))?;
+        tokio::fs::rename(&tmp, &dest).await.map_err(|e| Error::io(&dest, e))?;
+        tracing::info!("client jar {} copied to {}", jar.display(), dest.display());
+    } else if let Some(entry) = mods::client_entry(&mods_file, t.id) {
+        tracing::info!("no local client jar: downloading the published {}", entry.file);
+        f.plan(entry.size, 1);
+        f.run_all(vec![mods::job(&inst, &entry)]).await?;
+    } else {
+        return Err(Error::msg(format!(
+            "no client jar for Minecraft {0}: build it (see the README) or put it in {1}",
+            t.id,
+            ctx.dirs.client_jars().join(t.id).display()
+        )));
+    }
     managed.push(jar_name);
 
     let marker = Marker { schema: 1, version: t.id.into(), vanilla_id, loader_id, java_major, java_exe: java_exe.display().to_string(), managed_mods: managed };

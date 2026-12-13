@@ -28,7 +28,7 @@ instances/<version>/
     logs/game.log, game.previous.log       output of the game process
 ```
 
-Client jars are not downloaded: build the client (see the root README) and either let the launcher find the build output (when the launcher binary lives inside a checkout, it looks in `build/libs` for 26.2 and `platform/versions/<version>/build/libs` for the others) or copy the jar to `client-jars/<version>/`.
+The client jar is taken, in this order, from `client-jars/<version>/`, from the build output of a checkout, and otherwise downloaded from the GitHub release named in `compat/mods.json` (role `client`, SHA-512 checked). To run your own build, let the launcher find the build output (when the launcher binary lives inside a checkout, it looks in `build/libs` for 26.2 and `platform/versions/<version>/build/libs` for the others) or copy the jar to `client-jars/<version>/`.
 
 ## Prerequisites
 
@@ -61,4 +61,4 @@ cargo wix --nocapture                                      # Windows .msi from w
 packaging/appimage.sh                                      # AppImage through linuxdeploy
 ```
 
-The Windows .msi is the only path that has been run: `cargo build --release --locked`, then `cargo wix --no-build --nocapture` with WiX 3.14 and cargo-wix 0.3.9, which gave `skidded-launcher-1.0.0-x64.msi` (per-machine install under Program Files, a Start menu shortcut, no PATH change). The package was checked by extracting it with `msiexec /a`; a real install, upgrade and uninstall have not been tried. The `.app`, `.deb` and AppImage paths have not been run.
+The Windows .msi is the only path that has been run: `RUSTFLAGS="--remap-path-prefix=<your home folder>=/build" cargo build --release --locked` (so the binary does not embed local paths), then `cargo wix --no-build --nocapture` with WiX 3.14 and cargo-wix 0.3.9, which gave `skidded-launcher-1.0.1-x64.msi` (per-machine install under Program Files, a Start menu shortcut, no PATH change). The package was checked by extracting it with `msiexec /a`; a real install, upgrade and uninstall have not been tried. The `.app`, `.deb` and AppImage paths have not been run.

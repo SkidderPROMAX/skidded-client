@@ -46,9 +46,20 @@ fn smooth(x: f32) -> f32 {
     let x = x.clamp(0.0, 1.0);
     x * x * (3.0 - 2.0 * x)
 }
-/// "PLAY" -> "P L A Y": egui has no letter spacing.
-pub fn spaced(s: &str) -> String {
-    s.chars().map(String::from).collect::<Vec<_>>().join("\u{200A}\u{200A}")
+/// Text with letter spacing (egui has none): each character is laid out on its own and advanced by `font.size * 0.12`.
+/// No special space glyph is inserted, so it works with any font that has the letters themselves.
+pub fn tracked(p: &Painter, pos: Pos2, align: Align2, text: &str, font: FontId, color: Color32) {
+    let tracking = font.size * 0.12;
+    let galleys: Vec<_> = text.chars().map(|c| p.layout_no_wrap(c.to_string(), font.clone(), color)).collect();
+    let width = galleys.iter().map(|g| g.size().x).sum::<f32>() + tracking * galleys.len().saturating_sub(1) as f32;
+    let height = galleys.iter().map(|g| g.size().y).fold(0.0, f32::max);
+    let mut x = pos.x - width * align.x().to_factor();
+    let y = pos.y - height * align.y().to_factor();
+    for g in galleys {
+        let w = g.size().x;
+        p.galley(pos2(x, y), g, color);
+        x += w + tracking;
+    }
 }
 
 // ---------------------------------------------------------------- setup
@@ -352,7 +363,7 @@ pub fn title_bar(ui: &mut Ui, rect: Rect, title: &str, icon: Option<&TextureHand
         );
         x += 32.0;
     }
-    p.text(pos2(x, rect.center().y), Align2::LEFT_CENTER, spaced(&title.to_uppercase()), FontId::new(13.0, bold()), MUTED);
+    tracked(p, pos2(x, rect.center().y), Align2::LEFT_CENTER, &title.to_uppercase(), FontId::new(13.0, bold()), MUTED);
     let mut closed = false;
     for (i, name) in ["min", "close"].iter().enumerate() {
         let c = pos2(rect.right() - 54.0 + i as f32 * 36.0 - 18.0, rect.center().y);
@@ -405,7 +416,7 @@ pub fn window_border(p: &Painter, rect: Rect) {
 // ---------------------------------------------------------------- painted widgets
 
 pub fn label(p: &Painter, pos: Pos2, align: Align2, text: &str) {
-    p.text(pos, align, spaced(&text.to_uppercase()), FontId::new(12.5, bold()), MUTED);
+    tracked(p, pos, align, &text.to_uppercase(), FontId::new(12.5, bold()), MUTED);
 }
 
 pub fn card(p: &Painter, rect: Rect) {
@@ -541,7 +552,7 @@ pub fn big_button(ui: &mut Ui, rect: Rect, id: Id, label: &str, state: Btn, t: f
         c = mix(c, WHITE, sheen);
         col(mix([20.0, 20.0, 30.0], c, dim), 1.0)
     });
-    p.text(rr.center() + vec2(0.0, -1.0), Align2::CENTER_CENTER, spaced(label), FontId::new(24.0, bold()), Color32::from_white_alpha((255.0 * dim) as u8));
+    tracked(p, rr.center() + vec2(0.0, -1.0), Align2::CENTER_CENTER, label, FontId::new(24.0, bold()), Color32::from_white_alpha((255.0 * dim) as u8));
     r.clicked()
 }
 

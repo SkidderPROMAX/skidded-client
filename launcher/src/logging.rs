@@ -8,9 +8,11 @@ use std::fmt::Write as _;
 use std::io::Write;
 use std::sync::{Arc, Mutex};
 use tracing::field::{Field, Visit};
+use tracing::level_filters::LevelFilter;
 use tracing::span::Attributes;
 use tracing::{Event, Id, Subscriber};
 use tracing_appender::rolling::{RollingFileAppender, Rotation};
+use tracing_subscriber::filter::Targets;
 use tracing_subscriber::layer::{Context, SubscriberExt};
 use tracing_subscriber::registry::LookupSpan;
 use tracing_subscriber::util::SubscriberInitExt;
@@ -114,6 +116,8 @@ fn timestamp() -> String {
 pub fn init(dirs: &Dirs) -> Ring {
     let ring: Ring = Arc::new(Mutex::new(VecDeque::new()));
     let router = Arc::new(Router { dirs: dirs.clone(), files: Mutex::new(HashMap::new()), ring: ring.clone() });
-    let _ = tracing_subscriber::registry().with(RouterLayer(router)).try_init();
+    // Our own events at INFO; the HTTP stack (h2, hyper, reqwest, rustls) only when it reports a problem.
+    let levels = Targets::new().with_default(LevelFilter::WARN).with_target("skidded_launcher", LevelFilter::INFO);
+    let _ = tracing_subscriber::registry().with(RouterLayer(router).with_filter(levels)).try_init();
     ring
 }

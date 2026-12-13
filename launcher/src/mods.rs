@@ -14,7 +14,8 @@ const EMBEDDED: &str = include_str!("../../compat/mods.json");
 #[derive(Debug, Clone, Deserialize)]
 pub struct ModEntry {
     pub id: String,
-    /// `required` (always installed) or `optimization` (installed when the setting is on).
+    /// `required` (always installed), `optimization` (installed when the setting is on) or `client` (the Skidded Client jar itself,
+    /// downloaded only when no local jar is found).
     pub role: String,
     pub file: String,
     pub url: String,
@@ -55,7 +56,15 @@ pub fn load(dirs: &Dirs) -> Result<ModsFile> {
 
 /// Mods to install for `version`. `required` entries are always present; `optimization` ones only when `optimization` is true.
 pub fn for_version(file: &ModsFile, version: &str, optimization: bool) -> Vec<ModEntry> {
-    file.versions.get(version).map(|v| v.iter().filter(|m| m.role == "required" || optimization).cloned().collect()).unwrap_or_default()
+    file.versions
+        .get(version)
+        .map(|v| v.iter().filter(|m| m.role == "required" || (m.role == "optimization" && optimization)).cloned().collect())
+        .unwrap_or_default()
+}
+
+/// The published client jar of `version`, used when neither `client-jars/` nor a checkout build holds one.
+pub fn client_entry(file: &ModsFile, version: &str) -> Option<ModEntry> {
+    file.versions.get(version)?.iter().find(|m| m.role == "client").cloned()
 }
 
 pub fn job(inst: &Instance, m: &ModEntry) -> Job {
@@ -72,7 +81,12 @@ mod tests {
         for t in crate::matrix::MATRIX {
             assert!(f.versions.contains_key(t.id), "mods.json has no entry for {}", t.id);
         }
-        assert!(f.versions["1.8.9"].is_empty(), "no Fabric API exists for 1.8.9");
+        assert!(for_version(&f, "1.8.9", true).is_empty(), "no Fabric API and no optimization mod exist for 1.8.9");
+        for t in crate::matrix::MATRIX {
+            let c = client_entry(&f, t.id).unwrap_or_else(|| panic!("mods.json has no client jar for {}", t.id));
+            assert_eq!(c.file, format!("skidded-client-{}.jar", t.id));
+            assert!(for_version(&f, t.id, true).iter().all(|m| m.role != "client"), "the client jar is not a mod to install with the others");
+        }
     }
 
     #[test]

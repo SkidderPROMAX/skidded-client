@@ -360,8 +360,10 @@ impl App {
             p.text(pos2(*c, rect.top() + 46.0), Align2::LEFT_TOP, h, FontId::new(13.0, egui::FontFamily::Proportional), fx::MUTED);
         }
         let mut pick = None;
+        // The rows share what is left between the header and the toggle row, so the last one never runs under the toggle.
+        let pitch = ((rect.height() - 68.0 - 46.0) / MATRIX.len() as f32).min(36.0);
         for (i, tg) in MATRIX.iter().enumerate() {
-            let row = Rect::from_min_size(pos2(x0, rect.top() + 68.0 + i as f32 * 36.0), vec2(x1 - x0, 34.0));
+            let row = Rect::from_min_size(pos2(x0, rect.top() + 68.0 + i as f32 * pitch), vec2(x1 - x0, pitch - 2.0));
             let sel = self.settings.version == tg.id;
             let r = ui.interact(row, Id::new(("ver", tg.id)), if busy { Sense::hover() } else { Sense::click() });
             if sel || (r.hovered() && !busy) {
