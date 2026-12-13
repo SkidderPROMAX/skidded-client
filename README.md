@@ -101,7 +101,7 @@ Checked by the gates:
 - Lithium, FerriteCore and ImmediatelyFast (where a build exists): smoke green on 1.21.11, 1.20.4 and 1.16.5 with the same render hash. Sodium on top of them: green on the same three versions (0.8.15, 0.5.8, 0.2.0).
 - Launcher: `cargo fmt --check`, `cargo clippy -- -D warnings` and 26 tests pass; a real install and start of 1.8.9 reached the title screen with the platform mod loaded.
 
-**Not checked:** the behavior of any module in a world (the smoke tests of `platform/` stop at the title screen), the Cosmetics toggle key in a real game, Sodium 0.9.4 on 26.2 (the pin stays on 0.9.1), Lithium, FerriteCore and ImmediatelyFast on 26.2 (hashed, not run), ViaFabricPlus in a full play session, the Rust CI workflow (never run), a real install of the Windows .msi of the launcher (it was built and unpacked only), and the other installers (`cargo bundle`, `cargo deb`, AppImage) and its installs of versions other than 1.8.9.
+**Not checked:** the behavior of any module in a world (the smoke tests of `platform/` stop at the title screen), the Cosmetics toggle key in a real game, Sodium 0.9.4 on 26.2 (the pin stays on 0.9.1), Lithium, FerriteCore and ImmediatelyFast on 26.2 (hashed, not run), ViaFabricPlus in a full play session, the Rust CI workflow (never run), a real install of the Windows .msi of the launcher (it was built and unpacked only), and the other installers (`cargo bundle`, `cargo deb`, AppImage) and its installs of versions other than 1.8.9 and 26.2.
 
 ## Contributions
 
