@@ -10,7 +10,8 @@
     "ChatInMixin",
     "HudMixin",
     "AttackMixin",
-    "VelocityMixin"
+    "VelocityMixin",
+    "AvatarMixin"
   ],
   "injectors": {
     "defaultRequire": 1

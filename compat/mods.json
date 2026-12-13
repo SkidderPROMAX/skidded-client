@@ -67,7 +67,7 @@
         "role": "client",
         "version": "1.0.0",
         "file": "skidded-client-26.2.jar",
-        "url": "https://github.com/SkidderPROMAX/skidded-client/releases/download/launcher-v1.0.3/skidded-client-26.2.jar",
+        "url": "https://github.com/SkidderPROMAX/skidded-client/releases/download/launcher-v1.0.4/skidded-client-26.2.jar",
         "sha512": "a25a61751f8219f4884ab6d194562bab60ffe712f0e116c11a1982fc3fedced7a59effe431b0d9f1acb386b8bf9d194dae7f30b9ba6abf5f88b2a2045f9e3071",
         "size": 5547541,
         "license": "GPL-3.0-only"
@@ -139,9 +139,9 @@
         "role": "client",
         "version": "1.0.0",
         "file": "skidded-client-1.21.11.jar",
-        "url": "https://github.com/SkidderPROMAX/skidded-client/releases/download/launcher-v1.0.3/skidded-client-1.21.11.jar",
-        "sha512": "ad2cb50892c3ce29910f6f99aaf23a0c7f58d0bdd218ec279db32c43a3fd691c5baa788efface27487170a91de74e0fafb63ed8803313176365f831e6617604c",
-        "size": 271988,
+        "url": "https://github.com/SkidderPROMAX/skidded-client/releases/download/launcher-v1.0.4/skidded-client-1.21.11.jar",
+        "sha512": "15ee7e439ba79862171afc536849ee0a0826d419efa5496f3946d820decdadd4be2b7d2ce61aa16d466e83223e3474dab7cb99073fe2704cc4a91e843c211d2c",
+        "size": 298190,
         "license": "GPL-3.0-only"
       }
     ],
@@ -211,9 +211,9 @@
         "role": "client",
         "version": "1.0.0",
         "file": "skidded-client-1.20.4.jar",
-        "url": "https://github.com/SkidderPROMAX/skidded-client/releases/download/launcher-v1.0.3/skidded-client-1.20.4.jar",
-        "sha512": "bea9ef878059cb5cc33c890aec0db2efbf5009dae543395af60de2b3819f28b048a9ad8db784afb4254f7b498a7d621f7deb345bfcbd2a769e9ed8ee84330d63",
-        "size": 271771,
+        "url": "https://github.com/SkidderPROMAX/skidded-client/releases/download/launcher-v1.0.4/skidded-client-1.20.4.jar",
+        "sha512": "fbb0637a10892af542157b56b70a19b424a146f8c4ef8a98242b64733ea294a1eb08f5710518794bb5eb48b1638f441f3961ca5d2d359924009d396aad056e2b",
+        "size": 298210,
         "license": "GPL-3.0-only"
       }
     ],
@@ -271,9 +271,9 @@
         "role": "client",
         "version": "1.0.0",
         "file": "skidded-client-1.16.5.jar",
-        "url": "https://github.com/SkidderPROMAX/skidded-client/releases/download/launcher-v1.0.3/skidded-client-1.16.5.jar",
-        "sha512": "04cc4bb5022731eb21e462fcba00d668ec8ce9b383543b365eb7504a94ba25de7ae6c3098b7ae3685225b4b87e90fa94648cdaebfbbbd4bf9ca21cfa27d11eaa",
-        "size": 267172,
+        "url": "https://github.com/SkidderPROMAX/skidded-client/releases/download/launcher-v1.0.4/skidded-client-1.16.5.jar",
+        "sha512": "1fda7f2c021d975a06b7ed27eeb27f9cab5c70d1df0c0a28836aecd9f55fe3481ef1cb93c6674e5bbc119149cd85fbd6944b26c1f7a79e61913fc6de88b59622",
+        "size": 293382,
         "license": "GPL-3.0-only"
       }
     ],
@@ -295,9 +295,9 @@
         "role": "client",
         "version": "1.0.0",
         "file": "skidded-client-1.16.1.jar",
-        "url": "https://github.com/SkidderPROMAX/skidded-client/releases/download/launcher-v1.0.3/skidded-client-1.16.1.jar",
-        "sha512": "3865be9db1d4fe9c8cd9c7ce2da3e93015b212b0472f51b804198a3b5598c201ab6962b7fb430f26136d724ef32fb13335368d99ee4fe20af7f150d97493627a",
-        "size": 267169,
+        "url": "https://github.com/SkidderPROMAX/skidded-client/releases/download/launcher-v1.0.4/skidded-client-1.16.1.jar",
+        "sha512": "b7ca713b179c5168473e908e327f3a7862c98a8550ed65ca3105f79f8af5e60d86a18a36785cdf17ffca86eaa95e0c19b278748e3f99f993c71e90d2ac5ce4db",
+        "size": 293319,
         "license": "GPL-3.0-only"
       }
     ],
@@ -307,9 +307,9 @@
         "role": "client",
         "version": "1.0.0",
         "file": "skidded-client-1.8.9.jar",
-        "url": "https://github.com/SkidderPROMAX/skidded-client/releases/download/launcher-v1.0.3/skidded-client-1.8.9.jar",
-        "sha512": "9843154c5c44f4a6fb52c456ab43ba4b1fc1231e4ebf7fbe641660006e7fae2a203e40ab6f3da90be11e19bb46daa32e0241de1f84cc4b9616241c63abc35eb7",
-        "size": 266940,
+        "url": "https://github.com/SkidderPROMAX/skidded-client/releases/download/launcher-v1.0.4/skidded-client-1.8.9.jar",
+        "sha512": "f0e98cd2ab0577dfe948a36165a06771d6d1853aec9a04d92397b84a7c568cc5d82d6e630c277f187fc129c6508caf60dc5e2d990803d418ae22cf16b1a1c6ef",
+        "size": 292026,
         "license": "GPL-3.0-only"
       }
     ]

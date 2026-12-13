@@ -10,6 +10,8 @@ public final class AvatarState {
     public float limbSwing, limbSwingAmount;
     /** Ticks left in the hurt animation (0 = none). */
     public int hurtTime;
+    /** The skin uses the slim arms (3 px, like Alex): the avatar takes its _slim model variant. */
+    public boolean slim;
     public boolean sneaking, sprinting, swimming, gliding, onGround, inWater, usingItem, firstPerson;
     /** The dimension ("overworld", "the_nether", "the_end"): a change resyncs auras and skybox. */
     public String dimension = "";

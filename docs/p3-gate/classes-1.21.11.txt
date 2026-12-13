@@ -7,6 +7,8 @@ skidded/core/config/Setting$4.class
 skidded/core/config/Setting$5.class
 skidded/core/config/Setting$Codec.class
 skidded/core/config/Setting.class
+skidded/core/cosmetics/Anim.class
+skidded/core/cosmetics/Avatar.class
 skidded/core/cosmetics/AvatarState.class
 skidded/core/cosmetics/CosmeticsConfig$1.class
 skidded/core/cosmetics/CosmeticsConfig$Result.class
@@ -86,6 +88,7 @@ skidded/core/module/Supported.class
 skidded/core/module/Targets.class
 skidded/core/module/WorldWatch.class
 skidded/core/module/cosmetics/Cosmetics$1.class
+skidded/core/module/cosmetics/Cosmetics$2.class
 skidded/core/module/cosmetics/Cosmetics.class
 skidded/core/module/farm/AutoBreed.class
 skidded/core/module/farm/AutoEat.class
@@ -152,12 +155,14 @@ skidded/platform/SkiddedPlatform.class
 skidded/platform/SmokeMarker$1.class
 skidded/platform/SmokeMarker$Stage.class
 skidded/platform/SmokeMarker.class
+skidded/platform/dev/WorldShot.class
 skidded/platform/host/ClientHost$1.class
 skidded/platform/host/ClientHost.class
 skidded/platform/host/ClientPacketPort$1.class
 skidded/platform/host/ClientPacketPort.class
 skidded/platform/host/GameVersion.class
 skidded/platform/mixin/AttackMixin.class
+skidded/platform/mixin/AvatarMixin.class
 skidded/platform/mixin/ChatInMixin.class
 skidded/platform/mixin/ChatSendMixin.class
 skidded/platform/mixin/DisplayMixin.class

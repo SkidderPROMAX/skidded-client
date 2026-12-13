@@ -36,6 +36,8 @@ loom {
     runs.named("client") {
         // -Pskidded.smoke: the game exits as soon as the title screen is reached (scripts/smoke-matrix.ps1)
         if (providers.gradleProperty("skidded.smoke").isPresent) property("skidded.smoke.exit", "true")
+        // -Pskidded.worldshot: development only, a flat world, screenshots of the cosmetics avatar, then exit (skidded.platform.dev.WorldShot)
+        if (providers.gradleProperty("skidded.worldshot").isPresent) property("skidded.worldshot", "true")
     }
 }
 

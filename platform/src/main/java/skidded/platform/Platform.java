@@ -4,12 +4,15 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Random;
 import skidded.core.config.Config;
+import skidded.core.cosmetics.Avatar;
+import skidded.core.cosmetics.AvatarState;
 import skidded.core.event.EventBus;
 import skidded.core.module.AttackEvent;
 import skidded.core.module.Host;
 import skidded.core.module.Module;
 import skidded.core.module.ModuleManager;
 import skidded.core.module.Modules;
+import skidded.core.module.cosmetics.Cosmetics;
 import skidded.core.net.ChatPacket;
 import skidded.core.net.PacketEvent;
 import skidded.core.net.VelocityPacket;
@@ -34,6 +37,8 @@ public final class Platform {
     private static boolean ownOutput;   // a message the platform displays itself: no module reads it back
     private static boolean inChat;
     private static boolean inAttack;
+    private static boolean avatarBroken;
+    private static final AvatarState AVATAR_STATE = new AvatarState();
 
     private Platform() {
     }
@@ -95,6 +100,28 @@ public final class Platform {
             m.render2D(renderer);
         } catch (RuntimeException | LinkageError e) {
             fault("render2D", e);
+        }
+    }
+
+    /** The reused state the player renderer fills before {@link #avatar}: no allocation per frame. Render thread only. */
+    public static AvatarState avatarState() {
+        return AVATAR_STATE;
+    }
+
+    /**
+     * The local player's avatar posed for this frame, or null: the renderer then draws the vanilla model. An exception switches the
+     * avatar off for the session (the vanilla model comes back), without shutting the rest of the platform down.
+     */
+    public static Avatar avatar(AvatarState state) {
+        ModuleManager m = manager;
+        if (m == null || broken || avatarBroken) return null;
+        try {
+            Module c = m.find("cosmetics");
+            return c instanceof Cosmetics ? ((Cosmetics) c).avatar(state) : null;
+        } catch (RuntimeException | LinkageError e) {
+            avatarBroken = true;
+            System.err.println("[skidded] avatar switched off: " + e);
+            return null;
         }
     }
 

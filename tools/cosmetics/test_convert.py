@@ -484,5 +484,22 @@ bpy.ops.export_scene.fbx(filepath=dst, add_leaf_bones=False, bake_anim=True, bak
 '''
 
 
+class Emotes(unittest.TestCase):
+    """The original emotes of emotes.py: valid skidded-anim/1, hands that meet in clap, no horizontal drift."""
+
+    def test_emotes(self):
+        import emotes
+        rig = json.load(open(emotes.RIG, encoding="utf-8"))
+        self.assertGreaterEqual(len(emotes.EMOTES), 6)
+        for name, (length, loop, keys) in emotes.EMOTES.items():
+            doc = emotes.build(name, length, loop, keys, rig)   # raises on any validation problem
+            rest = {b["name"]: b["pivot"] for b in rig["bones"]}["hips"]
+            for k in doc["bones"].get("hips", {}).get("pos", []):
+                self.assertEqual((k[1], k[3]), (rest[0], rest[2]), name + ": a cosmetic never moves the player sideways")
+        clap = emotes.build("clap", *emotes.EMOTES["clap"], rig)
+        _, tips = emotes.world(rig, emotes.sample(clap, 5))
+        self.assertLess(math.dist(tips["hand.L"], tips["hand.R"]), 3.0)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

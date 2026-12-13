@@ -19,6 +19,9 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import skidded.core.config.Config;
+import skidded.core.cosmetics.Anim;
+import skidded.core.cosmetics.Avatar;
+import skidded.core.cosmetics.AvatarState;
 import skidded.core.cosmetics.CosmeticsConfig;
 import skidded.core.cosmetics.GeoMesh;
 import skidded.core.cosmetics.Geometry;
@@ -65,6 +68,73 @@ final class CosmeticsCheck {
         safeRender();
         module();
         shipped();
+        avatar();
+    }
+
+    // --- Lot 1: avatar and emotes
+
+    private static float[] handTip(Avatar av, String bone) {
+        float[] m = new float[16];
+        av.boneMatrix(bone, m);
+        float x = bone.endsWith("L") ? 6.75f : -6.75f;
+        return new float[] {m[0] * x + m[4] * 5 + m[12], m[1] * x + m[5] * 5 + m[13], m[2] * x + m[6] * 5 + m[14]};
+    }
+
+    private static void avatar() throws IOException {
+        Avatar av = null;
+        for (String model : new String[] {"steve_grotesque_hd", "steve_grotesque_hd_slim"}) {
+            Geometry.Result g = Geometry.parse(new String(resource("model/" + model + ".geo.json"), StandardCharsets.UTF_8));
+            check(g.geometry != null && count(g.issues, true) == 0, "shipped avatar " + model + " is valid: " + g.issues);
+            Avatar a = new Avatar(GeoMesh.build(g.geometry, 0));
+            check(a.quads() > 0 && a.pos.length == a.quads() * 12, "avatar " + model + " has quads");
+            if (av == null) av = a;
+        }
+        List<String> names = Anim.builtIn();
+        check(names.size() >= 6, "at least 6 built-in emotes: " + names);
+        Anim clap = null;
+        for (String n : names) {
+            List<Issue> issues = new ArrayList<Issue>();
+            Anim an = Anim.parse(new String(resource("anims/" + n + ".anim.json"), StandardCharsets.UTF_8), av.mesh.boneNames, issues);
+            check(an != null && count(issues, true) == 0, "shipped emote " + n + " parses: " + issues);
+            check(an.name.equals(n) && an.length > 0, "emote " + n + " name and length");
+            if (n.equals("clap")) clap = an;
+        }
+        check(Anim.parse("{\"format\":\"skidded-anim/0\"}", av.mesh.boneNames, new ArrayList<Issue>()) == null, "anim: unknown format rejected");
+
+        AvatarState s = new AvatarState();
+        av.update(s, 0f);
+        float[] rest = av.pos.clone();
+        av.play(clap);
+        for (int i = 0; i < 6; i++) av.update(s, 1f / 30f);
+        float[] l = handTip(av, "hand.L"), r = handTip(av, "hand.R");
+        float d = (float) Math.sqrt((l[0] - r[0]) * (l[0] - r[0]) + (l[1] - r[1]) * (l[1] - r[1]) + (l[2] - r[2]) * (l[2] - r[2]));
+        check(d < 4f, "clap: hands meet in front, " + d + " px apart");
+        av.stop();
+        for (int i = 0; i < 30; i++) av.update(s, 1f / 30f);
+        check(av.emote() == null, "stop: no emote after the blend out");
+        float diff = 0;
+        for (int i = 0; i < rest.length; i++) diff = Math.max(diff, Math.abs(rest[i] - av.pos[i]));
+        nearF(0, diff, 1e-4, "stop: back to the rest pose");
+
+        av.play(clap);
+        s.limbSwingAmount = 1f;
+        av.update(s, 1f / 30f);
+        check(av.emote() == null, "walking cancels the emote");
+        s.limbSwing = 0f;
+        av.update(s, 0f);
+        l = handTip(av, "hand.L");
+        r = handTip(av, "hand.R");
+        check(l[2] * r[2] < 0, "walk: arms swing in opposition, z " + l[2] + " / " + r[2]);
+
+        s.limbSwingAmount = 0;
+        s.headYaw = 40;
+        s.headPitch = 30;
+        av.update(s, 0f);
+        float[] m = new float[16];
+        av.boneMatrix("head", m);
+        float noseX = m[4] * 27 + m[8] * 5 + m[12], noseY = m[5] * 27 + m[9] * 5 + m[13];
+        check(noseX < -1f, "head yaw +40 turns the face to the right (-X): " + noseX);
+        check(noseY < 27f, "head pitch +30 looks down: " + noseY);
     }
 
     static void nearF(double expected, double actual, double tolerance, String what) {

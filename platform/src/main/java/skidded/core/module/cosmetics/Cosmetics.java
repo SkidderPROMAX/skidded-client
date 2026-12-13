@@ -1,16 +1,24 @@
 package skidded.core.module.cosmetics;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.InputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import skidded.core.config.Config;
+import skidded.core.cosmetics.Anim;
+import skidded.core.cosmetics.Avatar;
+import skidded.core.cosmetics.AvatarState;
 import skidded.core.cosmetics.CosmeticsConfig;
+import skidded.core.cosmetics.GeoMesh;
+import skidded.core.cosmetics.Geometry;
 import skidded.core.cosmetics.Issue;
 import skidded.core.cosmetics.Param;
 import skidded.core.cosmetics.Schema;
@@ -23,7 +31,8 @@ import skidded.core.module.Supported;
 
 /**
  * The cosmetics module: player model, emotes, cosmetics, auras, orbiters, impact and walk effects, skybox, as pure client-side
- * rendering (no packet, no effect on the game). Lot 0: the foundation only. It reads {@code config/skidded/cosmetics/config.json} (written
+ * rendering (no packet, no effect on the game). Lot 1: the avatar (model/, the player's own skin on the rig) and the emotes (anims/,
+ * .emote) are drawn by each version's player renderer through {@link #avatar(AvatarState)}. It reads {@code config/skidded/cosmetics/config.json} (written
  * with its defaults on first launch, documented by config.schema.json next to it), is toggled by the toggle_key key even
  * when it is disabled, rereads the file when it changes (hot_reload) and keeps the old config if the new one has an error, applies
  * named presets (.cosmetics preset name). Rendering arrives with the following lots, through the RenderBridge and ModelBridge bridges.
@@ -41,6 +50,17 @@ public final class Cosmetics extends Module {
     private final Param toggleKey = Schema.v1().find("toggle_key");
     private final Param hotReload = Schema.v1().find("hot_reload");
     private final Param pollTicks = Schema.v1().find("reload_poll_ticks");
+    private final Param avatarOn = Schema.v1().find("avatar/enabled");
+    private final Param avatarModel = Schema.v1().find("avatar/model");
+    private final Param emotesOn = Schema.v1().find("emotes/enabled");
+    private final Param blendIn = Schema.v1().find("emotes/blend_in");
+    private final Param blendOut = Schema.v1().find("emotes/blend_out");
+    private final Param easing = Schema.v1().find("emotes/easing");
+    private final Map<String, Anim> emotes = new LinkedHashMap<String, Anim>();
+    /** [0] classic skin, [1] slim arms (model variant <name>_slim); null when the file is missing or invalid. */
+    private final Avatar[] avatars = new Avatar[2];
+    private String avatarName;
+    private long lastFrame;
     private final List<String> pending = new ArrayList<String>();
     private CosmeticsConfig config;
     private Path file;
@@ -64,6 +84,13 @@ public final class Cosmetics extends Module {
             load("demarrage");
         }
         bindKey(config.active().text(toggleKey));
+        loadAvatar();
+        command("emote", "<nom> | stop | list", new CommandHandler() {
+            @Override
+            public void run(String[] args) {
+                emote(args);
+            }
+        });
         command("cosmetics", "[reload | preset <nom>]", new CommandHandler() {
             @Override
             public void run(String[] args) {
@@ -86,6 +113,93 @@ public final class Cosmetics extends Module {
         if (++sinceCheck < config.active().integer(pollTicks)) return;
         sinceCheck = 0;
         if (watched.lastModified() != lastModified || watched.length() != lastLength) load("fichier modifie");
+    }
+
+    // --- avatar and emotes
+
+    /**
+     * The avatar posed for this frame, or null when the vanilla model must be drawn (module off, avatar/enabled false, model missing).
+     * Called by each version's player renderer, render thread only.
+     */
+    public Avatar avatar(AvatarState state) {
+        Avatar avatar = avatars[state.slim && avatars[1] != null ? 1 : 0];
+        if (!isEnabled() || avatar == null || !config.active().flag(avatarOn)) return null;
+        long now = System.nanoTime();
+        float dt = lastFrame == 0 ? 0f : Math.min((now - lastFrame) / 1e9f, 0.25f);
+        lastFrame = now;
+        avatar.blend((float) config.active().num(blendIn), (float) config.active().num(blendOut), config.active().text(easing));
+        avatar.update(state, dt);
+        return avatar;
+    }
+
+    private void loadAvatar() {
+        String name = config.active().text(avatarModel);
+        if (name.equals(avatarName) && avatars[0] != null) return;
+        avatarName = name;
+        avatars[0] = avatars[1] = null;
+        emotes.clear();
+        try {
+            for (int v = 0; v < 2; v++) {
+                String file = "model/" + name + (v == 1 ? "_slim" : "") + ".geo.json";
+                String text = resource(file);
+                if (text == null) {
+                    if (v == 0) say("modele introuvable : " + file);
+                    continue;   // no slim variant: the classic model serves both skins
+                }
+                Geometry.Result geo = Geometry.parse(text);
+                report(geo.issues);
+                if (geo.geometry != null) avatars[v] = new Avatar(GeoMesh.build(geo.geometry, 0));
+            }
+            if (avatars[0] == null) return;
+            for (String e : Anim.builtIn()) {
+                String a = resource("anims/" + e + ".anim.json");
+                List<Issue> issues = new ArrayList<Issue>();
+                Anim anim = a == null ? null : Anim.parse(a, avatars[0].mesh.boneNames, issues);
+                report(issues);
+                if (anim != null) emotes.put(anim.name, anim);
+            }
+        } catch (IOException e) {
+            say("modele illisible : " + e);
+        }
+    }
+
+    private void emote(String[] args) {
+        if (avatars[0] == null) {
+            say("pas d'avatar charge");
+        } else if (args.length == 0 || args[0].equalsIgnoreCase("list")) {
+            say("emotes : " + emotes.keySet() + " (.emote <nom>, .emote stop)");
+        } else if (args[0].equalsIgnoreCase("stop")) {
+            for (Avatar a : avatars) {
+                if (a != null) a.stop();
+            }
+        } else if (!config.active().flag(emotesOn)) {
+            say("emotes desactivees (emotes/enabled)");
+        } else {
+            Anim a = emotes.get(args[0].toLowerCase(java.util.Locale.ROOT));
+            if (a == null) say("emote inconnue : " + args[0] + " (" + emotes.keySet() + ")");
+            else {
+                for (Avatar av : avatars) {
+                    if (av != null) av.play(a);   // both variants: a skin change mid-emote keeps the emote
+                }
+            }
+        }
+    }
+
+    /** A text resource of the jar under skidded/cosmetics/, null if absent. */
+    private static String resource(String path) throws IOException {
+        InputStream in = Cosmetics.class.getResourceAsStream("/skidded/cosmetics/" + path);
+        if (in == null) return null;
+        try {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            for (int r; (r = in.read(buf)) > 0; ) {
+                if (out.size() + r > MAX_BYTES) throw new IOException(path + " : plus de 1 Mo");
+                out.write(buf, 0, r);
+            }
+            return new String(out.toByteArray(), StandardCharsets.UTF_8);
+        } finally {
+            in.close();
+        }
     }
 
     // --- commands
@@ -150,6 +264,7 @@ public final class Cosmetics extends Module {
         }
         config = result.config;
         bindKey(config.active().text(toggleKey));
+        loadAvatar();
         say("config chargee (" + why + ") : preset " + config.activeName());
     }
 

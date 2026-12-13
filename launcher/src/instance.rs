@@ -140,6 +140,21 @@ pub struct InstallCtx {
     pub rep: Reporter,
 }
 
+/// One download per asset object and its total size. Several names can share one object (same hash): a job per name would make
+/// two downloads race on the same `.part` file (1.16.1 failed that way).
+fn asset_jobs(objects: &Path, index: &AssetIndex) -> Result<(Vec<Job>, u64)> {
+    let mut seen = std::collections::HashSet::new();
+    let (mut jobs, mut bytes) = (vec![], 0u64);
+    for (name, o) in &index.objects {
+        let rel = o.rel_path().ok_or_else(|| Error::msg(format!("the asset index gives {name} an invalid hash {:?}", o.hash)))?;
+        if seen.insert(rel.clone()) {
+            bytes += o.size;
+            jobs.push(job(format!("{ASSET_BASE}{rel}"), objects.join(&rel), Expect::sha1(&o.hash, Some(o.size)), format!("asset {name}")));
+        }
+    }
+    Ok((jobs, bytes))
+}
+
 fn job(url: String, dest: PathBuf, expect: Expect, label: impl Into<String>) -> Job {
     Job { url, dest, expect, label: label.into() }
 }
@@ -220,12 +235,11 @@ pub async fn install(ctx: &InstallCtx) -> Result<()> {
             log.file.id.clone(),
         ));
     }
-    for (name, o) in &index.objects {
-        let rel = o.rel_path().ok_or_else(|| Error::msg(format!("the asset index gives {name} an invalid hash {:?}", o.hash)))?;
-        bytes += o.size;
-        jobs.push(job(format!("{ASSET_BASE}{rel}"), inst.assets().join("objects").join(&rel), Expect::sha1(&o.hash, Some(o.size)), format!("asset {name}")));
-    }
-    rep.phase(t.id, format!("Downloading {} files (libraries, client, {} assets)", jobs.len(), index.objects.len()));
+    let (assets, asset_bytes) = asset_jobs(&inst.assets().join("objects"), &index)?;
+    let asset_count = assets.len();
+    bytes += asset_bytes;
+    jobs.extend(assets);
+    rep.phase(t.id, format!("Downloading {} files (libraries, client, {} assets)", jobs.len(), asset_count));
     f.plan(bytes, jobs.len() as u32);
     f.run_all(jobs).await?;
     check_unhashed_jars(&inst, &libs).await?;
@@ -368,6 +382,16 @@ pub fn extract_natives(libraries: &Path, natives: &Path, list: &[Resolved]) -> R
 mod tests {
     use super::*;
     use std::io::Write;
+
+    #[test]
+    fn assets_sharing_a_hash_are_downloaded_once() {
+        let h = "e9bab7d3d15541f0aaa93fad31ad37fd07e03a6c";
+        let json = format!(r#"{{"objects":{{"a.ogg":{{"hash":"{h}","size":7}},"b.ogg":{{"hash":"{h}","size":7}}}}}}"#);
+        let index: AssetIndex = serde_json::from_str(&json).unwrap();
+        let (jobs, bytes) = asset_jobs(Path::new("objects"), &index).unwrap();
+        assert_eq!((jobs.len(), bytes), (1, 7));
+        assert!(jobs[0].dest.ends_with(format!("e9/{h}")));
+    }
 
     #[test]
     fn jar_name_filter_skips_dev_and_source_jars() {
