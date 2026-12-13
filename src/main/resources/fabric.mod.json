@@ -1,13 +1,15 @@
 {
   "schemaVersion": 1,
-  "name": "Ember Client",
+  "name": "Skidded Client",
   "id": "meteor-client",
   "version": "${version}",
-  "description": "Modern utility mod.",
+  "description": "Multi-version utility client for Fabric, based on Meteor Client.",
   "authors": [
-    "catboy"
+    "SkidderPROMAX"
   ],
   "contact": {
+    "sources": "https://github.com/SkidderPROMAX/skidded-client",
+    "issues": "https://github.com/SkidderPROMAX/skidded-client/issues"
   },
   "license": "GPL-3.0",
   "icon": "assets/meteor-client/icon.png",
@@ -33,11 +35,6 @@
     "meteor-client:build_number": "${build_number}",
     "meteor-client:color": "255,100,30",
     "meteor-client:commit": "${commit}",
-    "modmenu": {
-      "links": {
-        "modmenu.discord": "https://meteorclient.com/discord"
-      }
-    },
     "badoptimizations:cache_hooks": {
       "lightmap": "meteordevelopment.meteorclient.modintegration.BadOptimizationsHook"
     }

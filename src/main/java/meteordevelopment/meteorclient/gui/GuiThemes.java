@@ -46,7 +46,7 @@ public class GuiThemes {
             }
         }
 
-        if (theme == null) select("Ember");
+        if (theme == null) select("Skidded");
     }
 
     public static void add(GuiTheme theme) {
@@ -64,6 +64,9 @@ public class GuiThemes {
     }
 
     public static void select(String name) {
+        // The theme was called "Ember" before the rename; its saved settings move with it.
+        if ("Ember".equals(name)) name = "Skidded";
+
         // Find theme with the provided name
         GuiTheme theme = null;
 
@@ -84,6 +87,7 @@ public class GuiThemes {
             // Load new theme
             try {
                 File file = new File(THEMES_FOLDER, get().name + ".nbt");
+                if (!file.exists() && get().name.equals("Skidded")) file = new File(THEMES_FOLDER, "Ember.nbt");
 
                 if (file.exists()) {
                     CompoundTag tag = NbtIo.read(file.toPath());

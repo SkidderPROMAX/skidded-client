@@ -11,6 +11,7 @@ import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.meteorclient.utils.Utils;
 import meteordevelopment.meteorclient.utils.render.color.SettingColor;
 import meteordevelopment.orbit.EventHandler;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -61,6 +62,9 @@ public class SpawnerNotifier extends Module {
     });
 
     private int timer;
+    private ClientLevel lastLevel;
+    /** Bumped on every reset so scans queued before it (e.g. from the previous world) are thrown away. */
+    private volatile int generation;
 
     public SpawnerNotifier() {
         super(Categories.Donut, "spawner-notifier", "Notifies when spawners are nearby.");
@@ -68,10 +72,12 @@ public class SpawnerNotifier extends Module {
 
     @Override
     public void onActivate() {
+        generation++;
         spawners.clear();
         announced.clear();
         timer = 0;
 
+        lastLevel = mc.level;
         if (mc.level == null) return;
         for (ChunkAccess chunk : Utils.chunks()) {
             if (chunk instanceof LevelChunk levelChunk) queueScan(levelChunk);
@@ -80,6 +86,7 @@ public class SpawnerNotifier extends Module {
 
     @Override
     public void onDeactivate() {
+        generation++;
         spawners.clear();
         announced.clear();
     }
@@ -97,8 +104,11 @@ public class SpawnerNotifier extends Module {
     }
 
     private void queueScan(LevelChunk chunk) {
-        worker.submit(() -> {
-            if (!isActive()) return;
+        int gen = generation;
+
+        // execute, not submit: a failing scan must reach the log instead of vanishing into an unread Future.
+        worker.execute(() -> {
+            if (!isActive() || gen != generation) return;
 
             LevelChunkSection[] sections = chunk.getSections();
             int baseX = chunk.getPos().getMinBlockX();
@@ -126,6 +136,8 @@ public class SpawnerNotifier extends Module {
     @EventHandler
     private void onTick(TickEvent.Post event) {
         if (mc.player == null) return;
+        // A new level object means a dimension change or another server: the old spawners are elsewhere.
+        if (mc.level != lastLevel) onActivate();
         if (++timer < 10) return;
         timer = 0;
 

@@ -11,10 +11,12 @@ import meteordevelopment.meteorclient.systems.config.Config;
 import meteordevelopment.meteorclient.systems.hud.Hud;
 import meteordevelopment.meteorclient.systems.hud.HudElement;
 import meteordevelopment.meteorclient.systems.hud.screens.HudEditorScreen;
+import meteordevelopment.meteorclient.utils.misc.input.KeyBinds;
 import meteordevelopment.meteorclient.utils.render.EmberAnim;
 import meteordevelopment.meteorclient.utils.render.color.Color;
 import meteordevelopment.meteorclient.utils.render.color.EmberPalette;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.util.Mth;
@@ -42,7 +44,7 @@ public class EmberClientSettingsScreen extends WidgetScreen {
     }
 
     private static final double PW = 560;
-    private static final double PH = 430;
+    private static final double PH = 468;
     private static final double PR = 10;
     private static final double ROW_H = 32;
     private static final double HEADER_H = 44;
@@ -179,6 +181,18 @@ public class EmberClientSettingsScreen extends WidgetScreen {
             (int) Mth.lerp(ha * 0.35f, ROW_BG.b, accent().b), 235));
         hits.add(new Hit(x, y, w, ROW_H, () -> mc.gui.setScreen(new HudEditorScreen(theme))));
         texts.add(new Label("Edit HUD positions", x + 12, y + (ROW_H - 0) / 2, TEXT_WHITE, 0.92));
+        y += ROW_H + 6;
+
+        // Menu key: the vanilla key mapping, so it is changed (and saved in options.txt) in Controls > Key Binds.
+        float ka = anim("menukey", hovered(x, y, w, ROW_H) ? 1f : 0f, dt);
+        r.roundedRect(x, y, w, ROW_H, 7, new Color(
+            (int) Mth.lerp(ka * 0.35f, ROW_BG.r, accent().r),
+            (int) Mth.lerp(ka * 0.35f, ROW_BG.g, accent().g),
+            (int) Mth.lerp(ka * 0.35f, ROW_BG.b, accent().b), 235));
+        hits.add(new Hit(x, y, w, ROW_H, () -> mc.gui.setScreen(new KeyBindsScreen(this, mc.options))));
+        texts.add(new Label("Menu key", x + 12, y + ROW_H / 2, TEXT_WHITE, 0.92));
+        String key = KeyBinds.OPEN_GUI.getTranslatedKeyMessage().getString();
+        texts.add(new Label(key, x + w - 12 - theme.textWidth(key, key.length(), false) * 0.92, y + ROW_H / 2, accent(), 0.92));
     }
 
     private double themeRow(GuiRenderer r, float dt, double x, double y, double w) {
@@ -295,8 +309,7 @@ public class EmberClientSettingsScreen extends WidgetScreen {
         FontFace face = family.get(FontInfo.Type.Regular);
         if (face == null) return;
 
-        Config.get().font.set(face);
-        Fonts.load(face);
+        Config.get().font.set(face); // its onChanged loads the font
     }
 
     // --- Text ---

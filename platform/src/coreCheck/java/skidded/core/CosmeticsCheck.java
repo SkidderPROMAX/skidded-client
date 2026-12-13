@@ -241,6 +241,12 @@ final class CosmeticsCheck {
         float[] big = {0, 0, 0, 2};
         Mat4.normalize(big, 0);
         nearF(1, big[3], 1e-6, "normalize");
+        float[] nan = {Float.NaN, 0, 0, 1};
+        Mat4.normalize(nan, 0);
+        check(nan[0] == 0 && nan[1] == 0 && nan[2] == 0 && nan[3] == 1, "normalize: NaN gives the identity");
+        float[] inf = {Float.POSITIVE_INFINITY, 0, 0, 1};
+        Mat4.normalize(inf, 0);
+        check(inf[0] == 0 && inf[3] == 1, "normalize: infinity gives the identity");
     }
 
     private static float[] rot(float ax, float ay, float az, float angle) {
@@ -765,6 +771,21 @@ final class CosmeticsCheck {
             ticks(m, 60);
             check(host.printed.isEmpty(), "the same error does not repeat: " + host.printed);
 
+            // a file over 1 MB cannot be read: one message, not one per check
+            String rejected = read(file);
+            StringBuilder big = new StringBuilder();
+            while (big.length() <= 1024 * 1024) big.append("                ");
+            write(file, big.toString(), t0 + 7000);
+            ticks(m, 20);
+            check(host.printed.size() == 1 && host.printed.get(0).startsWith("[cosmetics] config illisible : "), "file over 1 MB: " + host.printed);
+            host.printed.clear();
+            ticks(m, 60);
+            check(host.printed.isEmpty(), "the read error does not repeat: " + host.printed);
+            write(file, rejected, t0 + 7500);
+            ticks(m, 20);
+            check(host.printed.size() == 2 && host.printed.get(1).startsWith("[cosmetics] config refusee"), "the file is read again once it changes: " + host.printed);
+            host.printed.clear();
+
             // fixed: reloaded, and the key follows the new config
             write(file, normalized(read(file)).replace("\"intensity\": 1.7", "\"intensity\": 0.25").replace("\"toggle_key\": \"F9\"", "\"toggle_key\": \"F10\"").replace("\"hot_reload\": true", "\"hot_reload\": true, \"typo\": 1"),
                     t0 + 9000);
@@ -792,6 +813,18 @@ final class CosmeticsCheck {
             m.command(".cosmetics reload");
             check(host.printed.size() == 2 && host.printed.get(0).startsWith("[cosmetics] avertissement typo") && host.printed.get(1).equals("[cosmetics] config chargee (commande) : preset sober"),
                     "forced reload, the file's warning comes back: " + host.printed);
+
+            // config.schema.json that cannot be written (a folder in its place): the config still loads
+            Path schema = dir.resolve("cosmetics").resolve("config.schema.json");
+            Files.delete(schema);
+            Files.createDirectory(schema);
+            host.printed.clear();
+            m.command(".cosmetics reload");
+            check(host.printed.get(0).startsWith("[cosmetics] config.schema.json non ecrit : ")
+                    && host.printed.get(host.printed.size() - 1).equals("[cosmetics] config chargee (commande) : preset sober"), "schema not written, config loaded: " + host.printed);
+            Files.delete(schema);
+            m.command(".cosmetics reload");
+            check(Files.isRegularFile(schema), "schema written again on the next load");
 
             // hot_reload off: the file is no longer watched
             write(file, normalized(read(file)).replace("\"hot_reload\": true", "\"hot_reload\": false"), t0 + 12000);
@@ -889,6 +922,9 @@ final class CosmeticsCheck {
 
         String rigText = normalized(new String(resource("model/rig.json"), StandardCharsets.UTF_8));
         check(sha256(rigText).equals(RIG_SHA256), "rig.json is frozen: sha256 " + sha256(rigText));
+        check(Json.str(Json.parse("\"\\u00e9\""), "").equals("\u00e9"), "json: \\u escape");
+        fails(() -> Json.parse("\"\\u-001\""), "json: signed \\u rejected");
+        fails(() -> Json.parse("\"\\u+0e9\""), "json: \\u with a plus rejected");
         Map<String, Object> rig = Json.obj(Json.parse(rigText));
         check("skidded-rig/1".equals(rig.get("format")) && Json.integer(rig.get("height"), 0) == 32, "format and height of the rig");
         List<Object> bones = Json.arr(rig.get("bones"));

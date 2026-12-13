@@ -1,7 +1,7 @@
 //! Offline accounts: a name and a stable UUID. No password, no token, nothing leaves the machine.
 
 use crate::error::{Error, Result};
-use crate::paths::{write_atomic, Dirs};
+use crate::paths::{read_json_or_set_aside, write_atomic, Dirs};
 use md5::{Digest, Md5};
 use serde::{Deserialize, Serialize};
 
@@ -33,8 +33,9 @@ pub fn offline_uuid(name: &str) -> String {
 }
 
 impl Accounts {
+    /// A missing file gives no account; a corrupt one is set aside (never overwritten by the next save).
     pub fn load(dirs: &Dirs) -> Accounts {
-        let mut a: Accounts = std::fs::read_to_string(dirs.accounts_file()).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
+        let mut a: Accounts = read_json_or_set_aside(&dirs.accounts_file());
         if a.selected.as_ref().is_none_or(|s| !a.accounts.iter().any(|x| &x.uuid == s)) {
             a.selected = a.accounts.first().map(|x| x.uuid.clone());
         }
@@ -47,14 +48,18 @@ impl Accounts {
     /// Adds an account (or selects the existing one with the same name).
     pub fn add(&mut self, name: &str) -> Result<&Account> {
         if !valid_name(name) {
-            return Err(Error::msg("username: 3 to 16 characters, letters, digits or _"));
+            return Err(Error::msg("A player name has 3 to 16 characters: letters, digits or _."));
         }
         let uuid = offline_uuid(name);
-        if !self.accounts.iter().any(|a| a.uuid == uuid) {
-            self.accounts.push(Account { name: name.to_string(), uuid: uuid.clone() });
-        }
-        self.selected = Some(uuid.clone());
-        Ok(self.accounts.iter().find(|a| a.uuid == uuid).expect("just inserted"))
+        let i = match self.accounts.iter().position(|a| a.uuid == uuid) {
+            Some(i) => i,
+            None => {
+                self.accounts.push(Account { name: name.to_string(), uuid: uuid.clone() });
+                self.accounts.len() - 1
+            }
+        };
+        self.selected = Some(uuid);
+        Ok(&self.accounts[i])
     }
     pub fn remove(&mut self, uuid: &str) {
         self.accounts.retain(|a| a.uuid != uuid);
@@ -96,5 +101,8 @@ mod tests {
         b.remove(&b.current().unwrap().uuid.clone());
         assert_eq!(b.current().map(|x| x.uuid.clone()), Some(uuid));
         assert!(!std::fs::read_to_string(dirs.accounts_file()).unwrap().to_lowercase().contains("password"));
+        std::fs::write(dirs.accounts_file(), "not json").unwrap();
+        assert!(Accounts::load(&dirs).accounts.is_empty());
+        assert_eq!(std::fs::read_to_string(dirs.accounts_file().with_extension("json.corrupt")).unwrap(), "not json");
     }
 }

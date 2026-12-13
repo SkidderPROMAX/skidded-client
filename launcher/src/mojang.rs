@@ -466,15 +466,31 @@ pub struct AssetObject {
     pub size: u64,
 }
 
+/// 40 hexadecimal digits: the only shape a SHA-1 from Mojang or a Maven sidecar may have.
+pub fn is_sha1(s: &str) -> bool {
+    s.len() == 40 && s.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
 impl AssetObject {
-    pub fn rel_path(&self) -> String {
-        format!("{}/{}", &self.hash[..2], self.hash)
+    /// `ab/abcdef...`: the object's path on the CDN and in `assets/objects`. `None` when the index gives something that
+    /// is not a SHA-1 (it would otherwise be sliced or joined to a path as is).
+    pub fn rel_path(&self) -> Option<String> {
+        is_sha1(&self.hash).then(|| format!("{}/{}", &self.hash[..2], self.hash))
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn asset_paths_need_a_real_sha1() {
+        let ok = AssetObject { hash: "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3".into(), size: 1 };
+        assert_eq!(ok.rel_path().as_deref(), Some("a9/a94a8fe5ccb19ba61c4c0873d391e987982fbbd3"));
+        for bad in ["", "ab", "../../../../etc/passwd/aaaaaaaaaaaaaaaaaaaaaaa", "é94a8fe5ccb19ba61c4c0873d391e987982fbbd"] {
+            assert!(AssetObject { hash: bad.into(), size: 1 }.rel_path().is_none(), "{bad:?}");
+        }
+    }
 
     const WIN: Env = Env { os: "windows", arch: "x86_64" };
     const LIN: Env = Env { os: "linux", arch: "x86_64" };

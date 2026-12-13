@@ -39,13 +39,13 @@ public abstract class SplashManagerMixin {
     @Unique
     private static List<String> getMeteorSplashes() {
         return List.of(
-            "Ember Client!",
-            "§6Ignite your gameplay!",
-            "Modern utility mod.",
-            "§cEmber §6Client",
-            "§4Burning bright!",
-            "§6Fire and flames!",
-            "§cEmber §fon top!"
+            "Skidded Client!",
+            "§dSkid responsibly.",
+            "Multi-version utility client.",
+            "§5Skidded §dClient",
+            "§bSix versions, one client.",
+            "§dNow with a native launcher!",
+            "§5Skidded §fon top!"
         );
     }
 

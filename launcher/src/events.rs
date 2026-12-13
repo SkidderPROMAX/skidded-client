@@ -18,9 +18,9 @@ pub enum InstanceState {
 impl InstanceState {
     pub fn label(self) -> &'static str {
         match self {
-            InstanceState::Absent => "absent",
-            InstanceState::Partial => "partial",
-            InstanceState::Ready => "ready",
+            InstanceState::Absent => "Not installed",
+            InstanceState::Partial => "Incomplete",
+            InstanceState::Ready => "Installed",
         }
     }
 }
@@ -62,6 +62,12 @@ pub enum Event {
     Launched {
         version: String,
         pid: u32,
+        log: PathBuf,
+    },
+    /// A game started by this launcher ended. `code` is `None` when it was killed without an exit code.
+    Exited {
+        version: String,
+        code: Option<i32>,
         log: PathBuf,
     },
     Failed {

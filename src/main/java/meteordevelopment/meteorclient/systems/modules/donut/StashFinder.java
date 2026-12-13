@@ -16,6 +16,7 @@ import meteordevelopment.meteorclient.utils.render.color.SettingColor;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.dimension.DimensionType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -84,6 +85,7 @@ public class StashFinder extends Module {
     /** One entry per stash; a nearby chest group counts as the same stash. */
     private final List<BlockPos> foundStashes = new ArrayList<>();
     private int timer;
+    private DimensionType lastDimension;
 
     public StashFinder() {
         super(Categories.Donut, "stash-finder", "Finds potential stashes on Donut SMP.");
@@ -93,6 +95,7 @@ public class StashFinder extends Module {
     public void onActivate() {
         foundStashes.clear();
         timer = 0;
+        lastDimension = mc.level == null ? null : mc.level.dimensionType();
 
         for (FindsStorage.Find find : FindsStorage.get(FindsStorage.context(), FIND_TYPE)) {
             foundStashes.add(new BlockPos(find.x, find.y, find.z));
@@ -107,6 +110,8 @@ public class StashFinder extends Module {
     @EventHandler
     private void onTick(TickEvent.Post event) {
         if (mc.player == null || mc.level == null) return;
+        // Saved stashes are per dimension; reload them after a portal or respawn.
+        if (mc.level.dimensionType() != lastDimension) onActivate();
 
         // A cube of up to 65 blocks is a lot of lookups; once a second is plenty for finding stashes.
         if (++timer < 20) return;

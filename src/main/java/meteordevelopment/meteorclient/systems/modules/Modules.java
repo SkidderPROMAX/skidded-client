@@ -355,7 +355,10 @@ public class Modules extends System<Modules> {
         ListTag modulesTag = tag.getListOrEmpty("modules");
         for (Tag moduleTagI : modulesTag) {
             CompoundTag moduleTag = (CompoundTag) moduleTagI;
-            Module module = get(moduleTag.getStringOr("name", ""));
+            String name = moduleTag.getStringOr("name", "");
+            // Renamed in the Skidded rebrand: settings saved under the old name still load.
+            if (name.equals("ember-settings")) name = "client-settings";
+            Module module = get(name);
             if (module != null) module.fromTag(moduleTag);
         }
 

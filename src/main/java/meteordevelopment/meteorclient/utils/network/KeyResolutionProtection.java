@@ -190,7 +190,8 @@ public final class KeyResolutionProtection {
                         mergeLang(namespace.resolve("lang/en_us.json"), values);
                         if (!selected.equals("en_us")) mergeLang(namespace.resolve("lang/" + selected + ".json"), values);
                     }
-                } catch (Exception ignored) {
+                } catch (Exception e) {
+                    MeteorClient.LOG.warn("Key resolution protection: could not list {}", assets, e);
                 }
             }
         }
@@ -209,7 +210,9 @@ public final class KeyResolutionProtection {
             for (Map.Entry<String, JsonElement> entry : root.getAsJsonObject().entrySet()) {
                 if (entry.getValue().isJsonPrimitive()) into.put(entry.getKey(), entry.getValue().getAsString());
             }
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            // That mod's keys stay unprotected, so say so rather than leak silently.
+            MeteorClient.LOG.warn("Key resolution protection: could not read {}", file, e);
         }
     }
 

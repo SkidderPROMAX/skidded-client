@@ -50,7 +50,8 @@ pub fn parse(text: &str) -> Result<ModsFile> {
 pub fn load(dirs: &Dirs) -> Result<ModsFile> {
     match std::fs::read_to_string(dirs.mods_override()) {
         Ok(text) => parse(&text),
-        Err(_) => parse(EMBEDDED),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => parse(EMBEDDED),
+        Err(e) => Err(Error::io(dirs.mods_override(), e)),
     }
 }
 

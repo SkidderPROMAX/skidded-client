@@ -23,7 +23,11 @@ public class CoordLogger extends Module {
         .build()
     );
 
-    private static final Pattern COORD_PATTERN = Pattern.compile("(-?\\d+)[,\\s]+(-?\\d+)[,\\s]+(-?\\d+)");
+    // At most 9 digits so Integer.parseInt can't overflow; the lookarounds stop matches inside longer numbers.
+    private static final Pattern COORD_PATTERN = Pattern.compile("(?<!\\d)(-?\\d{1,9})[,\\s]+(-?\\d{1,9})[,\\s]+(-?\\d{1,9})(?!\\d)");
+
+    /** Our own info() line goes through ReceiveMessageEvent too and contains the coords again. */
+    private boolean logging;
 
     public CoordLogger() {
         super(Categories.Donut, "coord-logger", "Logs coordinates mentioned in chat.");
@@ -31,6 +35,8 @@ public class CoordLogger extends Module {
 
     @EventHandler
     private void onMessage(ReceiveMessageEvent event) {
+        if (logging || !logToChat.get()) return;
+
         String msg = event.getMessage().getString();
         Matcher matcher = COORD_PATTERN.matcher(msg);
 
@@ -39,8 +45,11 @@ public class CoordLogger extends Module {
             int y = Integer.parseInt(matcher.group(2));
             int z = Integer.parseInt(matcher.group(3));
 
-            if (logToChat.get()) {
+            logging = true;
+            try {
                 info("Coords found: %d, %d, %d", x, y, z);
+            } finally {
+                logging = false;
             }
         }
     }

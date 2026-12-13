@@ -35,7 +35,7 @@ repositories {
     }
 }
 
-// Matrix.release("1.21.11") dans build-logic
+// Matrix.release("1.21.11") in build-logic
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 dependencies {

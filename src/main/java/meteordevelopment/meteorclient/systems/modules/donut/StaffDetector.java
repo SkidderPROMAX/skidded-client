@@ -1,5 +1,6 @@
 package meteordevelopment.meteorclient.systems.modules.donut;
 
+import meteordevelopment.meteorclient.events.game.GameLeftEvent;
 import meteordevelopment.meteorclient.events.world.TickEvent;
 import meteordevelopment.meteorclient.settings.*;
 import meteordevelopment.meteorclient.systems.hud.elements.EmberNotificationsHud;
@@ -66,7 +67,7 @@ public class StaffDetector extends Module {
 
     private final Setting<Boolean> notification = sgAlerts.add(new BoolSetting.Builder()
         .name("notification")
-        .description("Show alerts in the Ember notifications widget.")
+        .description("Show alerts in the client notifications widget.")
         .defaultValue(true)
         .build()
     );
@@ -94,6 +95,12 @@ public class StaffDetector extends Module {
         nearby.clear();
         primed = false;
         timer = 0;
+    }
+
+    // Without this, joining another server diffs against the old server's staff list.
+    @EventHandler
+    private void onGameLeft(GameLeftEvent event) {
+        onActivate();
     }
 
     @EventHandler

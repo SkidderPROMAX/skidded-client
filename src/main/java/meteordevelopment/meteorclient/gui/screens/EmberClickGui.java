@@ -1,5 +1,6 @@
 package meteordevelopment.meteorclient.gui.screens;
 
+import meteordevelopment.meteorclient.gui.GuiKeyEvents;
 import meteordevelopment.meteorclient.gui.GuiTheme;
 import meteordevelopment.meteorclient.gui.renderer.GuiRenderer;
 import meteordevelopment.meteorclient.gui.tabs.TabScreen;
@@ -13,6 +14,7 @@ import meteordevelopment.meteorclient.systems.hud.screens.HudElementScreen;
 import meteordevelopment.meteorclient.systems.modules.Category;
 import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.meteorclient.systems.modules.Modules;
+import meteordevelopment.meteorclient.utils.render.DisplayItemUtils;
 import meteordevelopment.meteorclient.utils.render.EmberAnim;
 import meteordevelopment.meteorclient.utils.render.RenderUtils;
 import meteordevelopment.meteorclient.utils.render.color.Color;
@@ -121,7 +123,7 @@ public class EmberClickGui extends TabScreen {
             Panel cp = new Panel();
             cp.name = "Client";
             cp.isClient = true;
-            cp.icon = new ItemStack(Items.ENDER_EYE);
+            cp.icon = DisplayItemUtils.toStack(Items.ENDER_EYE);
             List<ClientEntry> entries = new ArrayList<>();
             String[] wanted = {"ember-top-bar", "spotify", "ember-module-list", "ember-notifications"};
             for (String wName : wanted) {
@@ -174,7 +176,7 @@ public class EmberClickGui extends TabScreen {
             Panel tp = new Panel();
             tp.name = "Theme";
             tp.isTheme = true;
-            tp.icon = new ItemStack(Items.PAINTING);
+            tp.icon = DisplayItemUtils.toStack(Items.PAINTING);
 
             double[] s = saved.get("Theme");
             if (s != null) {
@@ -203,6 +205,8 @@ public class EmberClickGui extends TabScreen {
     protected void onRenderBefore(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         syncPalette();
         frameDt = clock.tick();
+        // Typed keys go to the text field, not to keybinds (the GUI key would close the screen), as WTextBox does.
+        if (searchFocused || popup.isTyping()) GuiKeyEvents.canUseKeys = false;
 
         // Panels ignore the mouse while the popup is up, so nothing behind it lights up.
         boolean popupUp = popup.isVisible();
@@ -257,16 +261,6 @@ public class EmberClickGui extends TabScreen {
         }
         drawSearchText(graphics);
         drawConfigButtonText(graphics);
-
-        // Temporary A/B marker: text drawn from this screen's own working text pass while a
-        // popup is open. If this shows and the popup's labels do not, the popup's own flush
-        // is at fault rather than its coordinates. Remove once the cause is known.
-        if (popup.isVisible()) {
-            theme.textRenderer().begin(graphics, theme.scale(0.95));
-            theme.textRenderer().render("POPUP TEXT TEST", 20, getWindowHeight() - 150,
-                new Color(255, 90, 90, 255), false);
-            theme.textRenderer().end();
-        }
 
         popup.render(graphics, mouseX, mouseY, delta);
     }

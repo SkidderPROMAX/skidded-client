@@ -218,7 +218,7 @@ public class BaritonePathManager implements IPathManager {
 
         @Override
         public String displayName0() {
-            return "Ember Client";
+            return "Skidded Client";
         }
     }
 }

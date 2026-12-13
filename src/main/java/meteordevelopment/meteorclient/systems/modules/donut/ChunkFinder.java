@@ -84,6 +84,8 @@ public class ChunkFinder extends Module {
     });
 
     private DimensionType lastDimension;
+    /** Bumped on every reset so scans queued before it (e.g. from the previous dimension) are thrown away. */
+    private volatile int generation;
 
     public ChunkFinder() {
         super(Categories.Donut, "chunk-finder", "Highlights new and previously visited chunks.");
@@ -91,6 +93,7 @@ public class ChunkFinder extends Module {
 
     @Override
     public void onActivate() {
+        generation++;
         synchronized (newSet) {
             newSet.clear();
             oldSet.clear();
@@ -105,6 +108,7 @@ public class ChunkFinder extends Module {
 
     @Override
     public void onDeactivate() {
+        generation++;
         synchronized (newSet) {
             newSet.clear();
             oldSet.clear();
@@ -140,13 +144,16 @@ public class ChunkFinder extends Module {
     }
 
     private void queueScan(LevelChunk chunk) {
-        worker.submit(() -> {
-            if (!isActive()) return;
+        int gen = generation;
+
+        // execute, not submit: a failing scan must reach the log instead of vanishing into an unread Future.
+        worker.execute(() -> {
+            if (!isActive() || gen != generation) return;
             if (!hasFlowingLiquid(chunk)) return;
 
             long key = chunk.getPos().pack();
             synchronized (newSet) {
-                if (!newSet.contains(key)) oldSet.add(key);
+                if (gen == generation && !newSet.contains(key)) oldSet.add(key);
             }
         });
     }

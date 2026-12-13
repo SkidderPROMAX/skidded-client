@@ -139,6 +139,8 @@ public final class Setting<T> {
 
             @Override
             public Double normalize(Double v) {
+                // NaN has no place within the bounds: Math.max/min would let it through
+                if (v.isNaN()) throw new IllegalArgumentException("NaN value for " + key);
                 return Double.valueOf(Math.max(min, Math.min(max, v.doubleValue())));
             }
         });

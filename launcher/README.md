@@ -5,11 +5,12 @@ Native launcher for Skidded Client, written in Rust (egui through eframe, tokio,
 ## What it does
 
 - Version selector limited to the supported matrix (26.2, 1.21.11, 1.20.4, 1.16.5, 1.16.1, 1.8.9), showing the render engine and the expected JDK of each.
-- Offline accounts (name and a stable UUID, the one an offline-mode server computes; no password, no token).
+- Offline players (name and a stable UUID, the one an offline-mode server computes; no password, no token). A corrupt `accounts.json` or `settings.json` is kept as `<name>.corrupt` instead of being overwritten.
 - One isolated instance per version under the launcher data folder: vanilla client from the Mojang manifest (SHA-1 checked), libraries, assets and natives, plus the loader profile (Fabric for modern versions, Ornithe for 1.8.9).
 - Mods copied into the instance `game/mods` folder: the client jar of the version, the Fabric API (when one exists for that version) and the optimization mods, read from `compat/mods.json` (single source, hashed). Game jars are never modified.
 - Java: a local runtime of the exact major is reused; otherwise a Temurin JRE comes from the Adoptium API and is cached. Majors: 8 for 1.8.9 and 1.16.x, 17 for 1.20.4, 21 for 1.21.11, 25 for 26.2 (the Mojang profile wins if it disagrees).
-- Per-file progress with bytes and rate, cancel, per-instance state (absent, partial, ready), Play disabled until the instance is ready, readable error dialog, scrolling log panel.
+- One main button per version: Install (not installed), Repair (incomplete), Play (installed), plus Check files and Cancel. Per-file progress with bytes and rate, instance state (Not installed, Incomplete, Installed, Running), a filterable log (All, Warnings, Errors) with Copy and Open folder, and an error dialog. Settings are saved as soon as they change.
+- The started game is watched: Play stays disabled while it runs, and an exit with an error code opens a dialog that names the game log.
 - No telemetry. The only network calls are the ones an install needs: Mojang, the loader metadata service, Adoptium, the Mojang asset and library hosts, and the CDN URLs listed in `compat/mods.json`.
 
 ## Where things are
@@ -40,7 +41,7 @@ The client jar is taken, in this order, from `client-jars/<version>/`, from the 
 
 ```
 cargo build --release          # target/release/skidded-launcher(.exe), LTO and stripped
-cargo test                     # 26 unit tests: download resume and hashes, rules, profile merge, launch command, accounts, JRE unpack
+cargo test                     # 37 unit tests: download resume and hashes, rules, profile merge, launch command, accounts, settings, engine guards, JRE unpack, fonts
 cargo fmt --check
 cargo clippy --all-targets -- -D warnings
 

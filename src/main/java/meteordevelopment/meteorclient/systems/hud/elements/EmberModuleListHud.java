@@ -11,7 +11,7 @@ import meteordevelopment.meteorclient.utils.render.color.EmberPalette;
 import java.util.*;
 
 public class EmberModuleListHud extends HudElement {
-    public static final HudElementInfo<EmberModuleListHud> INFO = new HudElementInfo<>(Hud.GROUP, "ember-module-list", "Your active modules, styled to match Ember.", EmberModuleListHud::new);
+    public static final HudElementInfo<EmberModuleListHud> INFO = new HudElementInfo<>(Hud.GROUP, "ember-module-list", "Your active modules, styled to match the client.", EmberModuleListHud::new);
 
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
 

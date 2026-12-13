@@ -251,7 +251,7 @@ def read_uri(uri, base):
     if uri.startswith("data:"):
         return base64.b64decode(uri.split(",", 1)[1])
     path = os.path.normpath(os.path.join(base, uri))
-    if not path.startswith(base):   # a uri does not leave the file's folder
+    if os.path.commonpath([path, base]) != base:   # a uri does not leave the file's folder (a sibling "<base>2" shares the prefix)
         raise ConvertError("uri outside the folder: " + uri)
     with open(path, "rb") as f:
         return f.read()
@@ -729,7 +729,8 @@ def main(argv=None):
         if unmapped:
             print("rig bones without a source (not animated): " + ", ".join(unmapped))
         return 0
-    except (ConvertError, OSError, ValueError, KeyError, subprocess.SubprocessError) as e:
+    # IndexError, TypeError, struct.error: a malformed file (index out of range, wrong JSON type, short buffer), not a crash
+    except (ConvertError, OSError, ValueError, KeyError, IndexError, TypeError, struct.error, subprocess.SubprocessError) as e:
         print("error: %s" % e, file=sys.stderr)
         return 1
 

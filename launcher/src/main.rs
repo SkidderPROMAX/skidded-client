@@ -66,9 +66,14 @@ fn headless(dirs: &Dirs, version: Option<&str>, play_as: Option<&str>) -> eframe
         Err(e) => return fatal(&e.to_string()),
     };
     let settings = Settings::load(dirs);
-    match play_as {
+    let accepted = match play_as {
         None => engine.install(version, settings),
-        Some(name) => engine.play(version, Account { name: name.to_string(), uuid: accounts::offline_uuid(name) }, settings),
+        Some(name) if accounts::valid_name(name) => engine.play(version, Account { name: name.to_string(), uuid: accounts::offline_uuid(name) }, settings),
+        Some(name) => return fatal(&format!("invalid player name {name:?}: 3 to 16 letters, digits or _")),
+    };
+    // A refused job sends no event: waiting for one would hang forever.
+    if let Err(e) = accepted {
+        return fatal(&e.to_string());
     }
     let mut next_pct = 0u64;
     while let Some(ev) = rx.blocking_recv() {

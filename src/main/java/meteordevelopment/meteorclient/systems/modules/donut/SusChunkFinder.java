@@ -227,6 +227,8 @@ public class SusChunkFinder extends Module {
     private DimensionType lastDimension;
     private FindsStorage.Context context = new FindsStorage.Context("", "");
     private int rescanTimer;
+    /** Bumped on every reset so scans queued before it (e.g. from the previous dimension) are thrown away. */
+    private volatile int generation;
 
     public SusChunkFinder() {
         super(Categories.Donut, "sus-chunk-finder", "Highlights chunks showing signs of player activity.");
@@ -257,6 +259,7 @@ public class SusChunkFinder extends Module {
     }
 
     private void clear() {
+        generation++;
         synchronized (flagged) {
             flagged.clear();
             saved.clear();
@@ -313,15 +316,18 @@ public class SusChunkFinder extends Module {
 
     private void queueScan(LevelChunk chunk) {
         FindsStorage.Context ctx = context;
+        int gen = generation;
 
-        worker.submit(() -> {
-            if (!isActive()) return;
+        // execute, not submit: a failing scan must reach the log instead of vanishing into an unread Future.
+        worker.execute(() -> {
+            if (!isActive() || gen != generation) return;
 
             String reason = scan(chunk);
             long key = chunk.getPos().pack();
 
             boolean isNewFind;
             synchronized (flagged) {
+                if (gen != generation) return;
                 if (reason == null) {
                     flagged.remove(key);
                     return;

@@ -27,6 +27,7 @@ $ev = Join-Path $root "platform\build\smoke\$tag"
 $log = Join-Path $ev "gradle.log"
 New-Item -ItemType Directory -Force $ev | Out-Null
 Remove-Item $log, "$log.err", (Join-Path $ev "*") -Recurse -ErrorAction SilentlyContinue
+$started = Get-Date
 
 if (-not ('SmokeProc' -as [type])) {
     # C# 5 (Add-Type of Windows PowerShell 5.1): no =>, ?. or interpolation
@@ -49,15 +50,20 @@ public sealed class SmokeProc : IDisposable {
     [DllImport("kernel32.dll")] static extern uint WaitForSingleObject(IntPtr h, uint ms);
     [DllImport("kernel32.dll")] static extern bool GetExitCodeProcess(IntPtr h, out uint code);
     [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+    [DllImport("kernel32.dll")] static extern bool TerminateProcess(IntPtr h, uint code);
 
     IntPtr desktop, job, process;
+
+    // Releases what is already open (desktop, Job) before reporting a Win32 failure.
+    Win32Exception Fail() { int e = Marshal.GetLastWin32Error(); Dispose(); return new Win32Exception(e); }
 
     // The process is born suspended, joins the Job, then starts: no child escapes it.
     public static SmokeProc Start(string commandLine, string workDir, string desktopName) {
         SmokeProc r = new SmokeProc();
         r.desktop = CreateDesktopW(desktopName, IntPtr.Zero, IntPtr.Zero, 0, 0x10000000, IntPtr.Zero);
-        if (r.desktop == IntPtr.Zero) throw new Win32Exception();
+        if (r.desktop == IntPtr.Zero) throw r.Fail();
         r.job = CreateJobObjectW(IntPtr.Zero, null);
+        if (r.job == IntPtr.Zero) throw r.Fail();
         JOB_EXT ext = new JOB_EXT();
         ext.Basic.LimitFlags = 0x2000; // JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
         int len = Marshal.SizeOf(typeof(JOB_EXT));
@@ -65,14 +71,16 @@ public sealed class SmokeProc : IDisposable {
         Marshal.StructureToPtr(ext, buf, false);
         bool ok = SetInformationJobObject(r.job, 9, buf, len);
         Marshal.FreeHGlobal(buf);
-        if (!ok) throw new Win32Exception();
+        if (!ok) throw r.Fail();
         STARTUPINFO si = new STARTUPINFO();
         si.cb = Marshal.SizeOf(typeof(STARTUPINFO));
         si.lpDesktop = "WinSta0\\" + desktopName;
         PROCESS_INFORMATION pi;
         // 0x4 CREATE_SUSPENDED, 0x08000000 CREATE_NO_WINDOW
-        if (!CreateProcessW(null, new StringBuilder(commandLine), IntPtr.Zero, IntPtr.Zero, false, 0x4 | 0x08000000, IntPtr.Zero, workDir, ref si, out pi)) throw new Win32Exception();
-        if (!AssignProcessToJobObject(r.job, pi.hProcess)) throw new Win32Exception();
+        if (!CreateProcessW(null, new StringBuilder(commandLine), IntPtr.Zero, IntPtr.Zero, false, 0x4 | 0x08000000, IntPtr.Zero, workDir, ref si, out pi)) throw r.Fail();
+        r.process = pi.hProcess;
+        // outside the Job, the suspended process would outlive the script: kill it
+        if (!AssignProcessToJobObject(r.job, pi.hProcess)) { Win32Exception ex = new Win32Exception(Marshal.GetLastWin32Error()); TerminateProcess(pi.hProcess, 1); CloseHandle(pi.hThread); r.Dispose(); throw ex; }
         ResumeThread(pi.hThread);
         CloseHandle(pi.hThread);
         r.process = pi.hProcess;
@@ -96,10 +104,10 @@ $gradlew = Join-Path $root "gradlew.bat"
 $gradleArgs = "-p platform :${Version}:runClient -Pskidded.smoke --console=plain --no-daemon"
 if ($ExtraMods) { $gradleArgs += " -Pskidded.extraMods=$ExtraMods" }
 $cmdLine = "`"$env:ComSpec`" /d /s /c `"`"$gradlew`" $gradleArgs > `"$log`" 2> `"$log.err`"`""
-$proc = [SmokeProc]::Start($cmdLine, $root, "skidded-smoke-$PID")
-
+$proc = $null; $verdict = $null; $renderLine = $null
 try {
-    $deadline = (Get-Date).AddSeconds($TimeoutSec); $verdict = $null; $renderLine = $null
+    $proc = [SmokeProc]::Start($cmdLine, $root, "skidded-smoke-$PID")
+    $deadline = (Get-Date).AddSeconds($TimeoutSec)
     while (-not $proc.WaitExit(3000)) {
         $txt = Get-Content $log -Raw -ErrorAction SilentlyContinue
         if ($txt -match "Minecraft has crashed|A mod crashed on startup|---- Minecraft Crash Report ----") { $verdict = 1; Start-Sleep -Seconds 4; break }
@@ -118,12 +126,18 @@ try {
         if ($mx.Success -and $mc.Success -and $mi.Success -and $md.Success) { Set-Content (Join-Path $ev "modules.txt") @($mx.Groups[1].Value, $mc.Groups[1].Value, $mi.Groups[1].Value, $md.Groups[1].Value) -Encoding ascii }
         $verdict = $(if ($proc.ExitCode -eq 0 -and $reached -and $m.Success -and $mx.Success -and $mc.Success -and $mi.Success -and $md.Success) { 0 } else { 1 })
     }
+} catch {
+    # start failure (desktop, Job, process) or a broken step: red with the reason, never a missing verdict
+    $verdict = 1
+    "smoke-matrix error: $($_.Exception.Message)" | Set-Content (Join-Path $ev "error.txt") -Encoding ascii
+    Write-Warning "smoke-matrix error: $($_.Exception.Message)"
 } finally {
-    $proc.Dispose()
+    if ($null -ne $proc) { $proc.Dispose() }
 }
 
 $run = Join-Path $root "platform\versions\$Version\run"
-Copy-Item (Join-Path $run "logs\latest.log") $ev -ErrorAction SilentlyContinue
-Copy-Item (Join-Path $run "crash-reports\*") $ev -ErrorAction SilentlyContinue
+# only what this run wrote: the run folder keeps the crash reports of earlier runs
+Get-ChildItem (Join-Path $run "logs\latest.log"), (Join-Path $run "crash-reports\*") -File -ErrorAction SilentlyContinue |
+    Where-Object { $_.LastWriteTime -ge $started } | Copy-Item -Destination $ev -ErrorAction SilentlyContinue
 "verdict=$verdict (0 green, 1 red, 2 timeout) : $Version : render $renderLine : $(if (Test-Path (Join-Path $ev 'modules.txt')) { 'mixins+modules ok' } else { 'mixins/modules missing' }) : $ev" | Tee-Object -FilePath (Join-Path $ev "verdict.txt")
 exit $verdict

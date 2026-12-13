@@ -10,7 +10,8 @@ $root = Split-Path -Parent $PSScriptRoot
 $ev = Join-Path $root "build\smoke\$Name"
 $log = Join-Path $ev "gradle.log"
 New-Item -ItemType Directory -Force $ev | Out-Null
-Remove-Item $log, "$log.err" -ErrorAction SilentlyContinue
+Remove-Item (Join-Path $ev "*") -Recurse -ErrorAction SilentlyContinue   # no evidence left over from an earlier run
+$started = Get-Date
 
 $gradleArgs = @("runClientGameTest", "--no-daemon")
 if ($SodiumVersion) { $gradleArgs += "-Psmoke.sodium=$SodiumVersion" } elseif ($Sodium) { $gradleArgs += "-Psmoke.sodium" }
@@ -35,8 +36,8 @@ if ($null -ne $verdict) { Stop-Tree $p.Id }
 else { $p.WaitForExit(); $verdict = $(if ($p.ExitCode -eq 0) { 0 } else { 1 }) }
 
 $run = Join-Path $root "build\run\clientGameTest"
-Copy-Item (Join-Path $run "logs\latest.log") $ev -ErrorAction SilentlyContinue
-Copy-Item (Join-Path $run "screenshots\*.png") $ev -ErrorAction SilentlyContinue
-Copy-Item (Join-Path $run "crash-reports\*") $ev -ErrorAction SilentlyContinue
+# only what this run wrote: the run folder keeps screenshots and crash reports of earlier runs
+Get-ChildItem (Join-Path $run "logs\latest.log"), (Join-Path $run "screenshots\*.png"), (Join-Path $run "crash-reports\*") -File -ErrorAction SilentlyContinue |
+    Where-Object { $_.LastWriteTime -ge $started } | Copy-Item -Destination $ev -ErrorAction SilentlyContinue
 "verdict=$verdict (0 green, 1 red, 2 timeout) : $ev" | Tee-Object -FilePath (Join-Path $ev "verdict.txt")
 exit $verdict

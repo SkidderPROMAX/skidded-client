@@ -30,8 +30,6 @@ import meteordevelopment.meteorclient.utils.misc.Version;
 import meteordevelopment.meteorclient.utils.misc.input.KeyAction;
 import meteordevelopment.meteorclient.utils.misc.input.KeyBinds;
 import meteordevelopment.meteorclient.utils.network.OnlinePlayers;
-import meteordevelopment.meteorclient.mixin.KeyMappingAccessor;
-import com.mojang.blaze3d.platform.InputConstants;
 import meteordevelopment.orbit.EventBus;
 import meteordevelopment.orbit.EventHandler;
 import meteordevelopment.orbit.EventPriority;
@@ -159,9 +157,20 @@ public class MeteorClient implements ClientModInitializer {
         if (mc.gui.screen() == null && mc.gui.overlay() == null && KeyBinds.OPEN_COMMANDS.consumeClick()) {
             mc.gui.setScreen(new ChatScreen(Config.get().prefix.get(), true));
         }
+    }
 
-        // Check GUI keybind every tick
-        if (KeyBinds.OPEN_GUI.consumeClick()) {
+    // Through Meteor's input events, not KeyMapping.consumeClick(): vanilla only clicks key mappings when no screen
+    // is open, so the GUI could not be opened from the title screen nor closed with its own key.
+    @EventHandler
+    private void onKey(KeyInputEvent event) {
+        if (event.action == KeyAction.Press && KeyBinds.OPEN_GUI.matches(event.input)) {
+            toggleGui();
+        }
+    }
+
+    @EventHandler
+    private void onMouseClick(MouseClickEvent event) {
+        if (event.action == KeyAction.Press && KeyBinds.OPEN_GUI.matchesMouse(event.click)) {
             toggleGui();
         }
     }

@@ -22,7 +22,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 public class EmberNotificationsHud extends HudElement {
-    public static final HudElementInfo<EmberNotificationsHud> INFO = new HudElementInfo<>(Hud.GROUP, "ember-notifications", "Themed pop-ups for module toggles and Ember alerts.", EmberNotificationsHud::new);
+    public static final HudElementInfo<EmberNotificationsHud> INFO = new HudElementInfo<>(Hud.GROUP, "ember-notifications", "Themed pop-ups for module toggles and client alerts.", EmberNotificationsHud::new);
 
     public static final Color GOOD = new Color(93, 217, 127, 255);
     public static final Color BAD = new Color(222, 86, 86, 255);
@@ -79,6 +79,13 @@ public class EmberNotificationsHud extends HudElement {
 
     public EmberNotificationsHud() {
         super(INFO);
+    }
+
+    @Override
+    public void toggle() {
+        super.toggle();
+        // Not rendered while off: forget the old snapshot so re-enabling doesn't replay every toggle since.
+        lastActive = null;
     }
 
     /** Shows a notification. Safe to call from any thread. */

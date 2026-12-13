@@ -79,7 +79,8 @@ fn verify(inst: &Instance) -> std::result::Result<(), String> {
     let index_text = std::fs::read(asset_index_path(inst, &index_ref.id)).map_err(|_| "missing asset index".to_string())?;
     let index: AssetIndex = serde_json::from_slice(&index_text).map_err(|e| e.to_string())?;
     for o in index.objects.values() {
-        if !file_ok(&inst.assets().join("objects").join(o.rel_path()), Some(o.size)) {
+        let rel = o.rel_path().ok_or_else(|| format!("invalid asset hash {:?}", o.hash))?;
+        if !file_ok(&inst.assets().join("objects").join(rel), Some(o.size)) {
             return Err(format!("missing asset {}", o.hash));
         }
     }
@@ -219,14 +220,10 @@ pub async fn install(ctx: &InstallCtx) -> Result<()> {
             log.file.id.clone(),
         ));
     }
-    for o in index.objects.values() {
+    for (name, o) in &index.objects {
+        let rel = o.rel_path().ok_or_else(|| Error::msg(format!("the asset index gives {name} an invalid hash {:?}", o.hash)))?;
         bytes += o.size;
-        jobs.push(job(
-            format!("{ASSET_BASE}{}", o.rel_path()),
-            inst.assets().join("objects").join(o.rel_path()),
-            Expect::sha1(&o.hash, Some(o.size)),
-            o.hash[..8].to_string() + "...  asset",
-        ));
+        jobs.push(job(format!("{ASSET_BASE}{rel}"), inst.assets().join("objects").join(&rel), Expect::sha1(&o.hash, Some(o.size)), format!("asset {name}")));
     }
     rep.phase(t.id, format!("Downloading {} files (libraries, client, {} assets)", jobs.len(), index.objects.len()));
     f.plan(bytes, jobs.len() as u32);
@@ -248,19 +245,26 @@ pub async fn install(ctx: &InstallCtx) -> Result<()> {
     f.plan(mod_bytes, wanted.len() as u32);
     f.run_all(wanted.iter().map(|m| mods::job(&inst, m)).collect()).await?;
     // Remove only what an earlier install of this launcher placed and the current list no longer wants.
-    for stale in old_marker.iter().flat_map(|m| m.managed_mods.iter()).filter(|n| !managed.contains(n) && !n.starts_with("skidded-client-")) {
-        let _ = tokio::fs::remove_file(inst.mods().join(stale)).await;
-    }
     let jar_name = format!("skidded-client-{}.jar", t.id);
-    for old in old_marker.iter().flat_map(|m| m.managed_mods.iter()).filter(|n| n.starts_with("skidded-client-") && **n != jar_name) {
-        let _ = tokio::fs::remove_file(inst.mods().join(old)).await;
+    for stale in old_marker.iter().flat_map(|m| m.managed_mods.iter()).filter(|n| !managed.contains(n) && **n != jar_name) {
+        remove_managed(&inst.mods(), stale).await?;
     }
     let dest = inst.mods().join(&jar_name);
     if let Some(jar) = find_client_jar(&ctx.dirs, t) {
         // A local jar (data folder or checkout build) wins over the published one: it is what a developer wants to run.
         let tmp = dest.with_extension("jar.part");
-        tokio::fs::copy(&jar, &tmp).await.map_err(|e| Error::io(&jar, e))?;
-        tokio::fs::rename(&tmp, &dest).await.map_err(|e| Error::io(&dest, e))?;
+        let copied = match tokio::fs::copy(&jar, &tmp).await {
+            Ok(_) => tokio::fs::rename(&tmp, &dest).await.map_err(|e| Error::io(&dest, e)),
+            Err(e) => Err(Error::io(&jar, e)),
+        };
+        if let Err(e) = copied {
+            if let Err(re) = tokio::fs::remove_file(&tmp).await {
+                if re.kind() != std::io::ErrorKind::NotFound {
+                    tracing::warn!("cannot remove {}: {re}", tmp.display());
+                }
+            }
+            return Err(e);
+        }
         tracing::info!("client jar {} copied to {}", jar.display(), dest.display());
     } else if let Some(entry) = mods::client_entry(&mods_file, t.id) {
         tracing::info!("no local client jar: downloading the published {}", entry.file);
@@ -282,6 +286,24 @@ pub async fn install(ctx: &InstallCtx) -> Result<()> {
     Ok(())
 }
 
+/// Removes a mod an earlier install placed. Only a bare file name inside `mods` is accepted: the name comes from the
+/// marker on disk. A file that is already gone is fine; one that cannot be removed would keep loading, so it fails.
+async fn remove_managed(mods: &Path, name: &str) -> Result<()> {
+    if name.is_empty() || name.contains(['/', '\\']) || name.starts_with('.') {
+        tracing::warn!("the instance marker names an odd mod file {name:?}: left alone");
+        return Ok(());
+    }
+    let path = mods.join(name);
+    match tokio::fs::remove_file(&path).await {
+        Ok(()) => {
+            tracing::info!("removed {name}, no longer part of this install");
+            Ok(())
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(Error::io(&path, e)),
+    }
+}
+
 /// Maven libraries without a published hash get their `.sha1` sidecar when the repository has one.
 async fn resolve_sidecars(f: &Fetcher, mut libs: Vec<Resolved>) -> Vec<Resolved> {
     for r in libs.iter_mut().filter(|r| r.sidecar_hash) {
@@ -289,7 +311,7 @@ async fn resolve_sidecars(f: &Fetcher, mut libs: Vec<Resolved>) -> Vec<Resolved>
             Ok(b) => {
                 let text = String::from_utf8_lossy(&b);
                 let hash = text.split_whitespace().next().unwrap_or("");
-                if hash.len() == 40 && hash.chars().all(|c| c.is_ascii_hexdigit()) {
+                if crate::mojang::is_sha1(hash) {
                     r.expect_sha1 = Some(hash.to_ascii_lowercase());
                     r.sidecar_hash = false;
                 }
@@ -385,6 +407,20 @@ mod tests {
         extract_natives(&libs, &out, &[r]).unwrap();
         assert!(out.join("lwjgl.dll").is_file());
         assert!(!out.join("META-INF").exists() && !tmp.path().join("evil.dll").exists());
+    }
+
+    #[tokio::test]
+    async fn stale_mods_are_removed_only_inside_mods() {
+        let tmp = tempfile::tempdir().unwrap();
+        let mods = tmp.path().join("mods");
+        std::fs::create_dir_all(&mods).unwrap();
+        std::fs::write(mods.join("old.jar"), "x").unwrap();
+        std::fs::write(tmp.path().join("outside.jar"), "x").unwrap();
+        remove_managed(&mods, "old.jar").await.unwrap();
+        remove_managed(&mods, "gone.jar").await.unwrap();
+        remove_managed(&mods, "../outside.jar").await.unwrap();
+        assert!(!mods.join("old.jar").exists());
+        assert!(tmp.path().join("outside.jar").exists());
     }
 
     #[test]

@@ -21,7 +21,7 @@ import java.util.List;
 import static meteordevelopment.meteorclient.MeteorClient.mc;
 
 public class EmberTopBarHud extends HudElement {
-    public static final HudElementInfo<EmberTopBarHud> INFO = new HudElementInfo<>(Hud.GROUP, "ember-top-bar", "Ember Client top bar: name, user, ping, fps, server.", EmberTopBarHud::new);
+    public static final HudElementInfo<EmberTopBarHud> INFO = new HudElementInfo<>(Hud.GROUP, "ember-top-bar", "Client top bar: name, user, ping, fps, server.", EmberTopBarHud::new);
 
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
 
@@ -146,7 +146,7 @@ public class EmberTopBarHud extends HudElement {
         List<String> parts = new ArrayList<>(5);
         List<Color> colors = new ArrayList<>(5);
 
-        parts.add("Ember");
+        parts.add("Skidded");
         colors.add(accent);
 
         if (showUser.get()) {

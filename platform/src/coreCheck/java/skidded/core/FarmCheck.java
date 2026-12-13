@@ -469,6 +469,19 @@ final class FarmCheck {
         away.inWorld = false;
         ticks(with(away, new AutoEat()), 5);
         check(away.actions.isEmpty(), "outside a game: nothing");
+
+        FakeHost left = new FakeHost("1.16.5");
+        left.player = me(0.5, 64, 0.5, 0, 10, 20, FakeHost.hotbar("bread"));
+        ModuleManager mleft = with(left, new AutoEat());
+        ticks(mleft, 2);
+        check(left.isDown(Key.USE), "it eats before leaving");
+        left.inWorld = false;
+        mleft.tick();
+        check(!left.isDown(Key.USE) && left.did("hold USE false"), "game left while eating: right-click is released");
+        left.inWorld = true;
+        food(left, 20);
+        ticks(mleft, 3);
+        check(left.count("hold USE false") == 1 && !left.isDown(Key.USE), "back in game, full: nothing more to release");
     }
 
     // --- AutoFish

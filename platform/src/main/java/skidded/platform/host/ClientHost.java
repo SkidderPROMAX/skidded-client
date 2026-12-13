@@ -271,12 +271,6 @@ public final class ClientHost implements Host {
                 living == null ? 0 : living.getHealth(), living == null ? 0 : living.hurtTime, baby, canBreed, shearable, e.getName().getString());
     }
 
-    // --- capabilities not wired yet
-
-    private static UnsupportedOperationException missing(Capability c) {
-        return new UnsupportedOperationException("capability not wired: " + c);
-    }
-
     // --- actions
 
     private static KeyMapping binding(Key key) {

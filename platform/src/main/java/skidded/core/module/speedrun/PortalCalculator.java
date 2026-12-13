@@ -55,6 +55,10 @@ public final class PortalCalculator extends Module {
                     print("usage : .portal [x z]");
                     return;
                 }
+                if (!Double.isFinite(x) || !Double.isFinite(z)) {   // parseDouble accepts "NaN" and "Infinity"
+                    print("usage : .portal [x z]");
+                    return;
+                }
             } else if (args.length == 0 && me != null) {
                 x = me.pos.x;
                 z = me.pos.z;

@@ -283,6 +283,10 @@ final class SpeedrunCheck {
         check(host.printed.get(0).equals("nether (100, -200) -> overworld (800, -1600)") && host.printed.get(1).contains("+-128 blocs"), host.printed.toString());
         m.command(".portal x z");
         check(last(host).startsWith("usage"), "invalid coordinates");
+        m.command(".portal NaN 5");
+        check(last(host).startsWith("usage"), "NaN coordinate: usage");
+        m.command(".portal 5 -Infinity");
+        check(last(host).startsWith("usage"), "infinite coordinate: usage");
         host.player = view(0, 70, 0, 0, 0, Vec3.ZERO, true, 20, Dimension.END);
         m.command(".portal");
         check(last(host).startsWith("a utiliser dans"), "in the End");

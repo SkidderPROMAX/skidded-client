@@ -127,13 +127,17 @@ public final class Cosmetics extends Module {
     /** Reads config.json (creates it with its defaults if missing); a rejected config leaves the previous one in place. */
     private void load(String why) {
         sinceCheck = 0;
+        try {   // the schema is documentation only: failing to write it must not block loading the config
+            writeIfDifferent(file.resolveSibling("config.schema.json"), Schema.v1().describe());
+        } catch (IOException e) {
+            say("config.schema.json non ecrit : " + e);
+        }
         String text;
         try {
-            Path schemaFile = file.resolveSibling("config.schema.json");
-            writeIfDifferent(schemaFile, Schema.v1().describe());
             if (!Files.exists(file)) Config.writeAtomic(file, CosmeticsConfig.defaultJson().getBytes(StandardCharsets.UTF_8));
             text = read();
         } catch (IOException e) {
+            remember();   // an unreadable file is retried only once it changes, like a rejected one
             say("config illisible : " + e);
             return;
         }

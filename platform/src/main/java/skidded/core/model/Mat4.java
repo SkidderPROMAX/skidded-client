@@ -136,7 +136,7 @@ public final class Mat4 {
 
     public static void normalize(float[] q, int o) {
         float len = (float) Math.sqrt(q[o] * q[o] + q[o + 1] * q[o + 1] + q[o + 2] * q[o + 2] + q[o + 3] * q[o + 3]);
-        if (len < 1e-12f) {
+        if (!(len >= 1e-12f && len < Float.POSITIVE_INFINITY)) {   // null, NaN or infinite: identity rather than a non-unit quaternion
             q[o] = q[o + 1] = q[o + 2] = 0f;
             q[o + 3] = 1f;
             return;

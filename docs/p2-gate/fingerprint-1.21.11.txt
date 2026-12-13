@@ -95,6 +95,7 @@
 7	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , net.minecraft.client.gui.screens.Screen
 1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , net.minecraft.client.gui.screens.inventory.BookViewScreen
 1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , net.minecraft.client.gui.screens.inventory.InventoryScreen
+1	compiler.err.cant.resolve.location.args|kindname.method, setScreen, , net.minecraft.client.gui.screens.options.controls.KeyBindsScreen
 1	compiler.err.cant.resolve.location.args|kindname.method, stbir_resize_uint8_linear, , java.nio.ByteBuffer,int,int,int,java.nio.ByteBuffer,int,int,int,int
 3	compiler.err.cant.resolve.location.args|kindname.method, toastManager, , 
 2	compiler.err.cant.resolve.location.args|kindname.method, transientMemory, , 

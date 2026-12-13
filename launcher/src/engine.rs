@@ -1,5 +1,6 @@
 //! The async engine: owns the tokio runtime, runs install and launch jobs off the UI thread, and reports through
-//! [`Reporter`]. One install at a time; `cancel` stops it through its `CancellationToken`.
+//! [`Reporter`]. One install at a time; `cancel` stops it through its `CancellationToken`. A started game is watched
+//! until it exits.
 
 use crate::accounts::Account;
 use crate::error::{Error, Result};
@@ -10,6 +11,10 @@ use crate::matrix;
 use crate::net::Fetcher;
 use crate::paths::Dirs;
 use crate::settings::Settings;
+use futures_util::FutureExt;
+use std::collections::HashSet;
+use std::panic::AssertUnwindSafe;
+use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use tokio::runtime::Runtime;
 use tokio_util::sync::CancellationToken;
@@ -20,6 +25,7 @@ pub struct Engine {
     dirs: Dirs,
     rep: Reporter,
     current: Arc<Mutex<Option<CancellationToken>>>,
+    running: Arc<Mutex<HashSet<String>>>,
 }
 
 impl Engine {
@@ -31,7 +37,7 @@ impl Engine {
             .thread_name("skidded-engine")
             .build()
             .map_err(|e| Error::msg(format!("cannot start the async runtime: {e}")))?;
-        Ok(Engine { rt, dirs, rep, current: Arc::new(Mutex::new(None)) })
+        Ok(Engine { rt, dirs, rep, current: Arc::new(Mutex::new(None)), running: Arc::new(Mutex::new(HashSet::new())) })
     }
 
     pub fn dirs(&self) -> &Dirs {
@@ -69,27 +75,43 @@ impl Engine {
         }
     }
 
-    /// Installs or repairs the instance of `version`. Ignored while another job runs.
-    pub fn install(&self, version: &str, settings: Settings) {
-        let Some(target) = matrix::find(version) else { return };
+    /// Versions whose game is starting or running: a second Play or an install on them is refused.
+    pub fn running(&self, version: &str) -> bool {
+        self.running.lock().map(|r| r.contains(version)).unwrap_or(false)
+    }
+
+    /// Installs or repairs the instance of `version`. Refused (with the reason) for an unknown version, while another
+    /// install runs, or while that version's game is running. Once accepted, exactly one `Finished` follows, even if
+    /// the install task panics.
+    pub fn install(&self, version: &str, settings: Settings) -> Result<()> {
+        let target = matrix::find(version).ok_or_else(|| Error::msg(format!("Minecraft {version} is not a supported version")))?;
+        if self.running(version) {
+            return Err(Error::msg(format!("Minecraft {version} is running: close the game before changing its files")));
+        }
         let token = CancellationToken::new();
         match self.current.lock() {
             Ok(mut c) if c.is_none() => *c = Some(token.clone()),
-            _ => return,
+            Ok(_) => return Err(Error::msg("another install is already running")),
+            Err(_) => return Err(Error::msg("the install state is unavailable after an internal error")),
         }
         let (dirs, rep, current) = (self.dirs.clone(), self.rep.clone(), self.current.clone());
         let span = tracing::info_span!("instance", instance = %version);
         self.rt.spawn(
             async move {
-                let result = match Fetcher::new(settings.concurrency, token, rep.clone()) {
-                    Ok(fetcher) => instance::install(&InstallCtx { dirs: dirs.clone(), target, settings, fetcher, rep: rep.clone() }).await,
-                    Err(e) => Err(e),
+                let job = async {
+                    let fetcher = Fetcher::new(settings.concurrency, token, rep.clone())?;
+                    instance::install(&InstallCtx { dirs: dirs.clone(), target, settings, fetcher, rep: rep.clone() }).await
+                };
+                let result = match AssertUnwindSafe(job).catch_unwind().await {
+                    Ok(r) => r,
+                    Err(panic) => Err(Error::msg(format!("internal error during the install: {}", panic_text(&*panic)))),
                 };
                 if let Err(e) = &result {
                     tracing::error!("install failed: {e}");
                 }
-                if let Ok(mut c) = current.lock() {
-                    *c = None;
+                match current.lock() {
+                    Ok(mut c) => *c = None,
+                    Err(poisoned) => *poisoned.into_inner() = None,
                 }
                 let v = target.id.to_string();
                 if let Ok(state) = tokio::task::spawn_blocking({
@@ -104,16 +126,31 @@ impl Engine {
             }
             .instrument(span),
         );
+        Ok(())
     }
 
-    /// Builds the command line and starts the game detached. Reports `Launched` or `Failed`.
-    pub fn play(&self, version: &str, account: Account, settings: Settings) {
-        let (dirs, rep, version) = (self.dirs.clone(), self.rep.clone(), version.to_string());
+    /// Builds the command line and starts the game detached. Reports `Launched` or `Failed`, then `Exited` when the
+    /// game ends. Refused while that version is already starting or running, or while an install runs.
+    pub fn play(&self, version: &str, account: Account, settings: Settings) -> Result<()> {
+        if matrix::find(version).is_none() {
+            return Err(Error::msg(format!("Minecraft {version} is not a supported version")));
+        }
+        if self.busy() {
+            return Err(Error::msg("an install is running: wait for it to finish"));
+        }
+        match self.running.lock() {
+            Ok(mut r) if !r.contains(version) => {
+                r.insert(version.to_string());
+            }
+            Ok(_) => return Err(Error::msg(format!("Minecraft {version} is already running"))),
+            Err(_) => return Err(Error::msg("the launch state is unavailable after an internal error")),
+        }
+        let (dirs, rep, version, running) = (self.dirs.clone(), self.rep.clone(), version.to_string(), self.running.clone());
         let span = tracing::info_span!("instance", instance = %version);
         self.rt.spawn(
             async move {
                 let v = version.clone();
-                let outcome = tokio::task::spawn_blocking(move || -> Result<(u32, std::path::PathBuf)> {
+                let started = tokio::task::spawn_blocking(move || -> Result<(std::process::Child, PathBuf)> {
                     let plan = launch::build(&dirs, &v, &account, &settings)?;
                     let log = dirs.instance(&v).game_log();
                     tracing::info!("starting {} with {} arguments, log {}", plan.java.display(), plan.args.len(), log.display());
@@ -122,15 +159,98 @@ impl Engine {
                 .await
                 .map_err(|e| Error::msg(format!("launch task failed: {e}")))
                 .and_then(|r| r);
-                match outcome {
-                    Ok((pid, log)) => rep.send(Event::Launched { version, pid, log }),
+                let (mut child, log) = match started {
+                    Ok(x) => x,
                     Err(e) => {
                         tracing::error!("launch failed: {e}");
+                        forget(&running, &version);
                         rep.send(Event::Failed { title: format!("Cannot start Minecraft {version}"), detail: e.to_string() });
+                        return;
                     }
+                };
+                rep.send(Event::Launched { version: version.clone(), pid: child.id(), log: log.clone() });
+                let code = tokio::task::spawn_blocking(move || child.wait()).await;
+                let code = match code {
+                    Ok(Ok(status)) => status.code(),
+                    Ok(Err(e)) => {
+                        tracing::warn!("cannot wait for the game process: {e}");
+                        None
+                    }
+                    Err(e) => {
+                        tracing::warn!("game watcher failed: {e}");
+                        None
+                    }
+                };
+                match code {
+                    Some(0) => tracing::info!("the game exited normally"),
+                    Some(c) => tracing::warn!("the game exited with code {c}, see {}", log.display()),
+                    None => tracing::warn!("the game ended without an exit code, see {}", log.display()),
                 }
+                forget(&running, &version);
+                rep.send(Event::Exited { version, code, log });
             }
             .instrument(span),
         );
+        Ok(())
+    }
+}
+
+fn forget(running: &Mutex<HashSet<String>>, version: &str) {
+    match running.lock() {
+        Ok(mut r) => r.remove(version),
+        Err(poisoned) => poisoned.into_inner().remove(version),
+    };
+}
+
+fn panic_text(panic: &(dyn std::any::Any + Send)) -> String {
+    panic.downcast_ref::<&str>().map(|s| s.to_string()).or_else(|| panic.downcast_ref::<String>().cloned()).unwrap_or_else(|| "unknown panic".into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn engine() -> (Engine, tokio::sync::mpsc::UnboundedReceiver<Event>, tempfile::TempDir) {
+        let tmp = tempfile::tempdir().unwrap();
+        let (rep, rx) = Reporter::silent();
+        (Engine::new(Dirs::at(tmp.path()), rep).unwrap(), rx, tmp)
+    }
+
+    #[test]
+    fn unknown_versions_are_refused_and_leave_the_engine_idle() {
+        let (e, _rx, _tmp) = engine();
+        assert!(e.install("1.12.2", Settings::default()).is_err());
+        assert!(!e.busy());
+        let acc = Account { name: "Steve_1".into(), uuid: crate::accounts::offline_uuid("Steve_1") };
+        assert!(e.play("1.12.2", acc, Settings::default()).is_err());
+        assert!(!e.running("1.12.2"));
+    }
+
+    #[test]
+    fn a_failed_launch_reports_and_frees_the_version() {
+        let (e, mut rx, _tmp) = engine();
+        let acc = Account { name: "Steve_1".into(), uuid: crate::accounts::offline_uuid("Steve_1") };
+        e.play("1.8.9", acc, Settings::default()).unwrap();
+        match rx.blocking_recv() {
+            Some(Event::Failed { detail, .. }) => assert!(detail.contains("not installed"), "{detail}"),
+            other => panic!("expected Failed, got {other:?}"),
+        }
+        assert!(!e.running("1.8.9"));
+    }
+
+    #[test]
+    fn a_running_version_refuses_play_and_install() {
+        let (e, _rx, _tmp) = engine();
+        e.running.lock().unwrap().insert("1.8.9".into());
+        let acc = Account { name: "Steve_1".into(), uuid: crate::accounts::offline_uuid("Steve_1") };
+        assert!(e.play("1.8.9", acc, Settings::default()).is_err());
+        assert!(e.install("1.8.9", Settings::default()).is_err());
+        assert!(!e.busy());
+    }
+
+    #[test]
+    fn panics_become_errors() {
+        let p: Box<dyn std::any::Any + Send> = Box::new("byte index 8 is out of bounds");
+        assert_eq!(panic_text(&*p), "byte index 8 is out of bounds");
     }
 }

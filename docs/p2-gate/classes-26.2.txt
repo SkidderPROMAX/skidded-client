@@ -186,6 +186,7 @@ meteordevelopment/meteorclient/gui/screens/EmberClientSettingsScreen$Hit.class
 meteordevelopment/meteorclient/gui/screens/EmberClientSettingsScreen$Label.class
 meteordevelopment/meteorclient/gui/screens/EmberClientSettingsScreen.class
 meteordevelopment/meteorclient/gui/screens/EmberConfigScreen.class
+meteordevelopment/meteorclient/gui/screens/EmberSettingsPopup$AnimKey.class
 meteordevelopment/meteorclient/gui/screens/EmberSettingsPopup$Hit.class
 meteordevelopment/meteorclient/gui/screens/EmberSettingsPopup$Kind.class
 meteordevelopment/meteorclient/gui/screens/EmberSettingsPopup$Row.class

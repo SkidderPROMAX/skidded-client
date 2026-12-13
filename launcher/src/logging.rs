@@ -101,7 +101,7 @@ impl<S: Subscriber + for<'a> LookupSpan<'a>> Layer<S> for RouterLayer {
             if ring.len() >= RING {
                 ring.pop_front();
             }
-            ring.push_back(format!("{:>5} {}{}", meta.level(), c.message, c.fields));
+            ring.push_back(format!("{} {}{}", meta.level(), c.message, c.fields));
         }
     }
 }

@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * Smoke test: launch, connection to a local dedicated server, opening the GUI in game through the keybind.
+ * Smoke test: launch, opening the GUI from the title screen, connection to a local dedicated server, opening the GUI in game through the keybind.
  * Run by `./gradlew runClientGameTest`, screenshots in run/screenshots.
  * Third-party mods at runtime: -Psmoke.sodium, -Psmoke.vfp, -Psmoke.baritone. Without them, none of the three is loaded.
  */
@@ -51,8 +51,8 @@ public class SmokeGameTest implements FabricClientGameTest {
         checkPathing();
         checkSodium();
 
-        // Known: opening EmberClickGui from the title screen crashes (ItemStack before components are bound,
-        // EmberClickGui.buildPanels). Defect inherited from Ember, outside the refactor scope: the GUI is tested in game.
+        // GUI from the title screen: its icons must not need item components, which are only bound in a world.
+        openAndCloseGui(context, "01a-gui-title");
 
         // No world with VFP: it intercepts Connection.setupCompression, which breaks the in-process dedicated server of
         // the gametest (via-encoder missing). No world with Baritone: its non-daemon thread pool is created when joining a

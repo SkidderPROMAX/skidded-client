@@ -55,7 +55,7 @@ public final class AutoEat extends Module {
     protected void tick() {
         PlayerView me = host().player();
         if (me == null) {
-            eating = false;
+            stop();   // releases right-click if it was forced: hold(USE) is game state that outlives the player
             return;
         }
         if (!eating) {

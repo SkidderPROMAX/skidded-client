@@ -75,7 +75,14 @@ public class AdvancedStashFinder extends Module {
             }
         }
 
-        if (storageCount >= minStorage.get() && center != null && foundStashes.add(center)) {
+        if (storageCount < minStorage.get() || center == null) return;
+
+        // The first block found shifts as you move, so anything close to a known stash is the same one.
+        for (BlockPos known : foundStashes) {
+            if (known.distSqr(center) <= 32 * 32) return;
+        }
+
+        if (foundStashes.add(center)) {
             info("Stash found! %d storage blocks at %d, %d, %d",
                 storageCount, center.getX(), center.getY(), center.getZ());
         }

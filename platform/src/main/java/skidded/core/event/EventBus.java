@@ -33,12 +33,10 @@ public final class EventBus {
 
     private static final class Entry {
         final int priority;
-        final long order;
         final Listener<Object> listener;
 
-        Entry(int priority, long order, Listener<Object> listener) {
+        Entry(int priority, Listener<Object> listener) {
             this.priority = priority;
-            this.order = order;
             this.listener = listener;
         }
     }
@@ -46,7 +44,6 @@ public final class EventBus {
     private static final Entry[] NONE = new Entry[0];
 
     private final ConcurrentHashMap<Class<?>, Entry[]> byType = new ConcurrentHashMap<Class<?>, Entry[]>();
-    private long nextOrder;
     private volatile ErrorHandler errors = new ErrorHandler() {
         @Override
         public void onError(Object event, Throwable error) {
@@ -64,7 +61,7 @@ public final class EventBus {
     }
 
     public synchronized <E> Subscription subscribe(final Class<E> type, int priority, Listener<? super E> listener) {
-        final Entry entry = new Entry(priority, nextOrder++, erase(listener));
+        final Entry entry = new Entry(priority, erase(listener));
         Entry[] old = byType.get(type);
         if (old == null) old = NONE;
         int at = old.length;

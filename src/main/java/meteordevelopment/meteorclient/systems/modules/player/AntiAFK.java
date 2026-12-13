@@ -135,8 +135,8 @@ public class AntiAFK extends Module {
         .name("messages")
         .description("The messages to choose from.")
         .defaultValue(
-            "Ember on top!",
-            "Ember Client!"
+            "Skidded on top!",
+            "Skidded Client!"
         )
         .visible(sendMessages::get)
         .build()

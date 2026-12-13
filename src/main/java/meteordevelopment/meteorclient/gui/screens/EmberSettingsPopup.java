@@ -64,6 +64,10 @@ public class EmberSettingsPopup {
         }
     }
 
+    /** Animation key; a string built from the row would embed the setting's current value and change as it is edited. */
+    private record AnimKey(Object owner, String part) {
+    }
+
     private record TextOp(String text, double x, double y, Color color, double scale, int align, double box) {
     }
 
@@ -77,6 +81,8 @@ public class EmberSettingsPopup {
     private double scroll;
     private double maxScroll;
     private double mx, my;
+    /** Panel bounds from the last frame, for closing on a click outside it. */
+    private double panelX, panelY, panelW, panelH;
 
     private final List<Hit> hits = new ArrayList<>();
     private final List<TextOp> texts = new ArrayList<>();
@@ -92,9 +98,6 @@ public class EmberSettingsPopup {
 
     private Keybind capturing;
     private Setting<?> capturingSetting;
-
-    private boolean diagnosed;
-    private int diagnosedScales;
 
     public EmberSettingsPopup(GuiTheme theme) {
         this.theme = theme;
@@ -116,8 +119,6 @@ public class EmberSettingsPopup {
     public void open(Target target) {
         this.target = target;
         closing = false;
-        diagnosed = false;
-        diagnosedScales = 0;
         openAnim = 0;
         scroll = 0;
         expandedColors.clear();
@@ -135,6 +136,11 @@ public class EmberSettingsPopup {
     /** True while the popup is on screen, including its closing animation. */
     public boolean isVisible() {
         return target != null;
+    }
+
+    /** True while a text field is being edited or a key is being captured. */
+    public boolean isTyping() {
+        return editing != null || capturing != null;
     }
 
     private Color accent() {
@@ -236,6 +242,10 @@ public class EmberSettingsPopup {
         double h = Math.min(getWindowHeight() - 80, HEADER_H + contentH + FOOTER_H + 8);
         double x = (getWindowWidth() - w) / 2;
         double y = (getWindowHeight() - h) / 2 + 14 * (1 - fade);
+        panelX = x;
+        panelY = y;
+        panelW = w;
+        panelH = h;
 
         double bodyTop = y + HEADER_H;
         double bodyBottom = y + h - FOOTER_H;
@@ -359,7 +369,7 @@ public class EmberSettingsPopup {
             case OTHER -> {
                 double bh = 28, by = cy - bh / 2;
                 boolean bHover = over(ctrlX, by, CTRL_W, bh);
-                float ba = anim(row + "btn", bHover, dt);
+                float ba = anim(new AnimKey(row, "btn"), bHover, dt);
                 r.roundedRect(ctrlX, by, CTRL_W, bh, 8, alpha(lerp(CONTROL_BG, CONTROL_HOVER, ba), fade));
                 text("Open editor", ctrlX + CTRL_W / 2, by + (bh - 9) / 2, alpha(accent(), fade), LABEL_SCALE, 2, 0);
                 hits.add(new Hit(ctrlX, by, CTRL_W, bh, row, "editor"));
@@ -370,7 +380,7 @@ public class EmberSettingsPopup {
     }
 
     private void drawToggle(GuiRenderer r, Object key, boolean on, double x, double y, double w, double h, float fade, float dt) {
-        float a = anim(key + "tgl", on, dt * 1.4f);
+        float a = anim(new AnimKey(key, "tgl"), on, dt * 1.4f);
         r.roundedRect(x, y, w, h, h / 2, alpha(lerp(TOGGLE_OFF, accent(), a), fade));
         double knob = h - 6;
         r.quad(x + 3 + (w - knob - 6) * a, y + 3, knob, knob, GuiRenderer.CIRCLE, alpha(TEXT, fade));
@@ -382,7 +392,7 @@ public class EmberSettingsPopup {
         double pct = sliderPct(row);
 
         boolean hover = over(trackX - 6, cy - 12, trackW + 12, 24) || dragRow == row;
-        float ha = anim(row + "sld", hover, dt);
+        float ha = anim(new AnimKey(row, "sld"), hover, dt);
 
         r.roundedRect(trackX, cy - trackH / 2, trackW, trackH, trackH / 2, alpha(TRACK, fade));
         if (trackW * pct > 1) r.roundedRect(trackX, cy - trackH / 2, trackW * pct, trackH, trackH / 2, alpha(accent(), fade));
@@ -404,7 +414,7 @@ public class EmberSettingsPopup {
 
         boolean leftHover = over(ctrlX, by, arrow, bh);
         boolean rightHover = over(ctrlX + CTRL_W - arrow, by, arrow, bh);
-        float ha = anim(row + "enm", over(ctrlX, by, CTRL_W, bh), dt);
+        float ha = anim(new AnimKey(row, "enm"), over(ctrlX, by, CTRL_W, bh), dt);
 
         r.roundedRect(ctrlX, by, CTRL_W, bh, 8, alpha(lerp(CONTROL_BG, CONTROL_HOVER, ha), fade));
 
@@ -423,7 +433,7 @@ public class EmberSettingsPopup {
     private void drawString(GuiRenderer r, Row row, double ctrlX, double cy, float fade, float dt) {
         double bh = 28, by = cy - bh / 2;
         boolean focused = editing == row.setting();
-        float fa = anim(row + "str", focused, dt);
+        float fa = anim(new AnimKey(row, "str"), focused, dt);
 
         if (fa > 0.01f) r.glow(ctrlX, by, CTRL_W, bh, 8, accentAlpha((int) (130 * fa * fade)), false);
         r.roundedRect(ctrlX, by, CTRL_W, bh, 8, alpha(CONTROL_BG, fade));
@@ -445,8 +455,8 @@ public class EmberSettingsPopup {
         double bh = 28, by = cy - bh / 2;
         Keybind keybind = keybindOf(row);
         boolean listening = capturing != null && capturing == keybind;
-        float la = anim(row + "kb", listening, dt);
-        float ha = anim(row + "kbh", over(ctrlX, by, CTRL_W, bh), dt);
+        float la = anim(new AnimKey(row, "kb"), listening, dt);
+        float ha = anim(new AnimKey(row, "kbh"), over(ctrlX, by, CTRL_W, bh), dt);
 
         if (la > 0.01f) r.glow(ctrlX, by, CTRL_W, bh, 8, accentAlpha((int) (130 * la * fade)), false);
         r.roundedRect(ctrlX, by, CTRL_W, bh, 8, alpha(lerp(CONTROL_BG, CONTROL_HOVER, ha), fade));
@@ -462,8 +472,8 @@ public class EmberSettingsPopup {
         SettingColor color = (SettingColor) row.setting().get();
         double bh = 28, by = cy - bh / 2, swatch = 20;
         boolean expanded = expandedColors.contains(row.setting());
-        float ha = anim(row + "clr", over(ctrlX, by, CTRL_W, bh), dt);
-        float ea = anim(row + "clrexp", expanded, dt);
+        float ha = anim(new AnimKey(row, "clr"), over(ctrlX, by, CTRL_W, bh), dt);
+        float ea = anim(new AnimKey(row, "clrexp"), expanded, dt);
 
         r.roundedRect(ctrlX, by, CTRL_W, bh, 8, alpha(lerp(CONTROL_BG, CONTROL_HOVER, ha), fade));
 
@@ -497,19 +507,6 @@ public class EmberSettingsPopup {
     }
 
     private void flushText(GuiGraphicsExtractor graphics) {
-        // Temporary: one line per popup open, to find why labels go missing at high
-        // resolution. Remove once that is understood.
-        if (!diagnosed) {
-            diagnosed = true;
-            meteordevelopment.meteorclient.MeteorClient.LOG.info(
-                "[EmberPopup] ops={} window={}x{} guiScale={} themeScale={} customFont={} renderer={}",
-                texts.size(), getWindowWidth(), getWindowHeight(),
-                net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScale(),
-                theme.scale(1),
-                meteordevelopment.meteorclient.systems.config.Config.get().customFont.get(),
-                theme.textRenderer().getClass().getSimpleName());
-        }
-
         Map<Double, List<TextOp>> byScale = new TreeMap<>();
         for (TextOp op : texts) byScale.computeIfAbsent(op.scale(), k -> new ArrayList<>()).add(op);
 
@@ -520,19 +517,6 @@ public class EmberSettingsPopup {
             // already using, so at higher scales it reports a height far larger than what
             // gets drawn and pushes every label off its row. Ask for the real one.
             double lineH = theme.textRenderer().getHeight(false);
-            double emitted = 0;
-            int drawn = 0;
-
-            boolean logThis = diagnosedScales < 3;
-            if (logThis) {
-                diagnosedScales++;
-                TextOp first = entry.getValue().getFirst();
-                meteordevelopment.meteorclient.MeteorClient.LOG.info(
-                    "[EmberPopup] scale={} begun={} lineH={} themeTextHeight={} firstText='{}' x={} y={} drawY={} width={}",
-                    entry.getKey(), theme.scale(entry.getKey()), lineH, theme.textHeight(),
-                    first.text(), first.x(), first.y(), first.y() + (9 - lineH) / 2,
-                    theme.textWidth(first.text()));
-            }
 
             for (TextOp op : entry.getValue()) {
                 String s = op.box() > 0 ? fit(op.text(), op.box(), op.align() == 3) : op.text();
@@ -546,14 +530,7 @@ public class EmberSettingsPopup {
 
                 // Callers pass y as the top of a 9px-tall line; centre the real line height there.
                 double drawY = op.y() + (9 - lineH) / 2;
-                emitted += theme.textRenderer().render(s, drawX, drawY, op.color(), false);
-                drawn++;
-            }
-
-            if (logThis) {
-                meteordevelopment.meteorclient.MeteorClient.LOG.info(
-                    "[EmberPopup] scale={} drew {} strings, total glyph width {}, alpha of first {}",
-                    entry.getKey(), drawn, emitted, entry.getValue().getFirst().color().a);
+                theme.textRenderer().render(s, drawX, drawY, op.color(), false);
             }
 
             theme.textRenderer().end();
@@ -682,9 +659,7 @@ public class EmberSettingsPopup {
 
         if (hit == null) {
             // Clicking outside the panel closes it, like a normal popup.
-            double w = Math.min(MAX_W, getWindowWidth() - 40);
-            double x = (getWindowWidth() - w) / 2;
-            if (cx < x || cx > x + w) close();
+            if (cx < panelX || cx >= panelX + panelW || cy < panelY || cy >= panelY + panelH) close();
             return true;
         }
 

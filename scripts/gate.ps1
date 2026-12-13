@@ -147,7 +147,11 @@ function Step-Classes {
     [Array]::Sort($names, [StringComparer]::Ordinal)
 
     $listFile = Join-Path $data "classes-26.2.txt"
-    if (-not (Test-Path $listFile)) { New-Item -ItemType Directory -Force $data | Out-Null; Write-Lines $listFile $names; return @("VERT", "list written: $($names.Count) classes in $($jar.Name)") }
+    # a missing baseline is red, as in gate-matrix.ps1: a deleted file must not turn the check into a silent rewrite
+    if (-not (Test-Path $listFile)) {
+        if (-not $AcceptClasses) { return @("ROUGE", "no baseline ${listFile}: -AcceptClasses to write it") }
+        New-Item -ItemType Directory -Force $data | Out-Null; Write-Lines $listFile $names; return @("VERT", "list written: $($names.Count) classes in $($jar.Name)")
+    }
     $old = [string[]]@(Get-Content $listFile)
     $added = @($names | Where-Object { $old -notcontains $_ }); $removed = @($old | Where-Object { $names -notcontains $_ })
     if ($added.Count -eq 0 -and $removed.Count -eq 0) { return @("VERT", "$($names.Count) classes, list unchanged") }

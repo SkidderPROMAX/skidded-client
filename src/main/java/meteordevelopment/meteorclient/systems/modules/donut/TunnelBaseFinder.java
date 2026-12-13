@@ -207,7 +207,8 @@ public class TunnelBaseFinder extends Module {
         int top = maxY.get();
         FindsStorage.Context ctx = context;
 
-        worker.submit(() -> {
+        // execute, not submit: a failing scan must reach the log instead of vanishing into an unread Future.
+        worker.execute(() -> {
             if (!isActive() || gen != generation) return;
 
             List<Run> runs = scan(chunk, needed, top);

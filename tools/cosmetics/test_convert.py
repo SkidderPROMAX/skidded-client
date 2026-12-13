@@ -235,6 +235,19 @@ class Gltf(unittest.TestCase):
         wb(bad, json.dumps(doc), "w")
         with self.assertRaises(C.ConvertError):
             C.load_gltf(bad)
+        sub = os.path.join(self.dir, "m")
+        os.makedirs(os.path.join(self.dir, "m2"))
+        os.makedirs(sub)
+        wb(os.path.join(self.dir, "m2", "x.bin"), bytes(blob))
+        doc["buffers"][0]["uri"] = "../m2/x.bin"   # a sibling folder sharing the prefix is still outside
+        wb(os.path.join(sub, "prefix.gltf"), json.dumps(doc), "w")
+        with self.assertRaises(C.ConvertError):
+            C.load_gltf(os.path.join(sub, "prefix.gltf"))
+        doc, blob = make_gltf([ARMS_DOWN])
+        doc["animations"][0]["channels"][0]["sampler"] = 99   # index out of range: readable error, no traceback
+        bad = os.path.join(self.dir, "sampler.glb")
+        wb(bad, pack_glb(doc, blob))
+        self.assertEqual(C.main([bad, "-o", os.path.join(self.dir, "out")]), 1)
 
     def test_reads_clips(self):
         path = write_glb(self.dir, [ARMS_DOWN, ("other", [("mixamorig:Head", "rotation", [0.0, 2.0], [IDENT, qz(20)])])])

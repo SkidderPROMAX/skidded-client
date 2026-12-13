@@ -251,6 +251,7 @@ public final class Json {
                     case 'f': sb.append('\f'); break;
                     case 'u':
                         if (i + 4 > s.length()) throw error("\\u tronque");
+                        if (s.charAt(i) == '+' || s.charAt(i) == '-') throw error("\\u invalide");   // parseInt would accept a sign
                         try {
                             sb.append((char) Integer.parseInt(s.substring(i, i + 4), 16));
                         } catch (NumberFormatException ex) {

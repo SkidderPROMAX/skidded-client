@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -33,10 +34,10 @@ import static meteordevelopment.meteorclient.MeteorClient.mc;
 public class MediaInfo {
     public static final Identifier ART_ID = MeteorClient.identifier("media_art");
 
-    private static final Pattern SEP = Pattern.compile("");
+    private static final Pattern SEP = Pattern.compile("\u0001");
 
     /** Bump when SOURCE changes so a stale compiled helper is replaced. */
-    private static final String VERSION = "v2";
+    private static final String VERSION = "v3";
 
     private static volatile String title = "";
     private static volatile String artist = "";
@@ -50,7 +51,8 @@ public class MediaInfo {
     private static volatile int artFlag = 0;
     private static int loadedArtFlag = -1;
 
-    private static volatile NativeImage pendingArt = null;
+    /** Swapped atomically: the worker replaces it, the render thread takes it. */
+    private static final AtomicReference<NativeImage> pendingArt = new AtomicReference<>();
     private static volatile boolean artReady = false;
     private static DynamicTexture artTexture = null;
 
@@ -109,9 +111,8 @@ public class MediaInfo {
 
     /** Must be called from the render thread. Uploads newly fetched art. */
     public static void uploadPendingArt() {
-        NativeImage img = pendingArt;
+        NativeImage img = pendingArt.getAndSet(null);
         if (img == null) return;
-        pendingArt = null;
 
         DynamicTexture old = artTexture;
         artTexture = new DynamicTexture(() -> "ember-media-art", img);
@@ -125,7 +126,7 @@ public class MediaInfo {
         Path exe;
         try {
             exe = ensureExe();
-        } catch (Throwable e) {
+        } catch (Exception e) {
             MeteorClient.LOG.warn("Media widget unavailable: could not build helper ({})", e.toString());
             unsupported = true;
             return;
@@ -134,7 +135,8 @@ public class MediaInfo {
         while (true) {
             try {
                 pump(exe);
-            } catch (Throwable ignored) {
+            } catch (IOException e) {
+                MeteorClient.LOG.warn("Media helper stopped ({}), restarting in 10 s", e.toString());
             }
 
             available = false;
@@ -148,9 +150,9 @@ public class MediaInfo {
         }
     }
 
-    private static void pump(Path exe) throws Exception {
+    private static void pump(Path exe) throws IOException {
         ProcessBuilder pb = new ProcessBuilder(exe.toString(), artPath.toString());
-        pb.redirectErrorStream(false);
+        pb.redirectError(ProcessBuilder.Redirect.DISCARD); // never read: an unread pipe could fill and block the helper
 
         Process proc = pb.start();
         process = proc;
@@ -197,9 +199,11 @@ public class MediaInfo {
             byte[] data = Files.readAllBytes(artPath);
             if (data.length < 16) return;
 
-            pendingArt = NativeImage.read(data);
+            NativeImage stale = pendingArt.getAndSet(NativeImage.read(data));
+            if (stale != null) stale.close(); // never uploaded, so nothing else owns it
             loadedArtFlag = artFlag;
-        } catch (Throwable ignored) {
+        } catch (IOException e) {
+            MeteorClient.LOG.warn("Media art unreadable: {}", e.toString());
         }
     }
 
@@ -332,6 +336,8 @@ public class MediaInfo {
                         } catch (Exception) {
                         }
                     }
+                    // stdin closed: the game is gone, so stop instead of polling forever as an orphan.
+                    Environment.Exit(0);
                 });
                 input.IsBackground = true;
                 input.Start();

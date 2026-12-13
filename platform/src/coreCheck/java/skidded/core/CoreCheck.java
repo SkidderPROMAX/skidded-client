@@ -385,6 +385,12 @@ public final class CoreCheck {
         fails(() -> Setting.bool("Cle Invalide", true), "invalid key");
         fails(() -> prefix.set(null), "null value");
         fails(() -> Setting.integer("k", 0, 5, 1), "reversed bounds");
+        fails(() -> reach.set(Double.NaN), "NaN value");
+        check(reach.get() == 3.0, "a rejected NaN leaves the value unchanged");
+        fails(() -> Setting.decimal("k", Double.NaN, 0, 1), "NaN default");
+        reach.set(Double.POSITIVE_INFINITY);
+        check(reach.get() == 6.0, "infinity is clamped to the bound");
+        reach.reset();
 
         Config config = new Config();
         config.register(flag);

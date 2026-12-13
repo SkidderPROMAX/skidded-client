@@ -98,14 +98,17 @@ pub fn build(dirs: &Dirs, version: &str, account: &Account, settings: &Settings)
     Ok(Plan { java: PathBuf::from(&marker.java_exe), args, cwd: inst.game() })
 }
 
-/// Starts the game detached: it survives the launcher, and its stdout/stderr are written to `log`.
-pub fn spawn(plan: &Plan, log: &Path) -> Result<u32> {
+/// Starts the game detached: it survives the launcher, and its stdout/stderr are written to `log`. The caller may wait
+/// on the returned child to learn how the game ended.
+pub fn spawn(plan: &Plan, log: &Path) -> Result<std::process::Child> {
     if let Some(p) = log.parent() {
         std::fs::create_dir_all(p).map_err(|e| Error::io(p, e))?;
     }
     // Keep the previous session's log next to the new one.
     if log.exists() {
-        let _ = std::fs::rename(log, log.with_file_name("game.previous.log"));
+        if let Err(e) = std::fs::rename(log, log.with_file_name("game.previous.log")) {
+            tracing::warn!("cannot keep the previous game log {}: {e}", log.display());
+        }
     }
     let out = std::fs::File::create(log).map_err(|e| Error::io(log, e))?;
     let err = out.try_clone().map_err(|e| Error::io(log, e))?;
@@ -123,8 +126,7 @@ pub fn spawn(plan: &Plan, log: &Path) -> Result<u32> {
         use std::os::unix::process::CommandExt;
         cmd.process_group(0);
     }
-    let child = cmd.spawn().map_err(|e| Error::io(&plan.java, e))?;
-    Ok(child.id())
+    cmd.spawn().map_err(|e| Error::io(&plan.java, e))
 }
 
 #[cfg(test)]
