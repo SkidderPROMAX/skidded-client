@@ -16,7 +16,7 @@ import skidded.core.module.Supported;
 @Supported(from = "1.8.9")
 public final class DiscordPresence extends Module {
     /** The "Skidded Client" application of the Discord developer portal: its name is the one Discord shows. */
-    public static final String APP_ID = "";
+    public static final String APP_ID = "1581603648566468640";
     /** Art asset key of the logo in that application. */
     public static final String IMAGE = "skidded";
 

@@ -51,7 +51,7 @@ public class DiscordPresence extends Module {
     private final SettingGroup sgLine2 = settings.createGroup("Line 2");
 
     /** The "Skidded Client" application of the Discord developer portal: Discord shows its name ("Playing Skidded Client"). */
-    public static final String APP_ID = "";
+    public static final String APP_ID = "1581603648566468640";
 
     // General
 

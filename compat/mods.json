@@ -51,13 +51,25 @@
         "dev_runtime": false
       },
       {
+        "id": "sodium",
+        "role": "optimization",
+        "version": "mc26.2-0.9.1-fabric",
+        "file": "sodium-fabric-0.9.1+mc26.2.jar",
+        "url": "https://cdn.modrinth.com/data/AANobbMI/versions/2Yom1N68/sodium-fabric-0.9.1%2Bmc26.2.jar",
+        "sha512": "627fbf9625a4b94693c789c84a0686ffe558c0b1ecbeccf2602a903caafa9e126548b644282aa9c391dc798930d378724a383bea6b4397c5294d59ba5c0a6936",
+        "size": 1834384,
+        "license": "LicenseRef-Polyform-Shield-1.0.0",
+        "maven": "maven.modrinth:sodium:2Yom1N68",
+        "dev_runtime": false
+      },
+      {
         "id": "skidded-client",
         "role": "client",
         "version": "1.0.0",
         "file": "skidded-client-26.2.jar",
-        "url": "https://github.com/SkidderPROMAX/skidded-client/releases/download/launcher-v1.0.2/skidded-client-26.2.jar",
-        "sha512": "1526819a20ae2df898775223b399fb89b4313ff0731a85c42e091e2b906ac99803915c9bde5a48dbef8e684854dbcb8e0b503f41c98ccd4b63951e9cc6953e79",
-        "size": 5560786,
+        "url": "https://github.com/SkidderPROMAX/skidded-client/releases/download/launcher-v1.0.3/skidded-client-26.2.jar",
+        "sha512": "a25a61751f8219f4884ab6d194562bab60ffe712f0e116c11a1982fc3fedced7a59effe431b0d9f1acb386b8bf9d194dae7f30b9ba6abf5f88b2a2045f9e3071",
+        "size": 5547541,
         "license": "GPL-3.0-only"
       }
     ],
@@ -111,13 +123,25 @@
         "dev_runtime": true
       },
       {
+        "id": "sodium",
+        "role": "optimization",
+        "version": "mc1.21.11-0.8.15-fabric",
+        "file": "sodium-fabric-0.8.15+mc1.21.11.jar",
+        "url": "https://cdn.modrinth.com/data/AANobbMI/versions/YDluZZCl/sodium-fabric-0.8.15%2Bmc1.21.11.jar",
+        "sha512": "3b1b7f8616e65abeff433f7f104b58aa23ae8dc600452bbf44fc31fa384732a5d006df332dfb9784cf2a2eac220fc48ebc7547c023ad564f404a034b4b20fdb5",
+        "size": 1915377,
+        "license": "LicenseRef-Polyform-Shield-1.0.0",
+        "maven": "maven.modrinth:sodium:YDluZZCl",
+        "dev_runtime": false
+      },
+      {
         "id": "skidded-client",
         "role": "client",
         "version": "1.0.0",
         "file": "skidded-client-1.21.11.jar",
-        "url": "https://github.com/SkidderPROMAX/skidded-client/releases/download/launcher-v1.0.2/skidded-client-1.21.11.jar",
-        "sha512": "6f04ad87e43dea9b6c8c70184df3df95d01ed0999ef8a53f17b994798594f738aadc372aeb40bdb266fd3c8b9f7c3290c15bb686dc88576872d9fef3d37014cc",
-        "size": 251857,
+        "url": "https://github.com/SkidderPROMAX/skidded-client/releases/download/launcher-v1.0.3/skidded-client-1.21.11.jar",
+        "sha512": "ad2cb50892c3ce29910f6f99aaf23a0c7f58d0bdd218ec279db32c43a3fd691c5baa788efface27487170a91de74e0fafb63ed8803313176365f831e6617604c",
+        "size": 271988,
         "license": "GPL-3.0-only"
       }
     ],
@@ -171,13 +195,25 @@
         "dev_runtime": true
       },
       {
+        "id": "sodium",
+        "role": "optimization",
+        "version": "mc1.20.4-0.5.8",
+        "file": "sodium-fabric-0.5.8+mc1.20.4.jar",
+        "url": "https://cdn.modrinth.com/data/AANobbMI/versions/4GyXKCLd/sodium-fabric-0.5.8%2Bmc1.20.4.jar",
+        "sha512": "bd00b956bde1205171e744a6a3780e835fb6928eb667fb2b56467818c979fb1e8c82561380a71a7dbfa1516cd4b6cf9087ca99f1ae066da6d65af2c828b8d554",
+        "size": 949085,
+        "license": "LGPL-3.0-only",
+        "maven": "maven.modrinth:sodium:4GyXKCLd",
+        "dev_runtime": false
+      },
+      {
         "id": "skidded-client",
         "role": "client",
         "version": "1.0.0",
         "file": "skidded-client-1.20.4.jar",
-        "url": "https://github.com/SkidderPROMAX/skidded-client/releases/download/launcher-v1.0.2/skidded-client-1.20.4.jar",
-        "sha512": "97dcd7ff61aad757b3e362558b41baaa8130229f630141b5dd34e716dc28b7c0f7717f51511c9c8ef92222af8c50d1537810252921ed9a70cc0065433a627725",
-        "size": 251642,
+        "url": "https://github.com/SkidderPROMAX/skidded-client/releases/download/launcher-v1.0.3/skidded-client-1.20.4.jar",
+        "sha512": "bea9ef878059cb5cc33c890aec0db2efbf5009dae543395af60de2b3819f28b048a9ad8db784afb4254f7b498a7d621f7deb345bfcbd2a769e9ed8ee84330d63",
+        "size": 271771,
         "license": "GPL-3.0-only"
       }
     ],
@@ -219,13 +255,25 @@
         "dev_runtime": true
       },
       {
+        "id": "sodium",
+        "role": "optimization",
+        "version": "mc1.16.5-0.2.0",
+        "file": "sodium-fabric-mc1.16.5-0.2.0+build.4.jar",
+        "url": "https://cdn.modrinth.com/data/AANobbMI/versions/mc1.16.5-0.2.0/sodium-fabric-mc1.16.5-0.2.0%2Bbuild.4.jar",
+        "sha512": "de0ec6cc85a9b90a4a2dc43ca81db962691cb95362bde8db54115c8fadf257d97fc05267832b14f2e576af4743dfde9d79e3deeea0b46b2685085fa1e21d50ee",
+        "size": 507710,
+        "license": "LGPL-3.0-only",
+        "maven": "maven.modrinth:sodium:mc1.16.5-0.2.0",
+        "dev_runtime": false
+      },
+      {
         "id": "skidded-client",
         "role": "client",
         "version": "1.0.0",
         "file": "skidded-client-1.16.5.jar",
-        "url": "https://github.com/SkidderPROMAX/skidded-client/releases/download/launcher-v1.0.2/skidded-client-1.16.5.jar",
-        "sha512": "ee78726dae1880f531d4ff65b07442ea330b3b7b47a834d9c36a49f97167d195444e5249ac088c9bc7bfbfc2b9e2e55c7ce8348a8885072ed4b0131cbc327123",
-        "size": 247441,
+        "url": "https://github.com/SkidderPROMAX/skidded-client/releases/download/launcher-v1.0.3/skidded-client-1.16.5.jar",
+        "sha512": "04cc4bb5022731eb21e462fcba00d668ec8ce9b383543b365eb7504a94ba25de7ae6c3098b7ae3685225b4b87e90fa94648cdaebfbbbd4bf9ca21cfa27d11eaa",
+        "size": 267172,
         "license": "GPL-3.0-only"
       }
     ],
@@ -247,9 +295,9 @@
         "role": "client",
         "version": "1.0.0",
         "file": "skidded-client-1.16.1.jar",
-        "url": "https://github.com/SkidderPROMAX/skidded-client/releases/download/launcher-v1.0.2/skidded-client-1.16.1.jar",
-        "sha512": "73e798c394bbeb587b1eae4c0d327aab867c29bbedb0c4c7145fdeff9ace0846193d32bcb86f9c39a22b68416f4d43e3ea73a3f393806011e6c2eead57c5e9c6",
-        "size": 247438,
+        "url": "https://github.com/SkidderPROMAX/skidded-client/releases/download/launcher-v1.0.3/skidded-client-1.16.1.jar",
+        "sha512": "3865be9db1d4fe9c8cd9c7ce2da3e93015b212b0472f51b804198a3b5598c201ab6962b7fb430f26136d724ef32fb13335368d99ee4fe20af7f150d97493627a",
+        "size": 267169,
         "license": "GPL-3.0-only"
       }
     ],
@@ -259,9 +307,9 @@
         "role": "client",
         "version": "1.0.0",
         "file": "skidded-client-1.8.9.jar",
-        "url": "https://github.com/SkidderPROMAX/skidded-client/releases/download/launcher-v1.0.2/skidded-client-1.8.9.jar",
-        "sha512": "029a462b58c285a2f12d3c97a8d117cb38f4465d2220197839ec66b0d9d202ca358b5e7bc129504671da602b1e3df04e3fbbcdc0dba5b290fbfd118b7a8c22db",
-        "size": 247209,
+        "url": "https://github.com/SkidderPROMAX/skidded-client/releases/download/launcher-v1.0.3/skidded-client-1.8.9.jar",
+        "sha512": "9843154c5c44f4a6fb52c456ab43ba4b1fc1231e4ebf7fbe641660006e7fae2a203e40ab6f3da90be11e19bb46daa32e0241de1f84cc4b9616241c63abc35eb7",
+        "size": 266940,
         "license": "GPL-3.0-only"
       }
     ]

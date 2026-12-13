@@ -35,7 +35,7 @@ repositories {
 val optimizationMods: List<String> = ((groovy.json.JsonSlurper().parse(rootProject.file("../compat/mods.json")) as Map<String, Any>)["versions"] as Map<String, List<Map<String, Any>>>)[mc]
     .orEmpty().filter { it["dev_runtime"] == true }.map { it["maven"] as String }
 
-// -Pskidded.extraMods=group:artifact:version,...  : mods for one experiment (for instance Sodium, whose license keeps it out of mods.json). Not pinned.
+// -Pskidded.extraMods=group:artifact:version,...  : mods for one experiment (for instance Sodium, which mods.json keeps out of the development runtime). Not pinned.
 val extraMods: List<String> = providers.gradleProperty("skidded.extraMods").orNull?.split(",")?.filter { it.isNotBlank() }.orEmpty()
 
 dependencies {

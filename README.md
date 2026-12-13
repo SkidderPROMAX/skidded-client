@@ -50,7 +50,7 @@ Shows "Playing Skidded Client" on Discord with the Minecraft version, where the 
 | 26.2 | Misc > Discord Presence in the click GUI | `application-id` |
 | 1.21.11 to 1.8.9 | `.toggle DiscordPresence` | `.set discordpresence.app_id <id>` |
 
-The name and logo Discord shows come from a Discord application: create one named "Skidded Client" on the [developer portal](https://discord.com/developers/applications), upload the logo under Rich Presence > Art Assets with the key `skidded`, and use its Application ID. The default ID is still empty, so for now the module asks for one. On 1.8.9 and 1.16.x (Java 8), Linux and macOS are not supported: Unix sockets need Java 16 or newer.
+The name and logo Discord shows come from the "Skidded Client" Discord application (ID `1581603648566468640`, logo under Rich Presence > Art Assets with the key `skidded`). It is the default, so the module works without setup; a fork can set its own Application ID in the module settings. On 1.8.9 and 1.16.x (Java 8), Linux and macOS are not supported: Unix sockets need Java 16 or newer.
 
 ## Repository layout
 
@@ -132,7 +132,7 @@ Bugs and suggestions go in this repository's issue tracker.
 
 [GNU General Public License v3.0](LICENSE). Skidded Client is a derivative of Meteor Client and keeps its original copyright headers. If you use any code from this repository, you must publish your modified source under the same license and state clearly that your application uses code from this project. The Meteor Client name, website, Discord server and donation page belong to the Meteor Development team, and this fork is not affiliated with them.
 
-Third-party mods are only bundled or installed by the launcher when their license is compatible with the GPL-3.0; licenses are recorded per mod in `compat/mods.json`. Mods under licenses that are not (Sodium: PolyForm Shield 1.0.0) are never redistributed by this project: compatibility code targets them, and users install them themselves.
+Third-party mods are only bundled or installed by the launcher when their license is compatible with the GPL-3.0; licenses are recorded per mod in `compat/mods.json`. Sodium is the exception: its recent builds are under PolyForm Shield 1.0.0, so this project never redistributes it; with the Optimization mods switch on, the launcher downloads it from Modrinth's own CDN (SHA-512 checked), like the other mods. Sodium exists for 26.2, 1.21.11, 1.20.4 and 1.16.5, not for 1.16.1 or 1.8.9.
 
 - [MeteorDevelopment](https://github.com/MeteorDevelopment/meteor-client) for Meteor Client, the code base this project forks, and [femboypuppy](https://github.com/femboypuppy/ember-client) for Ember Client.
 - [Cabaletta](https://github.com/cabaletta) and [WagYourTail](https://github.com/wagyourtail) for [Baritone](https://github.com/cabaletta/baritone).
