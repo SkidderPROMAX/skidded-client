@@ -77,12 +77,40 @@ pub fn state(dirs: &Dirs, version: &str) -> InstanceState {
         return InstanceState::Absent;
     }
     match verify(&inst) {
-        Ok(()) => InstanceState::Ready,
+        Ok(()) => match stale_mod(dirs, version, &inst) {
+            Some(why) => {
+                tracing::info!("instance {version} is outdated: {why}");
+                InstanceState::Outdated
+            }
+            None => InstanceState::Ready,
+        },
         Err(reason) => {
             tracing::debug!("instance {version} is partial: {reason}");
             InstanceState::Partial
         }
     }
+}
+
+/// Why a ready instance needs an install again: `mods.json` changed since (a new release), so Play would start old jars.
+fn stale_mod(dirs: &Dirs, version: &str, inst: &Instance) -> Option<String> {
+    let marker = read_marker(inst)?;
+    let file = mods::load(dirs).ok()?;
+    let listed = file.versions.get(version)?;
+    // A local client jar wins at install (see `install`): mods.json says nothing about it.
+    let local = crate::matrix::find(version).and_then(|t| find_client_jar(dirs, t)).map(|_| format!("skidded-client-{version}.jar"));
+    first_stale(&inst.mods(), &marker.managed_mods, listed, local.as_deref())
+}
+
+fn first_stale(mods_dir: &Path, managed: &[String], listed: &[mods::ModEntry], skip: Option<&str>) -> Option<String> {
+    use sha2::{Digest, Sha512};
+    for m in managed.iter().filter(|m| Some(m.as_str()) != skip) {
+        let Some(e) = listed.iter().find(|e| e.file == *m) else { return Some(format!("{m} is no longer listed")) };
+        let same = std::fs::read(mods_dir.join(m)).is_ok_and(|b| b.len() as u64 == e.size && format!("{:x}", Sha512::digest(&b)) == e.sha512.to_ascii_lowercase());
+        if !same {
+            return Some(format!("{m} differs from the listed release"));
+        }
+    }
+    None
 }
 
 fn verify(inst: &Instance) -> std::result::Result<(), String> {
@@ -497,6 +525,30 @@ mod tests {
         assert_eq!(previous_marker(&inst).unwrap().managed_mods, ["old.jar"]);
         retire_marker(&inst).unwrap(); // a second failed attempt keeps the copy
         assert_eq!(previous_marker(&inst).unwrap().managed_mods, ["old.jar"]);
+    }
+
+    #[test]
+    fn a_mod_that_differs_from_mods_json_is_stale() {
+        use sha2::{Digest, Sha512};
+        let tmp = tempfile::tempdir().unwrap();
+        let entry = |file: &str, body: &[u8]| mods::ModEntry {
+            id: file.into(),
+            role: "required".into(),
+            file: file.into(),
+            url: String::new(),
+            sha512: format!("{:x}", Sha512::digest(body)),
+            size: body.len() as u64,
+            license: String::new(),
+        };
+        std::fs::write(tmp.path().join("a.jar"), b"new").unwrap();
+        std::fs::write(tmp.path().join("c.jar"), b"local build").unwrap();
+        let managed = vec!["a.jar".to_string(), "c.jar".to_string()];
+        let listed = vec![entry("a.jar", b"new"), entry("c.jar", b"published")];
+        assert_eq!(first_stale(tmp.path(), &managed, &listed, Some("c.jar")), None, "same bytes, local client jar left out");
+        assert!(first_stale(tmp.path(), &managed, &listed, None).unwrap().contains("c.jar"), "a client jar of another release is stale");
+        std::fs::write(tmp.path().join("a.jar"), b"old").unwrap();
+        assert!(first_stale(tmp.path(), &managed, &listed, Some("c.jar")).unwrap().contains("a.jar"), "same size, other bytes");
+        assert!(first_stale(tmp.path(), &["gone.jar".to_string()], &listed, None).unwrap().contains("no longer listed"));
     }
 
     #[test]

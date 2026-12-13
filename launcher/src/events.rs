@@ -13,6 +13,8 @@ pub enum InstanceState {
     Partial,
     /// Every file is present and verified by size: Play is allowed.
     Ready,
+    /// Ready, but `mods.json` lists other jars (a new release): Update installs them before Play.
+    Outdated,
 }
 
 impl InstanceState {
@@ -21,6 +23,7 @@ impl InstanceState {
             InstanceState::Absent => "Not installed",
             InstanceState::Partial => "Incomplete",
             InstanceState::Ready => "Installed",
+            InstanceState::Outdated => "Update available",
         }
     }
 }

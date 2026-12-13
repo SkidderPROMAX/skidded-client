@@ -38,7 +38,7 @@ Start `skidded-launcher`, add an offline account, pick a version, press Install,
 
 | Version | Open the menu | Change it |
 |---|---|---|
-| 26.2 | **K** (the click GUI; `.` opens the command bar) | Options > Controls > Key Binds > Skidded Client, or the "Menu key" row of Client Settings in the menu. It is a vanilla key mapping, saved in `options.txt` as `key_key.meteor-client.open-gui`. |
+| 26.2 | **Insert** (the click GUI; `.` opens the command bar) | Options > Controls > Key Binds > Skidded Client, or the "Menu key" row of Client Settings in the menu. It is a vanilla key mapping, saved in `options.txt` as `key_key.meteor-client.open-gui`. |
 | 1.21.11 to 1.8.9 (`platform/`) | **Right Shift** (the click GUI: left click turns a module on or off, right click opens its settings, key and key mode; type to search) | A module key (F1 to F12 or Insert, toggle or hold) in the GUI or with `.bind <module> <key\|none> [hold]`. Profiles: the Profiles section of the GUI or `.profile save\|load\|delete <name>`. The chat commands `.modules`, `.toggle <module>` and `.set <key> <value>` still work. The Cosmetics toggle key (F9 by default) is `toggle_key` in `cosmetics/config.json`. |
 
 ## Discord Rich Presence

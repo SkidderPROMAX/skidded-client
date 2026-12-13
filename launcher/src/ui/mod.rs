@@ -27,9 +27,9 @@ const RAIL: f32 = 76.0;
 
 /// What changed in this release, shown on the home page. Kept short: one line each.
 const NEWS: [&str; 4] = [
-    "Click GUI in game: Right Shift opens it on every version.",
-    "Your player is a 3D avatar wearing your own skin.",
-    "Seven emotes: .emote wave, clap, cheer, robot...",
+    "Click GUI: Insert on 26.2, Right Shift on the others.",
+    "Discord status with a Download button.",
+    "Update button when a new client is out.",
     "Optimization mods for more versions, safer installs.",
 ];
 
@@ -338,6 +338,7 @@ impl App {
             (_, _) if self.running.contains(t.id) => (format!("Minecraft {} is running.", t.id), Tone::Good),
             (InstanceState::Absent, _) => (format!("Minecraft {} is not installed yet.", t.id), Tone::Plain),
             (InstanceState::Partial, _) => ("Some files are missing or damaged. Repair downloads them again.".into(), Tone::Warn),
+            (InstanceState::Outdated, _) => ("A new version is out: click Update.".into(), Tone::Warn),
             (InstanceState::Ready, None) => ("Add a player name to play.".into(), Tone::Warn),
             (InstanceState::Ready, Some(a)) => (format!("Ready to play as {}.", a.name), Tone::Plain),
         }
@@ -405,7 +406,7 @@ fn tone_color(t: Tone) -> Color32 {
 fn state_color(s: InstanceState) -> Color32 {
     match s {
         InstanceState::Absent => fx::DIM,
-        InstanceState::Partial => fx::WARN,
+        InstanceState::Partial | InstanceState::Outdated => fx::WARN,
         InstanceState::Ready => fx::OK,
     }
 }
@@ -684,6 +685,7 @@ impl App {
             match state {
                 InstanceState::Absent => ("Install", !busy),
                 InstanceState::Partial => ("Repair", !busy),
+                InstanceState::Outdated => ("Update", !busy),
                 InstanceState::Ready => ("Play", !busy && self.accounts.current().is_some()),
             }
         };
@@ -1032,6 +1034,7 @@ impl App {
                 _ if self.running.contains(tg.id) => ("Running", Kind::Secondary),
                 InstanceState::Absent => ("Install", Kind::Primary),
                 InstanceState::Partial => ("Repair", Kind::Primary),
+                InstanceState::Outdated => ("Update", Kind::Primary),
                 InstanceState::Ready if sel => ("Selected", Kind::Secondary),
                 InstanceState::Ready => ("Select", Kind::Secondary),
             };
