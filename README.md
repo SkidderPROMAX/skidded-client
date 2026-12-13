@@ -41,6 +41,17 @@ Start `skidded-launcher`, add an offline account, pick a version, press Install,
 | 26.2 | **K** (the click GUI; `.` opens the command bar) | Options > Controls > Key Binds > Skidded Client, or the "Menu key" row of Client Settings in the menu. It is a vanilla key mapping, saved in `options.txt` as `key_key.meteor-client.open-gui`. |
 | 1.21.11 to 1.8.9 (`platform/`) | No menu: chat commands `.modules`, `.toggle <module>`, `.set <key> <value>` | The Cosmetics toggle key (F9 by default) is `toggle_key` in `cosmetics/config.json`. |
 
+## Discord Rich Presence
+
+Shows "Playing Skidded Client" on Discord with the Minecraft version, where the player is (menus, Overworld, Nether, End) and the elapsed time. It talks to the Discord desktop client of the same machine through its local IPC (`\\.\pipe\discord-ipc-N` on Windows, the `discord-ipc-N` socket elsewhere); nothing goes through the network. Off by default, since it tells your Discord friends what you are doing.
+
+| Version | Turn it on | Application ID setting |
+|---|---|---|
+| 26.2 | Misc > Discord Presence in the click GUI | `application-id` |
+| 1.21.11 to 1.8.9 | `.toggle DiscordPresence` | `.set discordpresence.app_id <id>` |
+
+The name and logo Discord shows come from a Discord application: create one named "Skidded Client" on the [developer portal](https://discord.com/developers/applications), upload the logo under Rich Presence > Art Assets with the key `skidded`, and use its Application ID. The default ID is still empty, so for now the module asks for one. On 1.8.9 and 1.16.x (Java 8), Linux and macOS are not supported: Unix sockets need Java 16 or newer.
+
 ## Repository layout
 
 | Path | What it is |
@@ -62,11 +73,11 @@ Start `skidded-launcher`, add an offline account, pick a version, press Install,
 | Minecraft | Build | Mappings | Render engine | Game JDK | Verified |
 |---|---|---|---|---|---|
 | 26.2 | root | Mojang | Meteor's own | 25 | built; smoke green (title screen, world, GUI; also with Sodium and with Sodium + ViaFabricPlus; GUI from the title screen checked without third-party mods only) |
-| 1.21.11 (reference) | `platform/` | Mojang | `GuiGraphics` | 21 | built; smoke green to the title screen; `coreCheck` 3333 checks |
-| 1.20.4 | `platform/` | Mojang | `GuiGraphics` | 17 | built; smoke green to the title screen; `coreCheck` 3333 checks |
-| 1.16.5 | `platform/` | Mojang | `PoseStack` | 8 | built; smoke green to the title screen; `coreCheck` 3333 checks |
-| 1.16.1 | `platform/` | Mojang | `PoseStack` | 8 | built; smoke green to the title screen; `coreCheck` 3333 checks |
-| 1.8.9 | `platform/` | Feather gen2 (Ornithe) | fixed-function OpenGL | 8 | built; smoke green to the title screen; `coreCheck` 3333 checks |
+| 1.21.11 (reference) | `platform/` | Mojang | `GuiGraphics` | 21 | built; smoke green to the title screen; `coreCheck` 3367 checks |
+| 1.20.4 | `platform/` | Mojang | `GuiGraphics` | 17 | built; smoke green to the title screen; `coreCheck` 3367 checks |
+| 1.16.5 | `platform/` | Mojang | `PoseStack` | 8 | built; smoke green to the title screen; `coreCheck` 3367 checks |
+| 1.16.1 | `platform/` | Mojang | `PoseStack` | 8 | built; smoke green to the title screen; `coreCheck` 3367 checks |
+| 1.8.9 | `platform/` | Feather gen2 (Ornithe) | fixed-function OpenGL | 8 | built; smoke green to the title screen; `coreCheck` 3367 checks |
 
 Toolchain pins for every version: [docs/compat-matrix.md](docs/compat-matrix.md) and [docs/p3-matrix.md](docs/p3-matrix.md). Comparison with LiquidBounce and per-version wiring: [docs/version-audit.md](docs/version-audit.md). The Fabric Loader floor is 0.20.1.
 
@@ -74,12 +85,13 @@ Sodium, Baritone and ViaFabricPlus are optional. Sodium and ViaFabricPlus compat
 
 ## Modules in `platform/`
 
-28 modules in four categories. Each declares the Minecraft range it supports; outside that range the module manager refuses it with a message instead of enabling it.
+29 modules in five categories. Each declares the Minecraft range it supports; outside that range the module manager refuses it with a message instead of enabling it.
 
 - **Speedrun** (6): SetSeed, StrongholdFinder, BastionLocator, PortalCalculator, PearlPhase, AutoReset
 - **PvP** (11): LagCompensation, Reach, Velocity, AutoClicker, CritAura, HitSelect, WTap, STap, BlockHit, SwordBlock, AimAssist
 - **Farm** (10): AutoFarm, AutoReplant, AutoTool, AutoEat, AutoFish, AutoBreed, AutoShear, ChestOrganizer, ShulkerUnload, XpFarmLoop
 - **Cosmetics** (1): client-side cosmetics, foundation only (next section)
+- **Misc** (1): DiscordPresence (see Discord Rich Presence below)
 
 ## Cosmetics module (lot 0; lots 1 to 7 follow)
 

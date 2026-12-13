@@ -50,19 +50,22 @@ public class DiscordPresence extends Module {
     private final SettingGroup sgLine1 = settings.createGroup("Line 1");
     private final SettingGroup sgLine2 = settings.createGroup("Line 2");
 
+    /** The "Skidded Client" application of the Discord developer portal: Discord shows its name ("Playing Skidded Client"). */
+    public static final String APP_ID = "";
+
     // General
 
     private final Setting<String> appId = sgGeneral.add(new StringSetting.Builder()
         .name("application-id")
         .description("Discord application ID. Use your own to get your own images and name (toggle the module to apply).")
-        .defaultValue("835240968533049424")
+        .defaultValue(APP_ID)
         .build()
     );
 
     private final Setting<String> largeImageKey = sgGeneral.add(new StringSetting.Builder()
         .name("large-image-key")
         .description("Asset key of the large image uploaded in your Discord application.")
-        .defaultValue("meteor_client")
+        .defaultValue("skidded")
         .build()
     );
 
@@ -128,8 +131,6 @@ public class DiscordPresence extends Module {
     );
 
     private static final RichPresence rpc = new RichPresence();
-    private SmallImage currentSmallImage;
-    private int ticks;
     private boolean forceUpdate, lastWasInMainMenu;
 
     private final List<Script> line1Scripts = new ArrayList<>();
@@ -171,7 +172,7 @@ public class DiscordPresence extends Module {
         try {
             id = Long.parseLong(appId.get().trim());
         } catch (NumberFormatException e) {
-            error("Invalid application ID.");
+            error(appId.get().isBlank() ? "Set the Discord application ID in the module settings." : "Invalid application ID.");
             toggle();
             return;
         }
@@ -181,12 +182,9 @@ public class DiscordPresence extends Module {
 
         rpc.setLargeImage(largeImageKey.get(), largeImageText.get() + " " + MeteorClient.VERSION);
 
-        currentSmallImage = SmallImage.Snail;
-
         recompileLine1();
         recompileLine2();
 
-        ticks = 0;
         line1Ticks = 0;
         line2Ticks = 0;
         lastWasInMainMenu = false;
@@ -221,16 +219,7 @@ public class DiscordPresence extends Module {
 
     @EventHandler
     private void onTick(TickEvent.Post event) {
-        boolean update = false;
-
-        // Image
-        if (ticks >= 200 || forceUpdate) {
-            currentSmallImage = currentSmallImage.next();
-            currentSmallImage.apply();
-            update = true;
-
-            ticks = 0;
-        } else ticks++;
+        boolean update = forceUpdate;
 
         if (Utils.canUpdate()) {
             // Line 1
@@ -321,26 +310,5 @@ public class DiscordPresence extends Module {
         help.action = () -> Util.getPlatform().openUri("https://github.com/MeteorDevelopment/meteor-client/wiki/Starscript");
 
         return help;
-    }
-
-    private enum SmallImage {
-        MineGame("minegame", "MineGame159"),
-        Snail("seasnail", "seasnail8169");
-
-        private final String key, text;
-
-        SmallImage(String key, String text) {
-            this.key = key;
-            this.text = text;
-        }
-
-        void apply() {
-            rpc.setSmallImage(key, text);
-        }
-
-        SmallImage next() {
-            if (this == MineGame) return Snail;
-            return MineGame;
-        }
     }
 }

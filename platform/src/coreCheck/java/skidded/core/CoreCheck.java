@@ -70,6 +70,7 @@ public final class CoreCheck {
         PvpCheck.run();
         FarmCheck.run();
         CosmeticsCheck.run();
+        DiscordCheck.run();
         System.out.println("[skidded-core] " + checks + " checks ok, java " + System.getProperty("java.specification.version"));
     }
 

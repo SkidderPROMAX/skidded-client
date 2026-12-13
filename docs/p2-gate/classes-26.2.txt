@@ -897,7 +897,6 @@ meteordevelopment/meteorclient/systems/modules/misc/BookBot$Mode.class
 meteordevelopment/meteorclient/systems/modules/misc/BookBot$RandomType.class
 meteordevelopment/meteorclient/systems/modules/misc/BookBot.class
 meteordevelopment/meteorclient/systems/modules/misc/DiscordPresence$SelectMode.class
-meteordevelopment/meteorclient/systems/modules/misc/DiscordPresence$SmallImage.class
 meteordevelopment/meteorclient/systems/modules/misc/DiscordPresence.class
 meteordevelopment/meteorclient/systems/modules/misc/EmberSettings.class
 meteordevelopment/meteorclient/systems/modules/misc/InventoryTweaks$ListMode.class
