@@ -7,6 +7,8 @@ package meteordevelopment.meteorclient.systems.modules.misc;
 
 //Created by squidoodly
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import meteordevelopment.discordipc.DiscordIPC;
 import meteordevelopment.discordipc.RichPresence;
@@ -130,7 +132,22 @@ public class DiscordPresence extends Module {
         .build()
     );
 
-    private static final RichPresence rpc = new RichPresence();
+    /** Same button as the other versions (discord-ipc 1.1 has no button API, so it is added to the JSON it sends). */
+    public static final String DOWNLOAD_URL = "https://github.com/SkidderPROMAX/skidded-client/releases/latest";
+
+    private static final RichPresence rpc = new RichPresence() {
+        @Override
+        public JsonObject toJson() {
+            JsonObject json = super.toJson();
+            JsonObject button = new JsonObject();
+            button.addProperty("label", "Download Skidded Client");
+            button.addProperty("url", DOWNLOAD_URL);
+            JsonArray buttons = new JsonArray();
+            buttons.add(button);
+            json.add("buttons", buttons);
+            return json;
+        }
+    };
     private boolean forceUpdate, lastWasInMainMenu;
 
     private final List<Script> line1Scripts = new ArrayList<>();

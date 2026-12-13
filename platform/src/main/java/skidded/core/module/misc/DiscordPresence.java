@@ -1,5 +1,7 @@
 package skidded.core.module.misc;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import skidded.core.config.Setting;
 import skidded.core.discord.DiscordIpc;
@@ -9,8 +11,8 @@ import skidded.core.module.PlayerView;
 import skidded.core.module.Supported;
 
 /**
- * Discord Rich Presence: "Playing Skidded Client", the Minecraft version and where the player is, with the elapsed
- * time. Needs the Discord desktop client on the same machine; without it, the module waits and retries. Off by
+ * Discord Rich Presence: "Playing Skidded Client", the Minecraft version, where the player is and how many modules run,
+ * with the elapsed time and a download button. Needs the Discord desktop client on the same machine; without it, the module waits and retries. Off by
  * default: it tells the player's Discord friends what they are doing.
  */
 @Supported(from = "1.8.9")
@@ -19,6 +21,8 @@ public final class DiscordPresence extends Module {
     public static final String APP_ID = "1581603648566468640";
     /** Art asset key of the logo in that application. */
     public static final String IMAGE = "skidded";
+    /** The button under the presence (Discord shows it to the others, not on the player's own profile). */
+    public static final String DOWNLOAD_URL = "https://github.com/SkidderPROMAX/skidded-client/releases/latest";
 
     private final DiscordIpc.Connector connector;
     /** True with the real Discord: then the smoke and the tests (no data folder) never reach it. */
@@ -81,7 +85,17 @@ public final class DiscordPresence extends Module {
 
     /** What Discord shows right now. Texts in English: the player's friends read them. */
     Map<String, Object> activity() {
-        return DiscordIpc.activity("Minecraft " + host().mcVersion(), place(), startSeconds, IMAGE, "Skidded Client");
+        int on = 0;
+        for (Module m : manager().all()) {
+            if (m.isEnabled() && m != this && !(m instanceof ModuleList) && m.category() != Category.COSMETICS) on++;
+        }
+        String state = host().inWorld() && on > 0 ? place() + " - " + on + (on == 1 ? " module on" : " modules on") : place();
+        Map<String, Object> a = DiscordIpc.activity("Minecraft " + host().mcVersion(), state, startSeconds, IMAGE, "Skidded Client");
+        Map<String, Object> button = new LinkedHashMap<String, Object>();
+        button.put("label", "Download Skidded Client");
+        button.put("url", DOWNLOAD_URL);
+        a.put("buttons", Collections.singletonList(button));
+        return a;
     }
 
     private String place() {

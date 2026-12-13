@@ -237,6 +237,10 @@ final class DiscordCheck {
         Object first = discord.activities().get(0);
         check("Minecraft 1.16.5".equals(Json.get(first, "details")) && "In the menus".equals(Json.get(first, "state")), "menus: version and place");
         check("skidded".equals(Json.get(Json.get(first, "assets"), "large_image")) && "Skidded Client".equals(Json.get(Json.get(first, "assets"), "large_text")), "logo and its text");
+        Object button = Json.arr(Json.get(first, "buttons")).isEmpty() ? null : Json.arr(Json.get(first, "buttons")).get(0);
+        check(Json.arr(Json.get(first, "buttons")).size() == 1 && "Download Skidded Client".equals(Json.get(button, "label"))
+                && DiscordPresence.DOWNLOAD_URL.equals(Json.get(button, "url")) && ((String) Json.get(button, "label")).length() <= 32,
+                "one download button, label within Discord's 32 characters");
         check(await(m, new Condition() {
             @Override
             public boolean holds() {
@@ -254,6 +258,27 @@ final class DiscordCheck {
                 return "In the Nether".equals(Json.get(a.get(a.size() - 1), "state"));
             }
         }), "entering the Nether updates the presence");
+        m.register(new ModuleCheck.Everywhere());
+        m.enable("Everywhere");
+        check(await(m, new Condition() {
+            @Override
+            public boolean holds() {
+                List<Object> a = discord.activities();
+                return "In the Nether - 1 module on".equals(Json.get(a.get(a.size() - 1), "state"));
+            }
+        }), "the presence counts the running modules, itself left out");
+        m.disable("Everywhere");
+        int before = discord.activities().size();
+        h.player = SpeedrunCheck.view(0, 64, 0, 0, 0, skidded.core.math.Vec3.ZERO, true, 20, Dimension.END);
+        m.tick();
+        h.player = SpeedrunCheck.view(0, 64, 0, 0, 0, skidded.core.math.Vec3.ZERO, true, 20, Dimension.OVERWORLD);
+        check(await(m, new Condition() {
+            @Override
+            public boolean holds() {
+                List<Object> a = discord.activities();
+                return "In the Overworld".equals(Json.get(a.get(a.size() - 1), "state"));
+            }
+        }) && discord.activities().size() - before <= 2, "updates closer than " + DiscordIpc.MIN_GAP_MS + " ms are merged, the latest wins");
         int sent = discord.activities().size();
         for (int i = 0; i < 40; i++) m.tick();
         Thread.sleep(100);

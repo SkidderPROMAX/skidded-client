@@ -35,6 +35,8 @@ public final class DiscordIpc {
     public static final int OP_PING = 3;
     public static final int OP_PONG = 4;
     static final int RETRY_MS = 15000;
+    /** Discord takes 5 activity updates per 20 s; closer ones are merged (the latest wins). */
+    public static final int MIN_GAP_MS = 4000;
     /** Discord frames are small; anything larger is a broken or foreign pipe. */
     static final int MAX_FRAME = 64 * 1024;
 
@@ -184,20 +186,24 @@ public final class DiscordIpc {
 
     /** Sends each new activity, answers pings; returns when stopped, throws when Discord goes away. */
     private void serve(Pipe pipe) throws IOException {
+        long lastSent = 0;
         while (true) {
             Map<String, Object> next;
             synchronized (lock) {
-                while (running && !dirty) {
+                while (true) {
+                    if (!running) return;
+                    long wait = dirty ? lastSent + MIN_GAP_MS - System.currentTimeMillis() : 0;   // 0: until notified
+                    if (dirty && wait <= 0) break;
                     try {
-                        lock.wait();
+                        lock.wait(wait);
                     } catch (InterruptedException e) {
                         return;
                     }
                 }
-                if (!running) return;
                 next = wanted;
                 dirty = false;
             }
+            lastSent = System.currentTimeMillis();
             write(pipe.out(), OP_FRAME, setActivity(next, nonce()));
             Frame reply = read(pipe.in());
             while (reply.op == OP_PING) {

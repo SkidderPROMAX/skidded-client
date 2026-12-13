@@ -896,6 +896,7 @@ meteordevelopment/meteorclient/systems/modules/misc/BetterChat.class
 meteordevelopment/meteorclient/systems/modules/misc/BookBot$Mode.class
 meteordevelopment/meteorclient/systems/modules/misc/BookBot$RandomType.class
 meteordevelopment/meteorclient/systems/modules/misc/BookBot.class
+meteordevelopment/meteorclient/systems/modules/misc/DiscordPresence$1.class
 meteordevelopment/meteorclient/systems/modules/misc/DiscordPresence$SelectMode.class
 meteordevelopment/meteorclient/systems/modules/misc/DiscordPresence.class
 meteordevelopment/meteorclient/systems/modules/misc/EmberSettings.class
