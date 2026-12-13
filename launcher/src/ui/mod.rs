@@ -27,10 +27,10 @@ const RAIL: f32 = 76.0;
 
 /// What changed in this release, shown on the home page. Kept short: one line each.
 const NEWS: [&str; 4] = [
+    "26.2: 3D avatar and emotes, menu > Cosmetics.",
     "Click GUI: Insert on 26.2, Right Shift on the others.",
     "Discord status with a Download button.",
     "Update button when a new client is out.",
-    "Optimization mods for more versions, safer installs.",
 ];
 
 struct FileRow {

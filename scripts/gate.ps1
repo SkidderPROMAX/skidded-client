@@ -85,6 +85,14 @@ function Step-Fingerprint {
 
     $null = robocopy (Join-Path $root "src\main\java") (Join-Path $Work "src\main\java") /MIR /NFL /NDL /NJH /NJS /NP
     if ($LASTEXITCODE -ge 8) { throw "robocopy failed (code $LASTEXITCODE)" }
+    # The cosmetics source set of build.gradle.kts (platform/ core, plain Java), in the jar next to the shared code: same list
+    $core = Join-Path $root "platform\src\main\java\skidded\core"
+    foreach ($d in "cosmetics", "json", "model") {
+        $null = robocopy (Join-Path $core $d) (Join-Path $Work "src\main\java\skidded\core\$d") /MIR /NFL /NDL /NJH /NJS /NP
+        if ($LASTEXITCODE -ge 8) { throw "robocopy failed (code $LASTEXITCODE)" }
+    }
+    New-Item -ItemType Directory -Force (Join-Path $Work "src\main\java\skidded\core\module") | Out-Null
+    Copy-Item (Join-Path $core "module\Keys.java") (Join-Path $Work "src\main\java\skidded\core\module") -Force
 
     # 2. 1.21.11 compilation classpath (Loom downloads and remaps: slow the first time)
     $code = Invoke-Gradle $Work @("gateInfo", "--console=plain") (Join-Path $Work "gradle.log")

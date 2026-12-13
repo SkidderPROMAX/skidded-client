@@ -11,11 +11,13 @@ import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.gui.tabs.TabScreen;
 import meteordevelopment.meteorclient.pathing.PathManagers;
 import meteordevelopment.meteorclient.systems.modules.Modules;
+import meteordevelopment.meteorclient.systems.modules.cosmetics.CustomModel;
 import meteordevelopment.meteorclient.utils.misc.input.KeyBinds;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
@@ -76,6 +78,24 @@ public class SmokeGameTest implements FabricClientGameTest {
                 // 3. GUI in game, through the real keybind
                 openAndCloseGui(context, "02-gui-in-game");
                 context.waitTicks(20);
+
+                // 4. Custom model: the avatar loads from the jar and replaces the local player's body (third person, front)
+                context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+                context.waitTicks(5);
+                context.takeScreenshot("03a-vanilla-model");
+                context.runOnClient(mc -> Modules.get().get(CustomModel.class).enable());
+                check(context.computeOnClient(mc -> Modules.get().get(CustomModel.class).isActive()), "custom-model did not load its avatar");
+                context.runOnClient(mc -> Modules.get().get(CustomModel.class).play(CustomModel.Emote.Wave));
+                // The emote runs on the wall clock and a gametest renders a frame only for a screenshot: wait real time between them
+                // (each frame moves the emote on by at most 0.25 s).
+                for (int i = 1; i <= 4; i++) {
+                    Thread.sleep(300);
+                    context.takeScreenshot("03b-custom-model-" + i);
+                }
+                context.runOnClient(mc -> {
+                    Modules.get().get(CustomModel.class).disable();
+                    mc.options.setCameraType(CameraType.FIRST_PERSON);
+                });
             } catch (Exception e) {
                 throw new AssertionError("Smoke test: closing the connection: " + e, e);
             }

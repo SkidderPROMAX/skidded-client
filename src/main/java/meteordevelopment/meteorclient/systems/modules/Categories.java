@@ -18,6 +18,7 @@ public class Categories {
     public static final Category World = new Category("World", () -> DisplayItemUtils.toStack(Items.GRASS_BLOCK));
     public static final Category Misc = new Category("Misc", () -> DisplayItemUtils.toStack(Items.LAVA_BUCKET));
     public static final Category Donut = new Category("Donut", () -> DisplayItemUtils.toStack(Items.COOKIE));
+    public static final Category Cosmetics = new Category("Cosmetics", () -> DisplayItemUtils.toStack(Items.PLAYER_HEAD));
 
     public static boolean REGISTERING;
 
@@ -32,6 +33,7 @@ public class Categories {
         Modules.registerCategory(World);
         Modules.registerCategory(Misc);
         Modules.registerCategory(Donut);
+        Modules.registerCategory(Cosmetics);
 
         // Addons
         AddonManager.ADDONS.forEach(MeteorAddon::onRegisterCategories);

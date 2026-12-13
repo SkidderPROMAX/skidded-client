@@ -105,6 +105,8 @@ final class CosmeticsCheck {
         av.update(s, 0f);
         float[] rest = av.pos.clone();
         av.play(clap);
+        av.update(s, 0f);
+        check(av.emote() == clap, "an emote survives a first frame with dt = 0 (no time measured yet)");
         for (int i = 0; i < 6; i++) av.update(s, 1f / 30f);
         float[] l = handTip(av, "hand.L"), r = handTip(av, "hand.R");
         float d = (float) Math.sqrt((l[0] - r[0]) * (l[0] - r[0]) + (l[1] - r[1]) * (l[1] - r[1]) + (l[2] - r[2]) * (l[2] - r[2]));

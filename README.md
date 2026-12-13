@@ -93,9 +93,13 @@ Sodium, Baritone and ViaFabricPlus are optional. Sodium and ViaFabricPlus compat
 - **Cosmetics** (1): client-side cosmetics, foundation only (next section)
 - **Misc** (1): DiscordPresence (see Discord Rich Presence below)
 
-## Cosmetics module (lot 0; lots 1 to 7 follow)
+## Cosmetics module (lots 0 and 1; lots 2 to 7 follow)
 
-Client-side only: no packet, no server mod. Lot 0 is the foundation and renders nothing yet:
+Client-side only: no packet, no server mod, other players still see the normal skin.
+
+- Lot 1: your player is a 3D avatar (`steve_grotesque_hd`, classic and slim arms) wearing your own skin, with seven original emotes (wave, cheer, clap, headbang, robot, shuffle, bow). On 1.21.11 to 1.8.9: the Cosmetics module, `.emote <name>`. On 26.2: menu (Insert) > Cosmetics > Custom Model, with one button per emote and an emote key; the same model files and `skidded.core.cosmetics` code are compiled into the 26.2 jar.
+
+Lot 0 is the foundation:
 
 - a typed config (`config.json` plus a generated `config.schema.json`, 158 settings), validated all-or-nothing with readable messages, with presets, hot reload and a toggle key (F9 by default);
 - a geometry format (`skidded-geo/1`: bones, cubes, vanilla-style skin UVs), a flat mesh builder and an LRU mesh cache, with triangle, bone and texture budgets enforced when a file is parsed;

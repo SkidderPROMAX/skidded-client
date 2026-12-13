@@ -107,11 +107,11 @@ public final class Avatar {
             if (!emote.loop && frame >= emote.length) stopping = true;
             if (emote.loop) frame %= emote.length;
             weight = stopping ? weight - dt / Math.max(blendOut, 1e-3f) : weight + dt / Math.max(blendIn, 1e-3f);
-            if (weight <= 0f) {
+            if (stopping && weight <= 0f) {   // only a fade-out ends it: a first frame with dt = 0 leaves the weight at 0
                 emote = null;
                 weight = 0f;
             } else {
-                if (weight > 1f) weight = 1f;
+                weight = Math.max(0f, Math.min(1f, weight));
                 float w = ease(weight, easing);
                 boolean movesHips = emote.sample(Math.min(frame, emote.length), emoteRot, animated, hipsPos);
                 for (int b = 0; b < n; b++) {

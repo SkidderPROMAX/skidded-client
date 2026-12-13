@@ -50,6 +50,18 @@ val pinned = configurations.create("pinned") {
 val launcher = sourceSets.create("launcher") {
     java.srcDir("src/launcher/java")
 }
+// The 3D avatar and emotes of the other versions (platform/, plain Java 8 without Minecraft): the same sources and model
+// files, compiled into this jar for the custom-model module.
+val cosmetics = sourceSets.create("cosmetics") {
+    java.srcDir("platform/src/main/java")
+    java.include("skidded/core/cosmetics/**", "skidded/core/json/**", "skidded/core/model/**", "skidded/core/module/Keys.java")
+    resources.srcDir("platform/src/main/resources")
+    resources.include("skidded/cosmetics/model/**", "skidded/cosmetics/anims/**")
+}
+sourceSets.main {
+    compileClasspath += cosmetics.output
+    runtimeClasspath += cosmetics.output
+}
 // One compat source set per third-party mod, and per version of its API when it changes: compiled against that mod's jar
 // only, never against main. Its classes are in the jar and in the dev runtime like those of main; the MixinPlugin picks
 // what applies (docs/compat-matrix.md). At runtime: classesDirs only, these sets have no resources and a missing
@@ -104,6 +116,7 @@ dependencies {
     "gametestCompileOnly"(libs.viafabricplus)
     "gametestRuntimeOnly"("net.fabricmc.fabric-api:fabric-api:${fapiVersion}")
     "gametestRuntimeOnly"(files(compat.map { it.output.classesDirs }))
+    "gametestRuntimeOnly"(cosmetics.output)
     if (providers.gradleProperty("smoke.vfp").isPresent) "gametestRuntimeOnly"(libs.viafabricplus)
     // -Psmoke.sodium=<version> only changes the runtime: compilation stays on the catalog pin
     providers.gradleProperty("smoke.sodium").orNull?.let { "gametestRuntimeOnly"(if (it.isBlank()) libs.sodium else "maven.modrinth:sodium:$it") }
@@ -252,6 +265,7 @@ tasks {
 
         // Include launcher classes
         from(launcher.output)
+        from(cosmetics.output)
         compat.forEach { from(it.output) }
 
         manifest {

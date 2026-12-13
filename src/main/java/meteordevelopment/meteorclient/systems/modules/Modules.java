@@ -82,6 +82,7 @@ public class Modules extends System<Modules> {
         initWorld();
         initMisc();
         initDonut();
+        add(new meteordevelopment.meteorclient.systems.modules.cosmetics.CustomModel());
     }
 
     @Override
