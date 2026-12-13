@@ -17,7 +17,7 @@ The modules live in the core (`skidded.core.module`, strict Java 8, no Minecraft
 
 ## The range rule, checked in three places
 
-1. `ModuleManager.enable` refuses out of range or without a capability; the reason is stated (`hors plage (a..b, version v)`, `capacite manquante : [X]`).
+1. `ModuleManager.enable` refuses out of range or without a capability; the reason is stated (`out of range (a..b, version v)`, `missing capability: [X]`).
 2. `coreCheck` (1,210 checks to date, under each version's game JDK) exercises the manager with a `FakeHost`: open and bounded ranges, capabilities, isolated faults, settings, commands, restoration from the config.
 3. The smoke test replays the rule on the version's real host: at the menu, `selfTest()` enables everything that can be, and *independently* recomputes (range re-read from the annotation, host capabilities) what should have been; a disagreement, a module error or the absence of a tick makes the line `KO` and the smoke test red. The line is compared by the gate with `docs/p3-gate/modules-<v>.txt`: a module enabled out of its range, or refused within its range, changes the line.
 

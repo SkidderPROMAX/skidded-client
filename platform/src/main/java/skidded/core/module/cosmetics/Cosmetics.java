@@ -70,7 +70,7 @@ public final class Cosmetics extends Module {
     private int sinceCheck;
 
     public Cosmetics() {
-        super(Category.COSMETICS, "Modele, emotes, cosmetiques, auras, effets et skybox (rendu cote client) ; .cosmetics pour les presets", Capability.PRINT,
+        super(Category.COSMETICS, "Model, emotes, cosmetics, auras, effects and skybox (client-side rendering); .cosmetics for presets", Capability.PRINT,
                 Capability.KEYBOARD);
     }
 
@@ -81,17 +81,17 @@ public final class Cosmetics extends Module {
         if (dir != null) {
             file = dir.resolve("cosmetics").resolve("config.json");
             watched = file.toFile();
-            load("demarrage");
+            load("startup");
         }
         bindKey(config.active().text(toggleKey));
         loadAvatar();
-        command("emote", "<nom> | stop | list", new CommandHandler() {
+        command("emote", "<name> | stop | list", new CommandHandler() {
             @Override
             public void run(String[] args) {
                 emote(args);
             }
         });
-        command("cosmetics", "[reload | preset <nom>]", new CommandHandler() {
+        command("cosmetics", "[reload | preset <name>]", new CommandHandler() {
             @Override
             public void run(String[] args) {
                 handle(args);
@@ -104,7 +104,7 @@ public final class Cosmetics extends Module {
         if (!host().inWorld()) return;
         for (String line : pending) print(line);
         pending.clear();
-        print(TAG + "preset " + config.activeName() + ", touche " + config.active().text(toggleKey) + " pour basculer");
+        print(TAG + "preset " + config.activeName() + ", key " + config.active().text(toggleKey) + " to toggle");
     }
 
     @Override
@@ -112,7 +112,7 @@ public final class Cosmetics extends Module {
         if (file == null || !config.active().flag(hotReload)) return;
         if (++sinceCheck < config.active().integer(pollTicks)) return;
         sinceCheck = 0;
-        if (watched.lastModified() != lastModified || watched.length() != lastLength) load("fichier modifie");
+        if (watched.lastModified() != lastModified || watched.length() != lastLength) load("file changed");
     }
 
     // --- avatar and emotes
@@ -143,7 +143,7 @@ public final class Cosmetics extends Module {
                 String file = "model/" + name + (v == 1 ? "_slim" : "") + ".geo.json";
                 String text = resource(file);
                 if (text == null) {
-                    if (v == 0) say("modele introuvable : " + file);
+                    if (v == 0) say("model not found: " + file);
                     continue;   // no slim variant: the classic model serves both skins
                 }
                 Geometry.Result geo = Geometry.parse(text);
@@ -159,24 +159,24 @@ public final class Cosmetics extends Module {
                 if (anim != null) emotes.put(anim.name, anim);
             }
         } catch (IOException e) {
-            say("modele illisible : " + e);
+            say("unreadable model: " + e);
         }
     }
 
     private void emote(String[] args) {
         if (avatars[0] == null) {
-            say("pas d'avatar charge");
+            say("no avatar loaded");
         } else if (args.length == 0 || args[0].equalsIgnoreCase("list")) {
-            say("emotes : " + emotes.keySet() + " (.emote <nom>, .emote stop)");
+            say("emotes: " + emotes.keySet() + " (.emote <name>, .emote stop)");
         } else if (args[0].equalsIgnoreCase("stop")) {
             for (Avatar a : avatars) {
                 if (a != null) a.stop();
             }
         } else if (!config.active().flag(emotesOn)) {
-            say("emotes desactivees (emotes/enabled)");
+            say("emotes disabled (emotes/enabled)");
         } else {
             Anim a = emotes.get(args[0].toLowerCase(java.util.Locale.ROOT));
-            if (a == null) say("emote inconnue : " + args[0] + " (" + emotes.keySet() + ")");
+            if (a == null) say("unknown emote: " + args[0] + " (" + emotes.keySet() + ")");
             else {
                 for (Avatar av : avatars) {
                     if (av != null) av.play(a);   // both variants: a skin change mid-emote keeps the emote
@@ -193,7 +193,7 @@ public final class Cosmetics extends Module {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] buf = new byte[8192];
             for (int r; (r = in.read(buf)) > 0; ) {
-                if (out.size() + r > MAX_BYTES) throw new IOException(path + " : plus de 1 Mo");
+                if (out.size() + r > MAX_BYTES) throw new IOException(path + ": over 1 MB");
                 out.write(buf, 0, r);
             }
             return new String(out.toByteArray(), StandardCharsets.UTF_8);
@@ -206,22 +206,22 @@ public final class Cosmetics extends Module {
 
     private void handle(String[] args) {
         if (args.length == 0) {
-            say("preset " + config.activeName() + " (disponibles : " + config.presetNames() + ")");
-            say("touche " + config.active().text(toggleKey) + ", fichier " + (file == null ? "(en memoire)" : file));
+            say("preset " + config.activeName() + " (available: " + config.presetNames() + ")");
+            say("key " + config.active().text(toggleKey) + ", file " + (file == null ? "(in memory)" : file));
         } else if (args[0].equalsIgnoreCase("reload") && args.length == 1) {
-            if (file == null) say("aucun fichier : config en memoire");
-            else load("commande");
+            if (file == null) say("no file: config in memory");
+            else load("command");
         } else if (args[0].equalsIgnoreCase("preset") && args.length <= 2) {
-            if (args.length == 1) say("presets : " + config.presetNames() + " (actif : " + config.activeName() + ")");
+            if (args.length == 1) say("presets: " + config.presetNames() + " (active: " + config.activeName() + ")");
             else selectPreset(args[1]);
         } else {
-            say("usage : .cosmetics [reload | preset <nom>]");
+            say("usage: .cosmetics [reload | preset <name>]");
         }
     }
 
     private void selectPreset(String name) {
         if (!config.select(name)) {
-            say("preset inconnu : " + name + " (disponibles : " + config.presetNames() + ")");
+            say("unknown preset: " + name + " (available: " + config.presetNames() + ")");
             return;
         }
         say("preset " + name);
@@ -232,7 +232,7 @@ public final class Cosmetics extends Module {
             Config.writeAtomic(file, (Json.write(root, true) + "\n").getBytes(StandardCharsets.UTF_8));
             remember();
         } catch (IOException | RuntimeException e) {
-            say("preset applique, mais fichier non reecrit : " + e);
+            say("preset applied, but file not rewritten: " + e);
         }
     }
 
@@ -244,7 +244,7 @@ public final class Cosmetics extends Module {
         try {   // the schema is documentation only: failing to write it must not block loading the config
             writeIfDifferent(file.resolveSibling("config.schema.json"), Schema.v1().describe());
         } catch (IOException e) {
-            say("config.schema.json non ecrit : " + e);
+            say("config.schema.json not written: " + e);
         }
         String text;
         try {
@@ -252,24 +252,24 @@ public final class Cosmetics extends Module {
             text = read();
         } catch (IOException e) {
             remember();   // an unreadable file is retried only once it changes, like a rejected one
-            say("config illisible : " + e);
+            say("unreadable config: " + e);
             return;
         }
         remember();   // even if rejected, this content is reread only if it changes: the error does not repeat on every check
         CosmeticsConfig.Result result = CosmeticsConfig.parse(text);
         report(result.issues);
         if (result.config == null) {
-            say("config refusee (" + why + ") : la precedente reste active");
+            say("config rejected (" + why + "): the previous one stays active");
             return;
         }
         config = result.config;
         bindKey(config.active().text(toggleKey));
         loadAvatar();
-        say("config chargee (" + why + ") : preset " + config.activeName());
+        say("config loaded (" + why + "): preset " + config.activeName());
     }
 
     private String read() throws IOException {
-        if (Files.size(file) > MAX_BYTES) throw new IOException("fichier de plus de 1 Mo");
+        if (Files.size(file) > MAX_BYTES) throw new IOException("file over 1 MB");
         return new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
     }
 
@@ -288,11 +288,11 @@ public final class Cosmetics extends Module {
         for (int pass = 0; pass < 2; pass++) {   // errors first, then warnings
             for (Issue i : issues) {
                 if (i.error != (pass == 0)) continue;
-                System.err.println("[skidded] cosmetics " + file + " : " + i);
+                System.err.println("[skidded] cosmetics " + file + ": " + i);
                 if (shown++ < SHOWN_ISSUES) say(i.toString());
             }
         }
-        if (shown > SHOWN_ISSUES) say("(" + (shown - SHOWN_ISSUES) + " autres dans le journal du jeu)");
+        if (shown > SHOWN_ISSUES) say("(" + (shown - SHOWN_ISSUES) + " more in the game log)");
     }
 
     /** One line for the player: right away if they are in a game and the module is active, otherwise on activation. */

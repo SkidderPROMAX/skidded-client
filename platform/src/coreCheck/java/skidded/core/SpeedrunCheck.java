@@ -99,14 +99,14 @@ final class SpeedrunCheck {
         m.bus().post(new PacketEvent(PacketEvent.Direction.OUTBOUND, new ChatPacket("Seed: [5]")));
         check(m.seed() == 42L, "player, long overflow, text and outbound line: the seed does not change");
         m.command(".seed");
-        check(last(host).equals("graine : 42"), last(host));
+        check(last(host).equals("seed: 42"), last(host));
         m.command(".seed 1234");
         check(m.seed() == 1234L, ".seed n");
         m.command(".seed hello world");
         check(m.seed() == "hello world".hashCode(), ".seed text");
         m.command(".seed clear");
         m.command(".seed");
-        check(m.seed() == null && last(host).startsWith("graine inconnue"), "clear");
+        check(m.seed() == null && last(host).startsWith("unknown seed"), "clear");
         m.setSeed(5L);
         host.inWorld = false;
         ticks(m, 59);
@@ -167,16 +167,16 @@ final class SpeedrunCheck {
         ModuleManager m = with(host, new StrongholdFinder());
         StrongholdFinder finder = (StrongholdFinder) m.find("StrongholdFinder");
         m.command(".stronghold");
-        check(last(host).startsWith("aucun lancer"), last(host));
+        check(last(host).startsWith("no throws"), last(host));
         fly(host, m, 7, 0, 0, 1500, -1100, 40);
-        check(finder.estimate() == null && printed(host, "1 lancer : cap "), "one throw: only a heading");
+        check(finder.estimate() == null && printed(host, "1 throw: heading "), "one throw: only a heading");
         fly(host, m, 8, 400, 300, 1500, -1100, 40);
         check(finder.estimate() != null, "two throws: one point");
         check(Math.abs(finder.estimate().x - 1500) < 0.5 && Math.abs(finder.estimate().z + 1100) < 0.5, "point found: " + finder.estimate());
-        check(printed(host, "forteresse vers x=1500 z=-1100 (chunk 93, -69), 2 lancers, anneau 1"), last(host));
+        check(printed(host, "stronghold near x=1500 z=-1100 (chunk 93, -69), 2 throws, ring 1"), last(host));
         RecordingRenderer r = new RecordingRenderer();
         m.render2D(r);
-        check(r.drew("Forteresse x=1500 z=-1100"), "HUD : " + r.texts);
+        check(r.drew("Stronghold x=1500 z=-1100"), "HUD : " + r.texts);
         m.config().find("strongholdfinder.hud").deserialize("false");
         r = new RecordingRenderer();
         m.render2D(r);
@@ -185,17 +185,17 @@ final class SpeedrunCheck {
         check(finder.estimate() == null, "clear");
         host.printed.clear();
         fly(host, m, 9, 0, 0, 0, 2, 2);
-        check(printed(host, "lancer trop court"), "1-block throw: ignored");
+        check(printed(host, "throw too short"), "1-block throw: ignored");
         host.printed.clear();
         fly(host, m, 10, 0, 0, 0, 900, 40);
         fly(host, m, 11, 200, 0, 200, 900, 40);
-        check(finder.estimate() == null && printed(host, "paralleles"), "two parallel throws");
+        check(finder.estimate() == null && printed(host, "parallel"), "two parallel throws");
         host.inWorld = false;
         ticks(m, 59);
-        check(m.command(".stronghold") && !printed(host, "aucun lancer"), "59 ticks out of game: the throws stay");
+        check(m.command(".stronghold") && !printed(host, "no throws"), "59 ticks out of game: the throws stay");
         ticks(m, 1);
         m.command(".stronghold");
-        check(last(host).startsWith("aucun lancer"), "60 ticks out of game: throws forgotten");
+        check(last(host).startsWith("no throws"), "60 ticks out of game: throws forgotten");
     }
 
     // --- BastionLocator: values drawn from the game's WorldgenRandom (1.16.1, 1.16.5, 1.20.4, 1.21.11); columns: seed, region x, z, chunk x, z, 3rd draw, reseeded draw
@@ -233,7 +233,7 @@ final class SpeedrunCheck {
             host.player = view(8000, 64, -4000, 0, 0, Vec3.ZERO, true, 20, Dimension.OVERWORLD);
             ModuleManager m = with(host, new BastionLocator());
             m.command(".bastion");
-            check(last(host).startsWith("graine inconnue"), v + ": no seed");
+            check(last(host).startsWith("unknown seed"), v + ": no seed");
             m.setSeed(123456789L);
             host.printed.clear();
             m.command(".bastion");
@@ -247,12 +247,12 @@ final class SpeedrunCheck {
             check(host.printed.size() == 2, v + ": bastionlocator.count");
             host.player = view(8000, 64, -4000, 0, 0, Vec3.ZERO, true, 20, Dimension.END);
             m.command(".bastion");
-            check(last(host).startsWith("a utiliser en partie"), v + ": in the End");
+            check(last(host).startsWith("use in game"), v + ": in the End");
         }
         ModuleManager legacy = ModuleCheck.manager(new FakeHost("1.8.9"));
         legacy.register(new BastionLocator());
         String refusal = legacy.enable("BastionLocator");
-        check(refusal != null && refusal.startsWith("hors plage (1.16.1.., version 1.8.9)"), "1.8.9: " + refusal);
+        check(refusal != null && refusal.startsWith("out of range (1.16.1.., version 1.8.9)"), "1.8.9: " + refusal);
     }
 
     // --- PortalCalculator
@@ -273,14 +273,14 @@ final class SpeedrunCheck {
         host.player = view(800, 70, -1600, 0, 0, Vec3.ZERO, true, 20, Dimension.OVERWORLD);
         ModuleManager m = with(host, new PortalCalculator());
         m.command(".portal");
-        check(host.printed.get(0).equals("overworld (800, -1600) -> nether (100, -200)") && host.printed.get(1).contains("+-16 blocs"), host.printed.toString());
+        check(host.printed.get(0).equals("overworld (800, -1600) -> nether (100, -200)") && host.printed.get(1).contains("+-16 blocks"), host.printed.toString());
         host.printed.clear();
         m.command(".portal 100 -200");
         check(host.printed.get(0).equals("overworld (100, -200) -> nether (12, -25)"), host.printed.toString());
         host.printed.clear();
         host.player = view(100, 70, -200, 0, 0, Vec3.ZERO, true, 20, Dimension.NETHER);
         m.command(".portal");
-        check(host.printed.get(0).equals("nether (100, -200) -> overworld (800, -1600)") && host.printed.get(1).contains("+-128 blocs"), host.printed.toString());
+        check(host.printed.get(0).equals("nether (100, -200) -> overworld (800, -1600)") && host.printed.get(1).contains("+-128 blocks"), host.printed.toString());
         m.command(".portal x z");
         check(last(host).startsWith("usage"), "invalid coordinates");
         m.command(".portal NaN 5");
@@ -289,12 +289,12 @@ final class SpeedrunCheck {
         check(last(host).startsWith("usage"), "infinite coordinate: usage");
         host.player = view(0, 70, 0, 0, 0, Vec3.ZERO, true, 20, Dimension.END);
         m.command(".portal");
-        check(last(host).startsWith("a utiliser dans"), "in the End");
+        check(last(host).startsWith("use in the"), "in the End");
         FakeHost old = new FakeHost("1.16.1");
         old.player = view(80, 70, 80, 0, 0, Vec3.ZERO, true, 20, Dimension.OVERWORLD);
         ModuleManager mo = with(old, new PortalCalculator());
         mo.command(".portal");
-        check(old.printed.get(1).contains("+-128 blocs"), "1.16.1: 128 toward the Nether");
+        check(old.printed.get(1).contains("+-128 blocks"), "1.16.1: 128 toward the Nether");
     }
 
     // --- PearlPhase : the simulated flight is checked against the closed form of the recurrence v' = 0.99 v - 0.03
@@ -343,7 +343,7 @@ final class SpeedrunCheck {
             ModuleManager mm = with(h, new PearlPhase());
             mm.command(".pearl");
             boolean sideways = !last(h).contains("x=0 ");
-            check(last(h).startsWith("perle lancee maintenant : atterrit vers") && sideways == !v.equals("1.8.9"), v + ": " + last(h));
+            check(last(h).startsWith("pearl thrown now: lands near") && sideways == !v.equals("1.8.9"), v + ": " + last(h));
         }
 
         // pearl in flight: tracked if it leaves the player's hand, not if it is far away; speed measured if the host does not provide it
@@ -356,7 +356,7 @@ final class SpeedrunCheck {
         mm.tick();
         RecordingRenderer r = new RecordingRenderer();
         mm.render2D(r);
-        check(r.drew("Perle montee : atterrit vers"), "pearl in flight: " + r.texts);
+        check(r.drew("Pearl rising: lands near"), "pearl in flight: " + r.texts);
         f.entities = new ArrayList<EntityView>();
         mm.tick();
         r = new RecordingRenderer();
@@ -377,7 +377,7 @@ final class SpeedrunCheck {
         mm.tick();
         r = new RecordingRenderer();
         mm.render2D(r);
-        check(r.drew("Perle montee : atterrit vers"), "measured speed: " + r.texts);
+        check(r.drew("Pearl rising: lands near"), "measured speed: " + r.texts);
     }
 
     // --- AutoReset
@@ -390,8 +390,8 @@ final class SpeedrunCheck {
         check(!host.did("reset"), "no trigger: never");
         m.command(".reset 2");
         ticks(m, 39);
-        check(!host.did("reset") && printed(host, "reset dans 2 s"), "2 s countdown: nothing before tick 40");
-        check(printed(host, "reset dans 1 s"), "countdown shown");
+        check(!host.did("reset") && printed(host, "reset in 2 s"), "2 s countdown: nothing before tick 40");
+        check(printed(host, "reset in 1 s"), "countdown shown");
         ticks(m, 1);
         check(host.count("reset") == 1, "reset at tick 40");
         ticks(m, 50);
@@ -403,7 +403,7 @@ final class SpeedrunCheck {
         m.command(".reset 1");
         m.command(".reset cancel");
         ticks(m, 100);
-        check(host.count("reset") == 1 && printed(host, "reset annule"), "cancel");
+        check(host.count("reset") == 1 && printed(host, "reset cancelled"), "cancel");
         m.command(".reset 0");
         ticks(m, 1);
         check(host.count("reset") == 2, ".reset 0: on the next tick");
@@ -416,7 +416,7 @@ final class SpeedrunCheck {
         ticks(m, 99);
         check(host.count("reset") == 2, "5 s timer: not before 100 ticks");
         ticks(m, 1);
-        check(host.count("reset") == 3 && printed(host, "minuteur"), "5 s timer");
+        check(host.count("reset") == 3 && printed(host, "timer"), "5 s timer");
         host.player = null;
         ticks(m, 1);
         m.config().find("autoreset.timer").deserialize("0");
@@ -426,7 +426,7 @@ final class SpeedrunCheck {
         check(host.count("reset") == 3, "health 10 > 6: nothing");
         host.player = view(0, 64, 0, 0, 0, Vec3.ZERO, true, 6, Dimension.OVERWORLD);
         ticks(m, 1);
-        check(host.count("reset") == 4 && printed(host, "vie basse"), "health 6 <= 6");
+        check(host.count("reset") == 4 && printed(host, "low health"), "health 6 <= 6");
         FakeHost out = new FakeHost("1.8.9");
         out.inWorld = false;
         ModuleManager mo = with(out, new AutoReset());

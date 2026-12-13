@@ -22,7 +22,7 @@ public final class PortalCalculator extends Module {
     private static final McVersion NARROW_NETHER_SEARCH_SINCE = McVersion.parse("1.16.2");
 
     public PortalCalculator() {
-        super(Category.SPEEDRUN, "Convertit Overworld et Nether (x8) et donne le rayon de recherche du portail", Capability.PLAYER, Capability.PRINT, Capability.COMMANDS);
+        super(Category.SPEEDRUN, "Converts between Overworld and Nether (x8) and gives the portal search radius", Capability.PLAYER, Capability.PRINT, Capability.COMMANDS);
     }
 
     /** Arrival coordinate in the Nether for an Overworld coordinate. */
@@ -52,22 +52,22 @@ public final class PortalCalculator extends Module {
                     x = Double.parseDouble(args[0]);
                     z = Double.parseDouble(args[1]);
                 } catch (NumberFormatException e) {
-                    print("usage : .portal [x z]");
+                    print("usage: .portal [x z]");
                     return;
                 }
                 if (!Double.isFinite(x) || !Double.isFinite(z)) {   // parseDouble accepts "NaN" and "Infinity"
-                    print("usage : .portal [x z]");
+                    print("usage: .portal [x z]");
                     return;
                 }
             } else if (args.length == 0 && me != null) {
                 x = me.pos.x;
                 z = me.pos.z;
             } else {
-                print("usage : .portal [x z]  (sans argument, il faut etre en partie)");
+                print("usage: .portal [x z]  (without arguments, you must be in game)");
                 return;
             }
             if (from != Dimension.OVERWORLD && from != Dimension.NETHER) {
-                print("a utiliser dans l'Overworld ou le Nether");
+                print("use in the Overworld or the Nether");
                 return;
             }
             boolean toNether = from == Dimension.OVERWORLD;
@@ -75,7 +75,7 @@ public final class PortalCalculator extends Module {
             double tz = toNether ? toNether(z) : toOverworld(z);
             print((toNether ? "overworld" : "nether") + " (" + MathUtil.floor(x) + ", " + MathUtil.floor(z) + ") -> " + (toNether ? "nether" : "overworld")
                     + " (" + MathUtil.floor(tx) + ", " + MathUtil.floor(tz) + ")");
-            print("portail existant cherche a +-" + searchRadius(manager().version(), toNether) + " blocs de l'arrivee, sinon le jeu en cree un");
+            print("existing portal searched within +-" + searchRadius(manager().version(), toNether) + " blocks of the arrival, otherwise the game creates one");
         });
     }
 }

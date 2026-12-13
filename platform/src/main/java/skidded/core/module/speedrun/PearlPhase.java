@@ -55,7 +55,7 @@ public final class PearlPhase extends Module {
     private String phase = "";
 
     public PearlPhase() {
-        super(Category.SPEEDRUN, "Prevoit l'atterrissage d'une perle d'ender (lancer simule ou perle en vol)", Capability.PLAYER, Capability.ENTITIES, Capability.BLOCKS,
+        super(Category.SPEEDRUN, "Predicts where an ender pearl lands (simulated throw or pearl in flight)", Capability.PLAYER, Capability.ENTITIES, Capability.BLOCKS,
                 Capability.PRINT, Capability.COMMANDS);
     }
 
@@ -87,13 +87,13 @@ public final class PearlPhase extends Module {
         command("pearl", "", args -> {
             PlayerView me = host().player();
             if (me == null) {
-                print("hors partie");
+                print("not in game");
                 return;
             }
             Vec3 motion = me.rotation.toDirection().scale(SPEED);
             if (manager().version().isAtLeast(INHERITS_MOMENTUM_SINCE)) motion = motion.add(me.velocity.x, me.onGround ? 0 : me.velocity.y, me.velocity.z);
             Landing l = predict(host(), me.pos.add(0, me.eyeHeight - 0.1, 0), motion, MAX_TICKS);
-            print("perle lancee maintenant : " + describe(l));
+            print("pearl thrown now: " + describe(l));
         });
     }
 
@@ -129,17 +129,17 @@ public final class PearlPhase extends Module {
         tracked = pearl.id;
         previous = pearl.pos;
         if (motion == null) return;
-        phase = motion.y > 0.02 ? "montee" : (motion.y < -0.02 ? "descente" : "sommet");
+        phase = motion.y > 0.02 ? "rising" : (motion.y < -0.02 ? "falling" : "apex");
         shown = predict(host(), pearl.pos, motion, MAX_TICKS);
     }
 
     @Override
     protected void render2D(Renderer2D renderer) {
-        if (shown != null) renderer.drawText("Perle " + phase + " : " + describe(shown), 4, 4 + renderer.fontHeight() + 2, 0xFFFFFFFF, true);
+        if (shown != null) renderer.drawText("Pearl " + phase + ": " + describe(shown), 4, 4 + renderer.fontHeight() + 2, 0xFFFFFFFF, true);
     }
 
     private static String describe(Landing l) {
         String where = "x=" + Math.round(l.pos.x) + " y=" + Math.round(l.pos.y) + " z=" + Math.round(l.pos.z);
-        return l.known ? "atterrit vers " + where + " dans " + l.ticks + " ticks" : "inconnu apres " + l.ticks + " ticks (chunk non charge ou vide), dernier point " + where;
+        return l.known ? "lands near " + where + " in " + l.ticks + " ticks" : "unknown after " + l.ticks + " ticks (chunk not loaded or empty), last point " + where;
     }
 }

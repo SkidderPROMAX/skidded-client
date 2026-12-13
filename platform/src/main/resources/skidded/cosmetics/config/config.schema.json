@@ -1,17 +1,17 @@
 {
   "version_schema": 1,
-  "fichier": "config.json: an object. A missing parameter takes its default; an unknown key is reported then ignored; an invalid value makes the whole file rejected (the previous config stays active).",
-  "cles_speciales": {
+  "file": "config.json: an object. A missing parameter takes its default; an unknown key is reported then ignored; an invalid value makes the whole file rejected (the previous config stays active).",
+  "special_keys": {
     "version_schema": "Required, equals 1. A schema newer than the client's is rejected.",
     "active_preset": "Name of the applied preset: \"base\" (none) or a key of presets.",
     "presets": "Object name -> partial values. A preset can override any parameter except those marked global."
   },
-  "parametres": [
+  "parameters": [
     {
       "path": "toggle_key",
-      "type": "texte",
-      "defaut": "F9",
-      "choix": [
+      "type": "text",
+      "default": "F9",
+      "choices": [
         "F1",
         "F2",
         "F3",
@@ -31,15 +31,15 @@
     },
     {
       "path": "hot_reload",
-      "type": "booleen",
-      "defaut": true,
+      "type": "boolean",
+      "default": true,
       "global": true,
       "doc": "Reloads this file as soon as it changes on disk."
     },
     {
       "path": "reload_poll_ticks",
-      "type": "entier",
-      "defaut": 20,
+      "type": "integer",
+      "default": 20,
       "min": 5,
       "max": 1200,
       "global": true,
@@ -47,8 +47,8 @@
     },
     {
       "path": "safety/max_errors",
-      "type": "entier",
-      "defaut": 3,
+      "type": "integer",
+      "default": 3,
       "min": 1,
       "max": 20,
       "global": true,
@@ -56,105 +56,105 @@
     },
     {
       "path": "performance/lod_distance",
-      "type": "nombre",
-      "defaut": 32,
+      "type": "number",
+      "default": 32,
       "min": 4,
       "max": 128,
       "doc": "Beyond this distance (blocks), the avatar switches to the low-definition model."
     },
     {
       "path": "performance/aura_distance",
-      "type": "nombre",
-      "defaut": 64,
+      "type": "number",
+      "default": 64,
       "min": 4,
       "max": 128,
       "doc": "Beyond this distance (blocks), auras and orbiters are no longer drawn."
     },
     {
       "path": "performance/cull_distance",
-      "type": "nombre",
-      "defaut": 96,
+      "type": "number",
+      "default": 96,
       "min": 8,
       "max": 256,
       "doc": "Beyond this distance (blocks), nothing of the avatar is drawn: only the skybox remains."
     },
     {
       "path": "performance/draw_call_budget",
-      "type": "entier",
-      "defaut": 12,
+      "type": "integer",
+      "default": 12,
       "min": 1,
       "max": 12,
       "doc": "Maximum draw calls for the full avatar (12 is the guaranteed maximum)."
     },
     {
       "path": "performance/triangle_budget",
-      "type": "entier",
-      "defaut": 4500,
+      "type": "integer",
+      "default": 4500,
       "min": 300,
       "max": 4500,
       "doc": "Maximum triangles for the full avatar (4500 is the guaranteed maximum)."
     },
     {
       "path": "performance/max_particles",
-      "type": "entier",
-      "defaut": 220,
+      "type": "integer",
+      "default": 220,
       "min": 0,
       "max": 220,
       "doc": "Maximum simultaneous particles, all effects combined (0 = none, no cost)."
     },
     {
       "path": "avatar/enabled",
-      "type": "booleen",
-      "defaut": true,
+      "type": "boolean",
+      "default": true,
       "doc": "Replaces the player model with the module's model."
     },
     {
       "path": "avatar/model",
-      "type": "texte",
-      "defaut": "steve_grotesque_hd",
+      "type": "text",
+      "default": "steve_grotesque_hd",
       "doc": "Model identifier (model/ folder)."
     },
     {
       "path": "avatar/variant",
-      "type": "entier",
-      "defaut": 0,
+      "type": "integer",
+      "default": 0,
       "min": 0,
       "max": 7,
       "doc": "Texture atlas variant (0 = base atlas)."
     },
     {
       "path": "avatar/first_person",
-      "type": "booleen",
-      "defaut": true,
+      "type": "boolean",
+      "default": true,
       "doc": "Also replaces the vanilla arm in first person."
     },
     {
       "path": "emotes/enabled",
-      "type": "booleen",
-      "defaut": true,
+      "type": "boolean",
+      "default": true,
       "doc": "Allows emotes."
     },
     {
       "path": "emotes/blend_in",
-      "type": "nombre",
-      "defaut": 0.15,
+      "type": "number",
+      "default": 0.15,
       "min": 0,
       "max": 1,
       "doc": "Fade-in of an animation, in seconds."
     },
     {
       "path": "emotes/blend_out",
-      "type": "nombre",
-      "defaut": 0.2,
+      "type": "number",
+      "default": 0.2,
       "min": 0,
       "max": 1,
       "doc": "Fade-out of an animation, in seconds."
     },
     {
       "path": "emotes/easing",
-      "type": "texte",
-      "defaut": "ease_in_out",
-      "choix": [
+      "type": "text",
+      "default": "ease_in_out",
+      "choices": [
         "linear",
         "ease_in",
         "ease_out",
@@ -167,173 +167,173 @@
     },
     {
       "path": "cosmetics/enabled",
-      "type": "booleen",
-      "defaut": true,
+      "type": "boolean",
+      "default": true,
       "doc": "Shows the cosmetics (the eight slots)."
     },
     {
       "path": "cosmetics/slots/head/enabled",
-      "type": "booleen",
-      "defaut": true,
+      "type": "boolean",
+      "default": true,
       "doc": "Shows the head slot."
     },
     {
       "path": "cosmetics/slots/head/variant",
-      "type": "entier",
-      "defaut": 0,
+      "type": "integer",
+      "default": 0,
       "min": 0,
       "max": 1,
       "doc": "Variant of the piece in the head slot (0 or 1)."
     },
     {
       "path": "cosmetics/slots/back/enabled",
-      "type": "booleen",
-      "defaut": true,
+      "type": "boolean",
+      "default": true,
       "doc": "Shows the back slot."
     },
     {
       "path": "cosmetics/slots/back/variant",
-      "type": "entier",
-      "defaut": 0,
+      "type": "integer",
+      "default": 0,
       "min": 0,
       "max": 1,
       "doc": "Variant of the piece in the back slot (0 or 1)."
     },
     {
       "path": "cosmetics/slots/chest/enabled",
-      "type": "booleen",
-      "defaut": true,
+      "type": "boolean",
+      "default": true,
       "doc": "Shows the chest slot."
     },
     {
       "path": "cosmetics/slots/chest/variant",
-      "type": "entier",
-      "defaut": 0,
+      "type": "integer",
+      "default": 0,
       "min": 0,
       "max": 1,
       "doc": "Variant of the piece in the chest slot (0 or 1)."
     },
     {
       "path": "cosmetics/slots/ceinture.L/enabled",
-      "type": "booleen",
-      "defaut": true,
+      "type": "boolean",
+      "default": true,
       "doc": "Shows the ceinture.L slot."
     },
     {
       "path": "cosmetics/slots/ceinture.L/variant",
-      "type": "entier",
-      "defaut": 0,
+      "type": "integer",
+      "default": 0,
       "min": 0,
       "max": 1,
       "doc": "Variant of the piece in the ceinture.L slot (0 or 1)."
     },
     {
       "path": "cosmetics/slots/ceinture.R/enabled",
-      "type": "booleen",
-      "defaut": true,
+      "type": "boolean",
+      "default": true,
       "doc": "Shows the ceinture.R slot."
     },
     {
       "path": "cosmetics/slots/ceinture.R/variant",
-      "type": "entier",
-      "defaut": 0,
+      "type": "integer",
+      "default": 0,
       "min": 0,
       "max": 1,
       "doc": "Variant of the piece in the ceinture.R slot (0 or 1)."
     },
     {
       "path": "cosmetics/slots/main.L/enabled",
-      "type": "booleen",
-      "defaut": true,
+      "type": "boolean",
+      "default": true,
       "doc": "Shows the main.L slot."
     },
     {
       "path": "cosmetics/slots/main.L/variant",
-      "type": "entier",
-      "defaut": 0,
+      "type": "integer",
+      "default": 0,
       "min": 0,
       "max": 1,
       "doc": "Variant of the piece in the main.L slot (0 or 1)."
     },
     {
       "path": "cosmetics/slots/main.R/enabled",
-      "type": "booleen",
-      "defaut": true,
+      "type": "boolean",
+      "default": true,
       "doc": "Shows the main.R slot."
     },
     {
       "path": "cosmetics/slots/main.R/variant",
-      "type": "entier",
-      "defaut": 0,
+      "type": "integer",
+      "default": 0,
       "min": 0,
       "max": 1,
       "doc": "Variant of the piece in the main.R slot (0 or 1)."
     },
     {
       "path": "cosmetics/slots/pieds/enabled",
-      "type": "booleen",
-      "defaut": true,
+      "type": "boolean",
+      "default": true,
       "doc": "Shows the pieds slot."
     },
     {
       "path": "cosmetics/slots/pieds/variant",
-      "type": "entier",
-      "defaut": 0,
+      "type": "integer",
+      "default": 0,
       "min": 0,
       "max": 1,
       "doc": "Variant of the piece in the pieds slot (0 or 1)."
     },
     {
       "path": "auras/ground_ring/enabled",
-      "type": "booleen",
-      "defaut": true,
+      "type": "boolean",
+      "default": true,
       "doc": "Shows this aura layer."
     },
     {
       "path": "auras/ground_ring/intensity",
-      "type": "nombre",
-      "defaut": 0.6,
+      "type": "number",
+      "default": 0.6,
       "min": 0,
       "max": 1,
       "doc": "Intensity of the layer (0 = invisible)."
     },
     {
       "path": "auras/ground_ring/hue",
-      "type": "nombre",
-      "defaut": 280,
+      "type": "number",
+      "default": 280,
       "min": 0,
       "max": 360,
       "doc": "HSL hue, in degrees."
     },
     {
       "path": "auras/ground_ring/saturation",
-      "type": "nombre",
-      "defaut": 0.9,
+      "type": "number",
+      "default": 0.9,
       "min": 0,
       "max": 1,
       "doc": "HSL saturation."
     },
     {
       "path": "auras/ground_ring/lightness",
-      "type": "nombre",
-      "defaut": 0.6,
+      "type": "number",
+      "default": 0.6,
       "min": 0,
       "max": 1,
       "doc": "HSL lightness."
     },
     {
       "path": "auras/ground_ring/speed",
-      "type": "nombre",
-      "defaut": 0.5,
+      "type": "number",
+      "default": 0.5,
       "min": 0,
       "max": 4,
       "doc": "Rotation speed of the layer, in turns per second."
     },
     {
       "path": "auras/ground_ring/direction",
-      "type": "texte",
-      "defaut": "cw",
-      "choix": [
+      "type": "text",
+      "default": "cw",
+      "choices": [
         "cw",
         "ccw"
       ],
@@ -341,55 +341,55 @@
     },
     {
       "path": "auras/body_veil/enabled",
-      "type": "booleen",
-      "defaut": true,
+      "type": "boolean",
+      "default": true,
       "doc": "Shows this aura layer."
     },
     {
       "path": "auras/body_veil/intensity",
-      "type": "nombre",
-      "defaut": 0.35,
+      "type": "number",
+      "default": 0.35,
       "min": 0,
       "max": 1,
       "doc": "Intensity of the layer (0 = invisible)."
     },
     {
       "path": "auras/body_veil/hue",
-      "type": "nombre",
-      "defaut": 295,
+      "type": "number",
+      "default": 295,
       "min": 0,
       "max": 360,
       "doc": "HSL hue, in degrees."
     },
     {
       "path": "auras/body_veil/saturation",
-      "type": "nombre",
-      "defaut": 0.8,
+      "type": "number",
+      "default": 0.8,
       "min": 0,
       "max": 1,
       "doc": "HSL saturation."
     },
     {
       "path": "auras/body_veil/lightness",
-      "type": "nombre",
-      "defaut": 0.65,
+      "type": "number",
+      "default": 0.65,
       "min": 0,
       "max": 1,
       "doc": "HSL lightness."
     },
     {
       "path": "auras/body_veil/speed",
-      "type": "nombre",
-      "defaut": 0.3,
+      "type": "number",
+      "default": 0.3,
       "min": 0,
       "max": 4,
       "doc": "Rotation speed of the layer, in turns per second."
     },
     {
       "path": "auras/body_veil/direction",
-      "type": "texte",
-      "defaut": "cw",
-      "choix": [
+      "type": "text",
+      "default": "cw",
+      "choices": [
         "cw",
         "ccw"
       ],
@@ -397,55 +397,55 @@
     },
     {
       "path": "auras/head_halo/enabled",
-      "type": "booleen",
-      "defaut": true,
+      "type": "boolean",
+      "default": true,
       "doc": "Shows this aura layer."
     },
     {
       "path": "auras/head_halo/intensity",
-      "type": "nombre",
-      "defaut": 0.5,
+      "type": "number",
+      "default": 0.5,
       "min": 0,
       "max": 1,
       "doc": "Intensity of the layer (0 = invisible)."
     },
     {
       "path": "auras/head_halo/hue",
-      "type": "nombre",
-      "defaut": 265,
+      "type": "number",
+      "default": 265,
       "min": 0,
       "max": 360,
       "doc": "HSL hue, in degrees."
     },
     {
       "path": "auras/head_halo/saturation",
-      "type": "nombre",
-      "defaut": 0.9,
+      "type": "number",
+      "default": 0.9,
       "min": 0,
       "max": 1,
       "doc": "HSL saturation."
     },
     {
       "path": "auras/head_halo/lightness",
-      "type": "nombre",
-      "defaut": 0.7,
+      "type": "number",
+      "default": 0.7,
       "min": 0,
       "max": 1,
       "doc": "HSL lightness."
     },
     {
       "path": "auras/head_halo/speed",
-      "type": "nombre",
-      "defaut": 0.8,
+      "type": "number",
+      "default": 0.8,
       "min": 0,
       "max": 4,
       "doc": "Rotation speed of the layer, in turns per second."
     },
     {
       "path": "auras/head_halo/direction",
-      "type": "texte",
-      "defaut": "cw",
-      "choix": [
+      "type": "text",
+      "default": "cw",
+      "choices": [
         "cw",
         "ccw"
       ],
@@ -453,71 +453,71 @@
     },
     {
       "path": "orbiters/enabled",
-      "type": "booleen",
-      "defaut": true,
+      "type": "boolean",
+      "default": true,
       "doc": "Shows the orbiters."
     },
     {
       "path": "orbiters/count",
-      "type": "entier",
-      "defaut": 3,
+      "type": "integer",
+      "default": 3,
       "min": 0,
       "max": 5,
       "doc": "Number of orbiters shown (the first n of o1 to o5)."
     },
     {
       "path": "orbiters/o1/radius",
-      "type": "nombre",
-      "defaut": 0.9,
+      "type": "number",
+      "default": 0.9,
       "min": 0.3,
       "max": 3,
       "doc": "Orbit radius, in blocks."
     },
     {
       "path": "orbiters/o1/height",
-      "type": "nombre",
-      "defaut": 1,
+      "type": "number",
+      "default": 1,
       "min": -0.5,
       "max": 2.5,
       "doc": "Height of the orbit center above the feet, in blocks."
     },
     {
       "path": "orbiters/o1/speed",
-      "type": "nombre",
-      "defaut": 1.5,
+      "type": "number",
+      "default": 1.5,
       "min": -12.6,
       "max": 12.6,
       "doc": "Angular speed around the player, in radians per second (negative: reverse direction)."
     },
     {
       "path": "orbiters/o1/phase",
-      "type": "nombre",
-      "defaut": 0,
+      "type": "number",
+      "default": 0,
       "min": 0,
       "max": 360,
       "doc": "Starting angle, in degrees."
     },
     {
       "path": "orbiters/o1/scale",
-      "type": "nombre",
-      "defaut": 0.35,
+      "type": "number",
+      "default": 0.35,
       "min": 0.1,
       "max": 2,
       "doc": "Scale of the piece."
     },
     {
       "path": "orbiters/o1/spin",
-      "type": "nombre",
-      "defaut": 2,
+      "type": "number",
+      "default": 2,
       "min": -12.6,
       "max": 12.6,
       "doc": "Own rotation of the piece, in radians per second."
     },
     {
       "path": "orbiters/o1/path",
-      "type": "texte",
-      "defaut": "circle",
-      "choix": [
+      "type": "text",
+      "default": "circle",
+      "choices": [
         "circle",
         "helix"
       ],
@@ -525,73 +525,73 @@
     },
     {
       "path": "orbiters/o1/helix_amplitude",
-      "type": "nombre",
-      "defaut": 0.4,
+      "type": "number",
+      "default": 0.4,
       "min": 0,
       "max": 1.5,
       "doc": "Vertical amplitude of the helix, in blocks (ignored for a circle)."
     },
     {
       "path": "orbiters/o1/trail",
-      "type": "nombre",
-      "defaut": 0.5,
+      "type": "number",
+      "default": 0.5,
       "min": 0,
       "max": 1,
       "doc": "Trail length, proportional to speed (0 = none)."
     },
     {
       "path": "orbiters/o2/radius",
-      "type": "nombre",
-      "defaut": 0.9,
+      "type": "number",
+      "default": 0.9,
       "min": 0.3,
       "max": 3,
       "doc": "Orbit radius, in blocks."
     },
     {
       "path": "orbiters/o2/height",
-      "type": "nombre",
-      "defaut": 1.3,
+      "type": "number",
+      "default": 1.3,
       "min": -0.5,
       "max": 2.5,
       "doc": "Height of the orbit center above the feet, in blocks."
     },
     {
       "path": "orbiters/o2/speed",
-      "type": "nombre",
-      "defaut": 1.5,
+      "type": "number",
+      "default": 1.5,
       "min": -12.6,
       "max": 12.6,
       "doc": "Angular speed around the player, in radians per second (negative: reverse direction)."
     },
     {
       "path": "orbiters/o2/phase",
-      "type": "nombre",
-      "defaut": 120,
+      "type": "number",
+      "default": 120,
       "min": 0,
       "max": 360,
       "doc": "Starting angle, in degrees."
     },
     {
       "path": "orbiters/o2/scale",
-      "type": "nombre",
-      "defaut": 0.35,
+      "type": "number",
+      "default": 0.35,
       "min": 0.1,
       "max": 2,
       "doc": "Scale of the piece."
     },
     {
       "path": "orbiters/o2/spin",
-      "type": "nombre",
-      "defaut": 2,
+      "type": "number",
+      "default": 2,
       "min": -12.6,
       "max": 12.6,
       "doc": "Own rotation of the piece, in radians per second."
     },
     {
       "path": "orbiters/o2/path",
-      "type": "texte",
-      "defaut": "circle",
-      "choix": [
+      "type": "text",
+      "default": "circle",
+      "choices": [
         "circle",
         "helix"
       ],
@@ -599,73 +599,73 @@
     },
     {
       "path": "orbiters/o2/helix_amplitude",
-      "type": "nombre",
-      "defaut": 0.4,
+      "type": "number",
+      "default": 0.4,
       "min": 0,
       "max": 1.5,
       "doc": "Vertical amplitude of the helix, in blocks (ignored for a circle)."
     },
     {
       "path": "orbiters/o2/trail",
-      "type": "nombre",
-      "defaut": 0.5,
+      "type": "number",
+      "default": 0.5,
       "min": 0,
       "max": 1,
       "doc": "Trail length, proportional to speed (0 = none)."
     },
     {
       "path": "orbiters/o3/radius",
-      "type": "nombre",
-      "defaut": 0.9,
+      "type": "number",
+      "default": 0.9,
       "min": 0.3,
       "max": 3,
       "doc": "Orbit radius, in blocks."
     },
     {
       "path": "orbiters/o3/height",
-      "type": "nombre",
-      "defaut": 0.7,
+      "type": "number",
+      "default": 0.7,
       "min": -0.5,
       "max": 2.5,
       "doc": "Height of the orbit center above the feet, in blocks."
     },
     {
       "path": "orbiters/o3/speed",
-      "type": "nombre",
-      "defaut": 1.5,
+      "type": "number",
+      "default": 1.5,
       "min": -12.6,
       "max": 12.6,
       "doc": "Angular speed around the player, in radians per second (negative: reverse direction)."
     },
     {
       "path": "orbiters/o3/phase",
-      "type": "nombre",
-      "defaut": 240,
+      "type": "number",
+      "default": 240,
       "min": 0,
       "max": 360,
       "doc": "Starting angle, in degrees."
     },
     {
       "path": "orbiters/o3/scale",
-      "type": "nombre",
-      "defaut": 0.35,
+      "type": "number",
+      "default": 0.35,
       "min": 0.1,
       "max": 2,
       "doc": "Scale of the piece."
     },
     {
       "path": "orbiters/o3/spin",
-      "type": "nombre",
-      "defaut": 2,
+      "type": "number",
+      "default": 2,
       "min": -12.6,
       "max": 12.6,
       "doc": "Own rotation of the piece, in radians per second."
     },
     {
       "path": "orbiters/o3/path",
-      "type": "texte",
-      "defaut": "circle",
-      "choix": [
+      "type": "text",
+      "default": "circle",
+      "choices": [
         "circle",
         "helix"
       ],
@@ -673,73 +673,73 @@
     },
     {
       "path": "orbiters/o3/helix_amplitude",
-      "type": "nombre",
-      "defaut": 0.4,
+      "type": "number",
+      "default": 0.4,
       "min": 0,
       "max": 1.5,
       "doc": "Vertical amplitude of the helix, in blocks (ignored for a circle)."
     },
     {
       "path": "orbiters/o3/trail",
-      "type": "nombre",
-      "defaut": 0.5,
+      "type": "number",
+      "default": 0.5,
       "min": 0,
       "max": 1,
       "doc": "Trail length, proportional to speed (0 = none)."
     },
     {
       "path": "orbiters/o4/radius",
-      "type": "nombre",
-      "defaut": 0.9,
+      "type": "number",
+      "default": 0.9,
       "min": 0.3,
       "max": 3,
       "doc": "Orbit radius, in blocks."
     },
     {
       "path": "orbiters/o4/height",
-      "type": "nombre",
-      "defaut": 1.6,
+      "type": "number",
+      "default": 1.6,
       "min": -0.5,
       "max": 2.5,
       "doc": "Height of the orbit center above the feet, in blocks."
     },
     {
       "path": "orbiters/o4/speed",
-      "type": "nombre",
-      "defaut": 1.5,
+      "type": "number",
+      "default": 1.5,
       "min": -12.6,
       "max": 12.6,
       "doc": "Angular speed around the player, in radians per second (negative: reverse direction)."
     },
     {
       "path": "orbiters/o4/phase",
-      "type": "nombre",
-      "defaut": 60,
+      "type": "number",
+      "default": 60,
       "min": 0,
       "max": 360,
       "doc": "Starting angle, in degrees."
     },
     {
       "path": "orbiters/o4/scale",
-      "type": "nombre",
-      "defaut": 0.35,
+      "type": "number",
+      "default": 0.35,
       "min": 0.1,
       "max": 2,
       "doc": "Scale of the piece."
     },
     {
       "path": "orbiters/o4/spin",
-      "type": "nombre",
-      "defaut": 2,
+      "type": "number",
+      "default": 2,
       "min": -12.6,
       "max": 12.6,
       "doc": "Own rotation of the piece, in radians per second."
     },
     {
       "path": "orbiters/o4/path",
-      "type": "texte",
-      "defaut": "circle",
-      "choix": [
+      "type": "text",
+      "default": "circle",
+      "choices": [
         "circle",
         "helix"
       ],
@@ -747,73 +747,73 @@
     },
     {
       "path": "orbiters/o4/helix_amplitude",
-      "type": "nombre",
-      "defaut": 0.4,
+      "type": "number",
+      "default": 0.4,
       "min": 0,
       "max": 1.5,
       "doc": "Vertical amplitude of the helix, in blocks (ignored for a circle)."
     },
     {
       "path": "orbiters/o4/trail",
-      "type": "nombre",
-      "defaut": 0.5,
+      "type": "number",
+      "default": 0.5,
       "min": 0,
       "max": 1,
       "doc": "Trail length, proportional to speed (0 = none)."
     },
     {
       "path": "orbiters/o5/radius",
-      "type": "nombre",
-      "defaut": 0.9,
+      "type": "number",
+      "default": 0.9,
       "min": 0.3,
       "max": 3,
       "doc": "Orbit radius, in blocks."
     },
     {
       "path": "orbiters/o5/height",
-      "type": "nombre",
-      "defaut": 0.4,
+      "type": "number",
+      "default": 0.4,
       "min": -0.5,
       "max": 2.5,
       "doc": "Height of the orbit center above the feet, in blocks."
     },
     {
       "path": "orbiters/o5/speed",
-      "type": "nombre",
-      "defaut": 1.5,
+      "type": "number",
+      "default": 1.5,
       "min": -12.6,
       "max": 12.6,
       "doc": "Angular speed around the player, in radians per second (negative: reverse direction)."
     },
     {
       "path": "orbiters/o5/phase",
-      "type": "nombre",
-      "defaut": 180,
+      "type": "number",
+      "default": 180,
       "min": 0,
       "max": 360,
       "doc": "Starting angle, in degrees."
     },
     {
       "path": "orbiters/o5/scale",
-      "type": "nombre",
-      "defaut": 0.35,
+      "type": "number",
+      "default": 0.35,
       "min": 0.1,
       "max": 2,
       "doc": "Scale of the piece."
     },
     {
       "path": "orbiters/o5/spin",
-      "type": "nombre",
-      "defaut": 2,
+      "type": "number",
+      "default": 2,
       "min": -12.6,
       "max": 12.6,
       "doc": "Own rotation of the piece, in radians per second."
     },
     {
       "path": "orbiters/o5/path",
-      "type": "texte",
-      "defaut": "circle",
-      "choix": [
+      "type": "text",
+      "default": "circle",
+      "choices": [
         "circle",
         "helix"
       ],
@@ -821,405 +821,405 @@
     },
     {
       "path": "orbiters/o5/helix_amplitude",
-      "type": "nombre",
-      "defaut": 0.4,
+      "type": "number",
+      "default": 0.4,
       "min": 0,
       "max": 1.5,
       "doc": "Vertical amplitude of the helix, in blocks (ignored for a circle)."
     },
     {
       "path": "orbiters/o5/trail",
-      "type": "nombre",
-      "defaut": 0.5,
+      "type": "number",
+      "default": 0.5,
       "min": 0,
       "max": 1,
       "doc": "Trail length, proportional to speed (0 = none)."
     },
     {
       "path": "hit_fx/enabled",
-      "type": "booleen",
-      "defaut": true,
+      "type": "boolean",
+      "default": true,
       "doc": "Shows the hit effects (when attacking and when taking damage)."
     },
     {
       "path": "hit_fx/shake",
-      "type": "nombre",
-      "defaut": 0.08,
+      "type": "number",
+      "default": 0.08,
       "min": 0,
       "max": 0.3,
       "doc": "Amplitude of the shake on impact, in blocks."
     },
     {
       "path": "hit_fx/normal/enabled",
-      "type": "booleen",
-      "defaut": true,
+      "type": "boolean",
+      "default": true,
       "doc": "Shows a normal hit."
     },
     {
       "path": "hit_fx/normal/intensity",
-      "type": "nombre",
-      "defaut": 0.8,
+      "type": "number",
+      "default": 0.8,
       "min": 0,
       "max": 1,
       "doc": "Intensity of a normal hit (0 = no effect, no cost)."
     },
     {
       "path": "hit_fx/normal/hue",
-      "type": "nombre",
-      "defaut": 0,
+      "type": "number",
+      "default": 0,
       "min": 0,
       "max": 360,
       "doc": "HSL hue, in degrees."
     },
     {
       "path": "hit_fx/normal/saturation",
-      "type": "nombre",
-      "defaut": 0,
+      "type": "number",
+      "default": 0,
       "min": 0,
       "max": 1,
       "doc": "HSL saturation."
     },
     {
       "path": "hit_fx/normal/lightness",
-      "type": "nombre",
-      "defaut": 1,
+      "type": "number",
+      "default": 1,
       "min": 0,
       "max": 1,
       "doc": "HSL lightness."
     },
     {
       "path": "hit_fx/normal/duration",
-      "type": "nombre",
-      "defaut": 0.35,
+      "type": "number",
+      "default": 0.35,
       "min": 0.05,
       "max": 3,
       "doc": "Duration of a normal hit, in seconds."
     },
     {
       "path": "hit_fx/normal/density",
-      "type": "nombre",
-      "defaut": 0.5,
+      "type": "number",
+      "default": 0.5,
       "min": 0,
       "max": 1,
       "doc": "Particle density of a normal hit (0 = none)."
     },
     {
       "path": "hit_fx/critical/enabled",
-      "type": "booleen",
-      "defaut": true,
+      "type": "boolean",
+      "default": true,
       "doc": "Shows a critical hit."
     },
     {
       "path": "hit_fx/critical/intensity",
-      "type": "nombre",
-      "defaut": 1,
+      "type": "number",
+      "default": 1,
       "min": 0,
       "max": 1,
       "doc": "Intensity of a critical hit (0 = no effect, no cost)."
     },
     {
       "path": "hit_fx/critical/hue",
-      "type": "nombre",
-      "defaut": 45,
+      "type": "number",
+      "default": 45,
       "min": 0,
       "max": 360,
       "doc": "HSL hue, in degrees."
     },
     {
       "path": "hit_fx/critical/saturation",
-      "type": "nombre",
-      "defaut": 1,
+      "type": "number",
+      "default": 1,
       "min": 0,
       "max": 1,
       "doc": "HSL saturation."
     },
     {
       "path": "hit_fx/critical/lightness",
-      "type": "nombre",
-      "defaut": 0.55,
+      "type": "number",
+      "default": 0.55,
       "min": 0,
       "max": 1,
       "doc": "HSL lightness."
     },
     {
       "path": "hit_fx/critical/duration",
-      "type": "nombre",
-      "defaut": 0.5,
+      "type": "number",
+      "default": 0.5,
       "min": 0.05,
       "max": 3,
       "doc": "Duration of a critical hit, in seconds."
     },
     {
       "path": "hit_fx/critical/density",
-      "type": "nombre",
-      "defaut": 0.8,
+      "type": "number",
+      "default": 0.8,
       "min": 0,
       "max": 1,
       "doc": "Particle density of a critical hit (0 = none)."
     },
     {
       "path": "hit_fx/blocked/enabled",
-      "type": "booleen",
-      "defaut": true,
+      "type": "boolean",
+      "default": true,
       "doc": "Shows a blocked hit."
     },
     {
       "path": "hit_fx/blocked/intensity",
-      "type": "nombre",
-      "defaut": 0.6,
+      "type": "number",
+      "default": 0.6,
       "min": 0,
       "max": 1,
       "doc": "Intensity of a blocked hit (0 = no effect, no cost)."
     },
     {
       "path": "hit_fx/blocked/hue",
-      "type": "nombre",
-      "defaut": 200,
+      "type": "number",
+      "default": 200,
       "min": 0,
       "max": 360,
       "doc": "HSL hue, in degrees."
     },
     {
       "path": "hit_fx/blocked/saturation",
-      "type": "nombre",
-      "defaut": 0.6,
+      "type": "number",
+      "default": 0.6,
       "min": 0,
       "max": 1,
       "doc": "HSL saturation."
     },
     {
       "path": "hit_fx/blocked/lightness",
-      "type": "nombre",
-      "defaut": 0.6,
+      "type": "number",
+      "default": 0.6,
       "min": 0,
       "max": 1,
       "doc": "HSL lightness."
     },
     {
       "path": "hit_fx/blocked/duration",
-      "type": "nombre",
-      "defaut": 0.25,
+      "type": "number",
+      "default": 0.25,
       "min": 0.05,
       "max": 3,
       "doc": "Duration of a blocked hit, in seconds."
     },
     {
       "path": "hit_fx/blocked/density",
-      "type": "nombre",
-      "defaut": 0.3,
+      "type": "number",
+      "default": 0.3,
       "min": 0,
       "max": 1,
       "doc": "Particle density of a blocked hit (0 = none)."
     },
     {
       "path": "walk_fx/enabled",
-      "type": "booleen",
-      "defaut": true,
+      "type": "boolean",
+      "default": true,
       "doc": "Shows the walking effects."
     },
     {
       "path": "walk_fx/dust/enabled",
-      "type": "booleen",
-      "defaut": true,
+      "type": "boolean",
+      "default": true,
       "doc": "Shows the dust on foot contact."
     },
     {
       "path": "walk_fx/dust/intensity",
-      "type": "nombre",
-      "defaut": 0.5,
+      "type": "number",
+      "default": 0.5,
       "min": 0,
       "max": 1,
       "doc": "Intensity of the dust on foot contact (0 = no effect, no cost)."
     },
     {
       "path": "walk_fx/dust/hue",
-      "type": "nombre",
-      "defaut": 35,
+      "type": "number",
+      "default": 35,
       "min": 0,
       "max": 360,
       "doc": "HSL hue, in degrees."
     },
     {
       "path": "walk_fx/dust/saturation",
-      "type": "nombre",
-      "defaut": 0.2,
+      "type": "number",
+      "default": 0.2,
       "min": 0,
       "max": 1,
       "doc": "HSL saturation."
     },
     {
       "path": "walk_fx/dust/lightness",
-      "type": "nombre",
-      "defaut": 0.6,
+      "type": "number",
+      "default": 0.6,
       "min": 0,
       "max": 1,
       "doc": "HSL lightness."
     },
     {
       "path": "walk_fx/dust/duration",
-      "type": "nombre",
-      "defaut": 0.6,
+      "type": "number",
+      "default": 0.6,
       "min": 0.05,
       "max": 3,
       "doc": "Duration of the dust on foot contact, in seconds."
     },
     {
       "path": "walk_fx/dust/density",
-      "type": "nombre",
-      "defaut": 0.4,
+      "type": "number",
+      "default": 0.4,
       "min": 0,
       "max": 1,
       "doc": "Particle density of the dust on foot contact (0 = none)."
     },
     {
       "path": "walk_fx/sole_trail/enabled",
-      "type": "booleen",
-      "defaut": true,
+      "type": "boolean",
+      "default": true,
       "doc": "Shows the sole trail."
     },
     {
       "path": "walk_fx/sole_trail/intensity",
-      "type": "nombre",
-      "defaut": 0.5,
+      "type": "number",
+      "default": 0.5,
       "min": 0,
       "max": 1,
       "doc": "Intensity of the sole trail (0 = no effect, no cost)."
     },
     {
       "path": "walk_fx/sole_trail/hue",
-      "type": "nombre",
-      "defaut": 280,
+      "type": "number",
+      "default": 280,
       "min": 0,
       "max": 360,
       "doc": "HSL hue, in degrees."
     },
     {
       "path": "walk_fx/sole_trail/saturation",
-      "type": "nombre",
-      "defaut": 0.9,
+      "type": "number",
+      "default": 0.9,
       "min": 0,
       "max": 1,
       "doc": "HSL saturation."
     },
     {
       "path": "walk_fx/sole_trail/lightness",
-      "type": "nombre",
-      "defaut": 0.6,
+      "type": "number",
+      "default": 0.6,
       "min": 0,
       "max": 1,
       "doc": "HSL lightness."
     },
     {
       "path": "walk_fx/sole_trail/duration",
-      "type": "nombre",
-      "defaut": 0.8,
+      "type": "number",
+      "default": 0.8,
       "min": 0.05,
       "max": 3,
       "doc": "Duration of the sole trail, in seconds."
     },
     {
       "path": "walk_fx/sole_trail/density",
-      "type": "nombre",
-      "defaut": 0.5,
+      "type": "number",
+      "default": 0.5,
       "min": 0,
       "max": 1,
       "doc": "Particle density of the sole trail (0 = none)."
     },
     {
       "path": "walk_fx/water_splash/enabled",
-      "type": "booleen",
-      "defaut": true,
+      "type": "boolean",
+      "default": true,
       "doc": "Shows the splash in water."
     },
     {
       "path": "walk_fx/water_splash/intensity",
-      "type": "nombre",
-      "defaut": 0.7,
+      "type": "number",
+      "default": 0.7,
       "min": 0,
       "max": 1,
       "doc": "Intensity of the splash in water (0 = no effect, no cost)."
     },
     {
       "path": "walk_fx/water_splash/hue",
-      "type": "nombre",
-      "defaut": 200,
+      "type": "number",
+      "default": 200,
       "min": 0,
       "max": 360,
       "doc": "HSL hue, in degrees."
     },
     {
       "path": "walk_fx/water_splash/saturation",
-      "type": "nombre",
-      "defaut": 0.8,
+      "type": "number",
+      "default": 0.8,
       "min": 0,
       "max": 1,
       "doc": "HSL saturation."
     },
     {
       "path": "walk_fx/water_splash/lightness",
-      "type": "nombre",
-      "defaut": 0.7,
+      "type": "number",
+      "default": 0.7,
       "min": 0,
       "max": 1,
       "doc": "HSL lightness."
     },
     {
       "path": "walk_fx/water_splash/duration",
-      "type": "nombre",
-      "defaut": 0.5,
+      "type": "number",
+      "default": 0.5,
       "min": 0.05,
       "max": 3,
       "doc": "Duration of the splash in water, in seconds."
     },
     {
       "path": "walk_fx/water_splash/density",
-      "type": "nombre",
-      "defaut": 0.6,
+      "type": "number",
+      "default": 0.6,
       "min": 0,
       "max": 1,
       "doc": "Particle density of the splash in water (0 = none)."
     },
     {
       "path": "walk_fx/block_particles/enabled",
-      "type": "booleen",
-      "defaut": true,
+      "type": "boolean",
+      "default": true,
       "doc": "Shows the particles of the block under the feet."
     },
     {
       "path": "walk_fx/block_particles/intensity",
-      "type": "nombre",
-      "defaut": 0.5,
+      "type": "number",
+      "default": 0.5,
       "min": 0,
       "max": 1,
       "doc": "Intensity of the particles of the block under the feet (0 = no effect, no cost)."
     },
     {
       "path": "walk_fx/block_particles/duration",
-      "type": "nombre",
-      "defaut": 0.6,
+      "type": "number",
+      "default": 0.6,
       "min": 0.05,
       "max": 3,
       "doc": "Duration of the particles of the block under the feet, in seconds."
     },
     {
       "path": "walk_fx/block_particles/density",
-      "type": "nombre",
-      "defaut": 0.5,
+      "type": "number",
+      "default": 0.5,
       "min": 0,
       "max": 1,
       "doc": "Particle density of the particles of the block under the feet (0 = none)."
     },
     {
       "path": "skybox/enabled",
-      "type": "booleen",
-      "defaut": true,
+      "type": "boolean",
+      "default": true,
       "doc": "Replaces the sky."
     },
     {
       "path": "skybox/mood",
-      "type": "texte",
-      "defaut": "nebula",
-      "choix": [
+      "type": "text",
+      "default": "nebula",
+      "choices": [
         "nebula",
         "painted_storm",
         "night_city"
@@ -1228,9 +1228,9 @@
     },
     {
       "path": "skybox/format",
-      "type": "texte",
-      "defaut": "cubemap",
-      "choix": [
+      "type": "text",
+      "default": "cubemap",
+      "choices": [
         "cubemap",
         "equirect"
       ],
@@ -1238,25 +1238,25 @@
     },
     {
       "path": "skybox/fade_seconds",
-      "type": "nombre",
-      "defaut": 2,
+      "type": "number",
+      "default": 2,
       "min": 0,
       "max": 10,
       "doc": "Duration of the fade between two moods, in seconds."
     },
     {
       "path": "skybox/rotation",
-      "type": "nombre",
-      "defaut": 0.004,
+      "type": "number",
+      "default": 0.004,
       "min": 0,
       "max": 0.02,
       "doc": "Slow rotation of the sky, in radians per second."
     },
     {
       "path": "skybox/sync_aura",
-      "type": "texte",
-      "defaut": "off",
-      "choix": [
+      "type": "text",
+      "default": "off",
+      "choices": [
         "off",
         "ground_ring",
         "body_veil",

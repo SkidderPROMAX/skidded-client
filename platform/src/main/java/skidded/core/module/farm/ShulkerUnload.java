@@ -26,7 +26,7 @@ public final class ShulkerUnload extends Module {
     private boolean warned;
 
     public ShulkerUnload() {
-        super(Category.FARM, "Vide la boite de shulker ouverte dans l'inventaire", Capability.CONTAINER, Capability.PRINT);
+        super(Category.FARM, "Empties the open shulker box into the inventory", Capability.CONTAINER, Capability.PRINT);
     }
 
     @Override
@@ -61,7 +61,7 @@ public final class ShulkerUnload extends Module {
         for (int i = 0; i < c.containerSlots; i++) {
             if (c.slot(i).isEmpty()) continue;
             if (clicks >= 2 * c.containerSlots) {
-                if (!warned) print("ShulkerUnload : inventaire plein ?");
+                if (!warned) print("ShulkerUnload: inventory full?");
                 warned = true;
                 return;
             }

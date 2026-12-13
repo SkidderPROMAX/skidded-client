@@ -26,7 +26,7 @@ public final class AutoTool extends Module {
     private int idle;
 
     public AutoTool() {
-        super(Category.FARM, "Prend l'outil de la barre qui convient au bloc vise", Capability.PLAYER, Capability.BLOCKS, Capability.SLOT, Capability.INPUT);
+        super(Category.FARM, "Picks the hotbar tool that suits the targeted block", Capability.PLAYER, Capability.BLOCKS, Capability.SLOT, Capability.INPUT);
     }
 
     @Override

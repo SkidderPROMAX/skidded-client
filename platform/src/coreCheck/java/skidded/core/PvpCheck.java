@@ -169,7 +169,7 @@ final class PvpCheck {
         blind.capabilities = EnumSet.complementOf(EnumSet.of(Capability.BLOCKS));
         ModuleManager mb = ModuleCheck.manager(blind);
         mb.register(new Reach());
-        check("capacite manquante : [BLOCKS]".equals(mb.enable("Reach")), "Reach requires BLOCKS for line of sight");
+        check("missing capability: [BLOCKS]".equals(mb.enable("Reach")), "Reach requires BLOCKS for line of sight");
     }
 
     // --- Velocity
@@ -407,7 +407,7 @@ final class PvpCheck {
             ModuleManager o = ModuleCheck.manager(new FakeHost(v));
             o.register(new BlockHit());
             o.register(new SwordBlock());
-            check(o.enable("BlockHit").startsWith("hors plage (1.8.9..1.8.9, version " + v + ")") && o.enable("SwordBlock").startsWith("hors plage (1.8.9..1.8.9"), v + ": refused outside 1.8.9");
+            check(o.enable("BlockHit").startsWith("out of range (1.8.9..1.8.9, version " + v + ")") && o.enable("SwordBlock").startsWith("out of range (1.8.9..1.8.9"), v + ": refused outside 1.8.9");
         }
     }
 

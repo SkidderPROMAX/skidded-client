@@ -625,19 +625,19 @@ final class FarmCheck {
         host.container = chest("Chest", 27, "stone", "dirt", "", "cobblestone", "dirt", "stone", "", "apple");
         List<String> before = stacks(host.container);
         ModuleManager m = with(host, new ChestOrganizer());
-        for (int guard = 0; guard < 600 && !printed(host, "ChestOrganizer : trie"); guard++) m.tick();
-        check(printed(host, "ChestOrganizer : trie"), "the sort finishes and says so");
+        for (int guard = 0; guard < 600 && !printed(host, "ChestOrganizer: sorted"); guard++) m.tick();
+        check(printed(host, "ChestOrganizer: sorted"), "the sort finishes and says so");
         check(sortedOrder(host.container) && host.cursor.isEmpty(), "ids ascending then empty slots, empty cursor");
         check(stacks(host.container).equals(before), "no stack lost, none merged (two dirt stacks stay two): " + stacks(host.container) + " / " + before);
         int clicks = host.count("clickSlot");
         ticks(m, 50);
-        check(host.count("clickSlot") == clicks && printedCount(host, "trie") == 1, "done: no more clicks, a single line");
+        check(host.count("clickSlot") == clicks && printedCount(host, "sorted") == 1, "done: no more clicks, a single line");
 
         FakeHost sorted = new FakeHost("1.20.4");
         sorted.simulateClicks = true;
         sorted.container = chest("Barrel", 27, "apple", "dirt", "stone");
         ticks(with(sorted, new ChestOrganizer()), 5);
-        check(sorted.count("clickSlot") == 0 && printed(sorted, "ChestOrganizer : trie"), "already sorted: no click, one line");
+        check(sorted.count("clickSlot") == 0 && printed(sorted, "ChestOrganizer: sorted"), "already sorted: no click, one line");
 
         FakeHost dup = new FakeHost("1.20.4");
         dup.simulateClicks = true;
@@ -662,8 +662,8 @@ final class FarmCheck {
         List<String> bigBefore = stacks(big.container);
         ModuleManager mb = with(big, new ChestOrganizer());
         set(mb, "chestorganizer.delay", "1");
-        for (int guard = 0; guard < 3000 && !printed(big, "ChestOrganizer : trie"); guard++) mb.tick();
-        check(printed(big, "ChestOrganizer : trie") && sortedOrder(big.container) && big.cursor.isEmpty(), "double chest upside down: sorted");
+        for (int guard = 0; guard < 3000 && !printed(big, "ChestOrganizer: sorted"); guard++) mb.tick();
+        check(printed(big, "ChestOrganizer: sorted") && sortedOrder(big.container) && big.cursor.isEmpty(), "double chest upside down: sorted");
         check(stacks(big.container).equals(bigBefore), "54 stacks intact");
         check(big.count("clickSlot") <= 3 * 27 && big.count("clickSlot ") == big.count("clickSlot") && big.actions.size() == big.count("clickSlot"),
                 "27 swaps of three clicks at most: " + big.count("clickSlot"));
@@ -683,15 +683,15 @@ final class FarmCheck {
         cut.container = null;
         ticks(mc, 3);
         cut.container = saved;
-        for (int guard = 0; guard < 600 && !printed(cut, "ChestOrganizer : trie"); guard++) mc.tick();
-        check(sortedOrder(cut.container) && cut.cursor.isEmpty() && printedCount(cut, "trie") == 1, "closed then reopened midway: restarts from what it sees and finishes");
+        for (int guard = 0; guard < 600 && !printed(cut, "ChestOrganizer: sorted"); guard++) mc.tick();
+        check(sortedOrder(cut.container) && cut.cursor.isEmpty() && printedCount(cut, "sorted") == 1, "closed then reopened midway: restarts from what it sees and finishes");
 
         FakeHost deaf = new FakeHost("1.20.4");
         deaf.container = chest("Chest", 27, "stone", "dirt", "apple");
         ModuleManager md = with(deaf, new ChestOrganizer());
         set(md, "chestorganizer.delay", "1");
         ticks(md, 1500);
-        check(printedCount(deaf, "abandon") == 1 && deaf.count("clickSlot") <= 3 * 81, "clicks with no effect: gives up after 3 swaps per slot, only once: " + deaf.count("clickSlot"));
+        check(printedCount(deaf, "giving up") == 1 && deaf.count("clickSlot") <= 3 * 81, "clicks with no effect: gives up after 3 swaps per slot, only once: " + deaf.count("clickSlot"));
         deaf.container = null;
         ticks(md, 2);
         deaf.container = chest("Chest", 27, "stone", "dirt", "apple");
@@ -752,7 +752,7 @@ final class FarmCheck {
         full.container = new ContainerView("Shulker Box", 27, crowded);
         ModuleManager mf = with(full, new ShulkerUnload());
         ticks(mf, 300);
-        check(full.count("clickSlot") == 54 && printedCount(full, "inventaire plein") == 1, "full inventory: gives up after two passes, a single line: " + full.count("clickSlot"));
+        check(full.count("clickSlot") == 54 && printedCount(full, "inventory full") == 1, "full inventory: gives up after two passes, a single line: " + full.count("clickSlot"));
         full.container = null;
         ticks(mf, 2);
         full.container = new ContainerView("Shulker Box", 27, crowded);
@@ -763,7 +763,7 @@ final class FarmCheck {
         ModuleManager mo = ModuleCheck.manager(old);
         mo.register(new ShulkerUnload());
         String why = mo.enable("ShulkerUnload");
-        check(why != null && why.startsWith("hors plage (1.11"), "refused on 1.8.9: " + why);
+        check(why != null && why.startsWith("out of range (1.11"), "refused on 1.8.9: " + why);
         check(ModuleCheck.manager(new FakeHost("1.16.1")).enable("ShulkerUnload") != null, "(without the registered module: unknown)");
         FakeHost ok = new FakeHost("1.16.1");
         ModuleManager mk = ModuleCheck.manager(ok);
@@ -784,10 +784,10 @@ final class FarmCheck {
         check(host.player.health == 20 && m.find("XpFarmLoop").isEnabled(), "(full health: runs)");
         host.player = me(0, 64, 0, 0, 20, 6.0, FakeHost.hotbar());
         m.tick();
-        check(!m.find("XpFarmLoop").isEnabled() && printed(host, "XpFarmLoop : arret (vie basse)") && host.count("attack") == 3, "health 6: stop, one line, no hit");
+        check(!m.find("XpFarmLoop").isEnabled() && printed(host, "XpFarmLoop: stopped (low health)") && host.count("attack") == 3, "health 6: stop, one line, no hit");
         check(m.enable("XpFarmLoop") == null, "re-enabled");
         m.tick();
-        check(!m.find("XpFarmLoop").isEnabled() && printedCount(host, "vie basse") == 2, "health still low: stops again");
+        check(!m.find("XpFarmLoop").isEnabled() && printedCount(host, "low health") == 2, "health still low: stops again");
 
         FakeHost timed = new FakeHost("1.20.4");
         timed.player = me(0, 64, 0, 0, 20, 20, FakeHost.hotbar());
@@ -796,7 +796,7 @@ final class FarmCheck {
         ticks(mt, 1199);
         check(mt.find("XpFarmLoop").isEnabled(), "1199 ticks: still running");
         mt.tick();
-        check(!mt.find("XpFarmLoop").isEnabled() && printed(timed, "XpFarmLoop : arret (duree maximale)"), "1200 ticks: maximum duration");
+        check(!mt.find("XpFarmLoop").isEnabled() && printed(timed, "XpFarmLoop: stopped (maximum duration)"), "1200 ticks: maximum duration");
 
         FakeHost dead = new FakeHost("1.20.4");
         dead.player = me(0, 64, 0, 0, 20, 20, FakeHost.hotbar());

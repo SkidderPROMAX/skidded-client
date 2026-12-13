@@ -113,22 +113,22 @@ public final class Geometry {
         try {
             parsed = Json.parse(text);
         } catch (IllegalArgumentException e) {
-            issues.add(new Issue(true, "", "JSON invalide : " + e.getMessage()));
+            issues.add(new Issue(true, "", e.getMessage()));
             return new Result(null, issues);
         }
         if (!(parsed instanceof Map)) {
-            issues.add(new Issue(true, "", "la racine doit etre un objet { ... }"));
+            issues.add(new Issue(true, "", "the root must be an object { ... }"));
             return new Result(null, issues);
         }
         Map<String, Object> root = Json.obj(parsed);
         Object format = root.get("format");
-        if (format != null && !FORMAT.equals(format)) issues.add(new Issue(true, "format", "= " + Json.write(format, false) + " : attendu \"" + FORMAT + "\""));
+        if (format != null && !FORMAT.equals(format)) issues.add(new Issue(true, "format", "= " + Json.write(format, false) + ": expected \"" + FORMAT + "\""));
         int[] tex = textureSize(root.get("texture_size"), issues);
         int w = tex[0], h = tex[1];
 
         List<Object> boneList = Json.arr(root.get("bones"));
-        if (boneList.isEmpty()) issues.add(new Issue(true, "bones", "attendu un tableau non vide d'os"));
-        if (boneList.size() > MAX_BONES) issues.add(new Issue(true, "bones", boneList.size() + " os pour " + MAX_BONES + " au plus"));
+        if (boneList.isEmpty()) issues.add(new Issue(true, "bones", "expected a non-empty array of bones"));
+        if (boneList.size() > MAX_BONES) issues.add(new Issue(true, "bones", boneList.size() + " bones for " + MAX_BONES + " at most"));
         int nb = Math.min(boneList.size(), MAX_BONES);
         String[] names = new String[nb];
         int[] parents = new int[nb];
@@ -140,15 +140,15 @@ public final class Geometry {
             Object name = b.get("name");
             names[i] = name instanceof String ? (String) name : "?";
             if (!(name instanceof String) || !names[i].matches(BONE_NAME)) {
-                issues.add(new Issue(true, where, "name = " + Json.write(name, false) + " : attendu snake_case, avec .L ou .R en suffixe (head, upper_arm.L)"));
+                issues.add(new Issue(true, where, "name = " + Json.write(name, false) + ": expected snake_case, with .L or .R as suffix (head, upper_arm.L)"));
             } else if (index.put(names[i], i) != null) {
-                issues.add(new Issue(true, where, "os \"" + names[i] + "\" en double"));
+                issues.add(new Issue(true, where, "duplicate bone \"" + names[i] + "\""));
             }
             Object parent = b.get("parent");
             parents[i] = -1;
             if (parent != null) {
                 Integer p = parent instanceof String ? index.get(parent) : null;
-                if (p == null || p >= i) issues.add(new Issue(true, where, "parent = " + Json.write(parent, false) + " : inconnu ou declare apres l'os (les parents viennent d'abord)"));
+                if (p == null || p >= i) issues.add(new Issue(true, where, "parent = " + Json.write(parent, false) + ": unknown or declared after the bone (parents come first)"));
                 else parents[i] = p;
             }
             float[] pv = vec(b.get("pivot"), 3, where + "/pivot", issues, new float[3]);
@@ -156,7 +156,7 @@ public final class Geometry {
         }
 
         List<Object> cubeList = Json.arr(root.get("cubes"));
-        if (cubeList.isEmpty()) issues.add(new Issue(true, "cubes", "attendu un tableau non vide de cubes"));
+        if (cubeList.isEmpty()) issues.add(new Issue(true, "cubes", "expected a non-empty array of cubes"));
         Cube[] cubes = new Cube[cubeList.size()];
         for (int i = 0; i < cubes.length; i++) cubes[i] = cube(i, Json.obj(cubeList.get(i)), index, names, w, h, issues);
 
@@ -166,7 +166,7 @@ public final class Geometry {
         if (ok) {
             int tris = g.triangles(0);
             if (tris > TRIANGLE_BUDGET) {
-                issues.add(new Issue(true, "cubes", tris + " triangles pour un budget de " + TRIANGLE_BUDGET));
+                issues.add(new Issue(true, "cubes", tris + " triangles for a budget of " + TRIANGLE_BUDGET));
                 ok = false;
             }
         }
@@ -183,7 +183,7 @@ public final class Geometry {
             if (ok) size[i] = (int) d;
         }
         if (ok) return size;
-        issues.add(new Issue(true, "texture_size", v == null ? "absent" : "= " + Json.write(v, false) + " : attendu deux entiers entre 1 et " + MAX_TEXTURE));
+        issues.add(new Issue(true, "texture_size", v == null ? "missing" : "= " + Json.write(v, false) + ": expected two integers between 1 and " + MAX_TEXTURE));
         return new int[] {1, 1};
     }
 
@@ -193,29 +193,29 @@ public final class Geometry {
         Integer bone = boneName instanceof String ? bones.get(boneName) : null;
         String where = "cubes[" + i + "]";
         if (bone == null) {
-            issues.add(new Issue(true, where, "bone = " + Json.write(boneName, false) + " : os inconnu"));
+            issues.add(new Issue(true, where, "bone = " + Json.write(boneName, false) + ": unknown bone"));
             cube.bone = 0;
         } else {
             cube.bone = bone;
-            where += " (os " + names[bone] + ")";
+            where += " (bone " + names[bone] + ")";
         }
         cube.origin = required(c.get("origin"), 3, where + "/origin", issues);
         cube.size = required(c.get("size"), 3, where + "/size", issues);
         int flat = 0;
         for (float s : cube.size) {
-            if (s < 0) issues.add(new Issue(true, where + "/size", "une taille ne peut pas etre negative"));
+            if (s < 0) issues.add(new Issue(true, where + "/size", "a size cannot be negative"));
             if (s == 0) flat++;
         }
-        if (flat > 1) issues.add(new Issue(true, where + "/size", "volume nul : au plus une dimension peut valoir 0 (un plan)"));
+        if (flat > 1) issues.add(new Issue(true, where + "/size", "zero volume: at most one dimension can be 0 (a plane)"));
         cube.rotation = vec(c.get("rotation"), 3, where + "/rotation", issues, new float[3]);
         cube.pivot = c.get("pivot") == null
                 ? new float[] {cube.origin[0] + cube.size[0] / 2, cube.origin[1] + cube.size[1] / 2, cube.origin[2] + cube.size[2] / 2}
                 : vec(c.get("pivot"), 3, where + "/pivot", issues, new float[3]);
         Object inflate = c.get("inflate");
         cube.inflate = inflate == null ? 0f : (float) Json.num(inflate, Double.NaN);
-        if (Float.isNaN(cube.inflate) || cube.inflate < -1f || cube.inflate > 4f) issues.add(new Issue(true, where + "/inflate", "attendu un nombre entre -1 et 4"));
+        if (Float.isNaN(cube.inflate) || cube.inflate < -1f || cube.inflate > 4f) issues.add(new Issue(true, where + "/inflate", "expected a number between -1 and 4"));
         Object detail = c.get("detail");
-        if (detail != null && !(detail instanceof Boolean)) issues.add(new Issue(true, where + "/detail", "attendu true ou false"));
+        if (detail != null && !(detail instanceof Boolean)) issues.add(new Issue(true, where + "/detail", "expected true or false"));
         cube.detail = Json.bool(detail, false);
 
         Object uv = c.get("uv");
@@ -236,23 +236,23 @@ public final class Geometry {
             for (Map.Entry<String, Object> e : faces.entrySet()) {
                 int f = faceIndex(e.getKey());
                 if (f < 0) {
-                    issues.add(new Issue(true, where + "/uv", "face \"" + e.getKey() + "\" inconnue (north, south, east, west, up, down)"));
+                    issues.add(new Issue(true, where + "/uv", "unknown face \"" + e.getKey() + "\" (north, south, east, west, up, down)"));
                     continue;
                 }
                 float[] r = vec(e.getValue(), 4, where + "/uv/" + e.getKey(), issues, null);
                 if (r == null) continue;
-                if (r[2] <= 0 || r[3] <= 0) issues.add(new Issue(true, where + "/uv/" + e.getKey(), "largeur et hauteur doivent etre positives"));
+                if (r[2] <= 0 || r[3] <= 0) issues.add(new Issue(true, where + "/uv/" + e.getKey(), "width and height must be positive"));
                 else cube.rect[f] = r;
             }
-            if (faces.isEmpty()) issues.add(new Issue(true, where + "/uv", "au moins une face attendue"));
+            if (faces.isEmpty()) issues.add(new Issue(true, where + "/uv", "at least one face expected"));
         } else {
-            issues.add(new Issue(true, where + "/uv", "attendu [u, v] ou un objet { face : [u, v, largeur, hauteur] }"));
+            issues.add(new Issue(true, where + "/uv", "expected [u, v] or an object { face: [u, v, width, height] }"));
         }
         for (int f = 0; f < 6; f++) {
             float[] r = cube.rect[f];
             if (r != null && (r[0] < 0 || r[1] < 0 || r[0] + r[2] > tw + EPSILON || r[1] + r[3] > th + EPSILON)) {
                 issues.add(new Issue(true, where + "/uv", "face " + FACES[f] + " [" + Param.number(r[0]) + ", " + Param.number(r[1]) + ", " + Param.number(r[2]) + ", "
-                        + Param.number(r[3]) + "] sort de la texture " + tw + "x" + th));
+                        + Param.number(r[3]) + "] goes outside the texture " + tw + "x" + th));
             }
         }
         return cube;
@@ -271,10 +271,10 @@ public final class Geometry {
         return out == null ? new float[n] : out;
     }
 
-    /** n finite numbers of absolute value at most 4096; absent: fallback (null: an "absent" error); invalid: an error and fallback. */
+    /** n finite numbers of absolute value at most 4096; absent: fallback (null: a "missing" error); invalid: an error and fallback. */
     private static float[] vec(Object v, int n, String where, List<Issue> issues, float[] fallback) {
         if (v == null) {
-            if (fallback == null) issues.add(new Issue(true, where, "absent"));
+            if (fallback == null) issues.add(new Issue(true, where, "missing"));
             return fallback;
         }
         List<Object> list = Json.arr(v);
@@ -286,7 +286,7 @@ public final class Geometry {
             out[i] = (float) d;
         }
         if (!ok) {
-            issues.add(new Issue(true, where, "= " + Json.write(v, false) + " : attendu " + n + " nombres entre -" + (int) LIMIT + " et " + (int) LIMIT));
+            issues.add(new Issue(true, where, "= " + Json.write(v, false) + ": expected " + n + " numbers between -" + (int) LIMIT + " and " + (int) LIMIT));
             return fallback;
         }
         return out;

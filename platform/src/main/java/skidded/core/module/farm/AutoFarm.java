@@ -22,7 +22,7 @@ public final class AutoFarm extends Module {
     private int wait;
 
     public AutoFarm() {
-        super(Category.FARM, "Recolte les cultures mures a portee, sans se deplacer", Capability.PLAYER, Capability.BLOCKS, Capability.INTERACT);
+        super(Category.FARM, "Harvests ripe crops in range, without moving", Capability.PLAYER, Capability.BLOCKS, Capability.INTERACT);
     }
 
     @Override

@@ -20,7 +20,7 @@ public final class AutoBreed extends UseOnAnimals {
     private Setting<String> item;
 
     public AutoBreed() {
-        super("Nourrit les animaux adultes a portee pour les faire se reproduire", 10, 600, Capability.PLAYER, Capability.ENTITIES, Capability.INTERACT, Capability.SLOT);
+        super("Feeds adult animals in range so they breed", 10, 600, Capability.PLAYER, Capability.ENTITIES, Capability.INTERACT, Capability.SLOT);
     }
 
     @Override

@@ -19,7 +19,7 @@ public final class BlockHit extends AfterHit {
     private Setting<Integer> ticks;
 
     public BlockHit() {
-        super("Pare apres chaque coup, epee en main (1.8.9)", Capability.INPUT, Capability.PLAYER);
+        super("Blocks after each hit, sword in hand (1.8.9)", Capability.INPUT, Capability.PLAYER);
     }
 
     @Override

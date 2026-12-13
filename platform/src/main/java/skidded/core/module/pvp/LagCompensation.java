@@ -33,7 +33,7 @@ public final class LagCompensation extends Module {
     private Setting<Double> max;
 
     public LagCompensation() {
-        super(Category.PVP, "Vise la position probable des cibles cote serveur (vitesse mesuree x latence)", Capability.PING, Capability.ENTITIES);
+        super(Category.PVP, "Aims at the likely server-side position of targets (measured speed x latency)", Capability.PING, Capability.ENTITIES);
     }
 
     @Override

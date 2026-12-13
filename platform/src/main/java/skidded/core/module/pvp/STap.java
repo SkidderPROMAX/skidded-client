@@ -16,7 +16,7 @@ public final class STap extends AfterHit {
     private Setting<Integer> ticks;
 
     public STap() {
-        super("Recule d'un pas apres chaque coup (marche arriere breve)", Capability.INPUT);
+        super("Steps back after each hit (brief backward walk)", Capability.INPUT);
     }
 
     @Override

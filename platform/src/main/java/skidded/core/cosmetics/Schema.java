@@ -232,28 +232,28 @@ public final class Schema {
     public String describe() {
         Map<String, Object> doc = new LinkedHashMap<String, Object>();
         doc.put("version_schema", Double.valueOf(VERSION));
-        doc.put("fichier", "config.json: an object. A missing parameter takes its default; an unknown key is reported then ignored; an invalid value makes the whole file rejected (the previous config stays active).");
+        doc.put("file", "config.json: an object. A missing parameter takes its default; an unknown key is reported then ignored; an invalid value makes the whole file rejected (the previous config stays active).");
         Map<String, Object> special = new LinkedHashMap<String, Object>();
         special.put("version_schema", "Required, equals " + VERSION + ". A schema newer than the client's is rejected.");
         special.put("active_preset", "Name of the applied preset: \"" + CosmeticsConfig.BASE + "\" (none) or a key of presets.");
         special.put("presets", "Object name -> partial values. A preset can override any parameter except those marked global.");
-        doc.put("cles_speciales", special);
+        doc.put("special_keys", special);
         List<Object> list = new ArrayList<Object>();
         for (Param p : params) {
             Map<String, Object> e = new LinkedHashMap<String, Object>();
             e.put("path", p.path);
-            e.put("type", p.kind == Kind.FLAG ? "booleen" : p.kind == Kind.INT ? "entier" : p.kind == Kind.NUM ? "nombre" : "texte");
-            e.put("defaut", p.kind == Kind.FLAG ? (Object) Boolean.valueOf(p.def != 0) : p.kind == Kind.TEXT ? (Object) p.defText : (Object) Double.valueOf(p.def));
+            e.put("type", p.kind == Kind.FLAG ? "boolean" : p.kind == Kind.INT ? "integer" : p.kind == Kind.NUM ? "number" : "text");
+            e.put("default", p.kind == Kind.FLAG ? (Object) Boolean.valueOf(p.def != 0) : p.kind == Kind.TEXT ? (Object) p.defText : (Object) Double.valueOf(p.def));
             if (p.kind == Kind.INT || p.kind == Kind.NUM) {
                 e.put("min", Double.valueOf(p.min));
                 e.put("max", Double.valueOf(p.max));
             }
-            if (p.choices != null) e.put("choix", new ArrayList<String>(p.choices));
+            if (p.choices != null) e.put("choices", new ArrayList<String>(p.choices));
             if (p.global) e.put("global", Boolean.TRUE);
             e.put("doc", p.doc);
             list.add(e);
         }
-        doc.put("parametres", list);
+        doc.put("parameters", list);
         return Json.write(doc, true) + "\n";
     }
 

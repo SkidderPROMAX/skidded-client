@@ -255,17 +255,17 @@ final class ModuleCheck {
             String n = m.enable("Modern");
             check((l == null) == legacy, v + ": Legacy active on 1.8.9 only");
             check((n == null) == modern, v + ": Modern active from 1.16.1 to 1.21.11");
-            check(legacy || l.startsWith("hors plage (1.8.9..1.8.9"), v + ": reason for Legacy: " + l);
-            check(modern || n.startsWith("hors plage (1.16.1.., version 1.8.9)"), v + ": reason for Modern: " + n);
+            check(legacy || l.startsWith("out of range (1.8.9..1.8.9"), v + ": reason for Legacy: " + l);
+            check(modern || n.startsWith("out of range (1.16.1.., version 1.8.9)"), v + ": reason for Modern: " + n);
             check(m.find("Legacy").isEnabled() == legacy && m.find("Modern").isEnabled() == modern, v + ": actual state = range");
         }
         FakeHost host = new FakeHost("1.16.5");
         host.capabilities = EnumSet.of(Capability.PLAYER, Capability.PRINT);
         ModuleManager m = standard(host);
         String why = m.enable("NeedsContainer");
-        check(why != null && why.equals("capacite manquante : [CONTAINER]"), "missing capability: " + why);
+        check(why != null && why.equals("missing capability: [CONTAINER]"), "missing capability: " + why);
         check(!m.find("NeedsContainer").isEnabled(), "refused = inactive");
-        check(m.enable("nope").startsWith("module inconnu"), "unknown module");
+        check(m.enable("nope").startsWith("unknown module"), "unknown module");
         host.capabilities = EnumSet.allOf(Capability.class);
         check(m.enable("NeedsContainer") == null, "the host provides the capability: active");
         check(m.seed() == null, "seed unknown at the start");
@@ -337,7 +337,7 @@ final class ModuleCheck {
         m.tick();
         check(!f.isEnabled() && f.lastError().contains("tick broken"), "faulty module disabled: " + f.lastError());
         check(m.errorCount() == 2 && e.log.contains("tick"), "the other module did tick despite the fault");
-        check(host.printed.size() == 1 && host.printed.get(0).contains("Faulty desactive (tick)"), "the fault is announced: " + host.printed);
+        check(host.printed.size() == 1 && host.printed.get(0).contains("Faulty disabled (tick)"), "the fault is announced: " + host.printed);
         m.tick();
         check(m.errorCount() == 2, "disabled: no more errors");
         check(m.config().find("faulty.enabled").serialize().equals("false"), "enabled falls back to false");
@@ -359,31 +359,31 @@ final class ModuleCheck {
         FakeHost host = new FakeHost("1.16.5");
         ModuleManager m = standard(host);
         check(!m.command("bonjour") && !m.command(".") && !m.command(".5") && !m.command("..") && !m.command(null) && !m.command(""), "not a command: sent to the server");
-        check(m.command(".inconnue") && host.printed.get(0).startsWith("commande inconnue : .inconnue"), "unknown command: consumed");
+        check(m.command(".inconnue") && host.printed.get(0).startsWith("unknown command: .inconnue"), "unknown command: consumed");
         host.printed.clear();
         check(m.command(".ping"), ".ping consumed even if the module is inactive");
-        check(host.printed.get(0).startsWith("commande inconnue"), "module command: nonexistent while the module is inactive");
+        check(host.printed.get(0).startsWith("unknown command"), "module command: nonexistent while the module is inactive");
         host.printed.clear();
         m.command(".toggle Everywhere");
-        check(host.printed.get(0).equals("Everywhere : active") && m.find("Everywhere").isEnabled(), ".toggle enables");
+        check(host.printed.get(0).equals("Everywhere: enabled") && m.find("Everywhere").isEnabled(), ".toggle enables");
         m.command(".ping a b");
         check(host.printed.get(1).equals("pong 2"), "active module's command: " + host.printed);
         m.command(".t legacy");
-        check(host.printed.get(2).startsWith("Legacy : refuse, hors plage"), ".toggle of an out-of-range module: " + host.printed.get(2));
+        check(host.printed.get(2).startsWith("Legacy: refused, out of range"), ".toggle of an out-of-range module: " + host.printed.get(2));
         m.command(".toggle nope");
         m.command(".toggle");
-        check(host.printed.get(3).equals("module inconnu : nope") && host.printed.get(4).startsWith("usage"), ".toggle errors");
+        check(host.printed.get(3).equals("unknown module: nope") && host.printed.get(4).startsWith("usage"), ".toggle errors");
         host.printed.clear();
         m.command(".modules");
         check(host.printed.size() == 4 && host.printed.get(0).startsWith("[x] Everywhere (PVP, 1.8.9..)") && host.printed.get(1).startsWith("[ ] Modern")
-                && host.printed.get(3).equals("1 module(s) indisponible(s) sur 1.16.5"), ".modules : " + host.printed);
+                && host.printed.get(3).equals("1 module(s) unavailable on 1.16.5"), ".modules : " + host.printed);
         host.printed.clear();
         m.command(".set everywhere.level 7");
         m.command(".set everywhere.level 99");
         m.command(".set everywhere.level abc");
         m.command(".set nope.x 1");
         check(host.printed.get(0).equals("everywhere.level = 7") && host.printed.get(1).equals("everywhere.level = 10")
-                && host.printed.get(2).startsWith("valeur invalide") && host.printed.get(3).startsWith("reglage inconnu"), ".set : " + host.printed);
+                && host.printed.get(2).startsWith("invalid value") && host.printed.get(3).startsWith("unknown setting"), ".set : " + host.printed);
         host.printed.clear();
         m.command(".help");
         check(host.printed.size() == 2 && host.printed.get(1).startsWith(".ping"), ".help lists the active modules' commands: " + host.printed);
@@ -392,7 +392,7 @@ final class ModuleCheck {
         m.config().find("everywhere.enabled").deserialize("true");
         m.config().find("legacy.enabled").deserialize("true");
         List<String> refused = m.restoreFromConfig();
-        check(m.find("Everywhere").isEnabled() && !m.find("Legacy").isEnabled() && refused.size() == 1 && refused.get(0).startsWith("Legacy : hors plage"),
+        check(m.find("Everywhere").isEnabled() && !m.find("Legacy").isEnabled() && refused.size() == 1 && refused.get(0).startsWith("Legacy: out of range"),
                 "restore: " + refused);
     }
 

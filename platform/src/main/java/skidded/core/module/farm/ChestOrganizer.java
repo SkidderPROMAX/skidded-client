@@ -33,7 +33,7 @@ public final class ChestOrganizer extends Module {
     private boolean finished;
 
     public ChestOrganizer() {
-        super(Category.FARM, "Trie le conteneur ouvert par identifiant d'objet", Capability.CONTAINER, Capability.PRINT);
+        super(Category.FARM, "Sorts the open container by item identifier", Capability.CONTAINER, Capability.PRINT);
     }
 
     @Override
@@ -73,13 +73,13 @@ public final class ChestOrganizer extends Module {
         if (finished) return;
         if (swaps >= 3 * c.containerSlots) {
             finished = true;
-            print("ChestOrganizer : abandon, le conteneur ne se trie pas (trop d'echanges)");
+            print("ChestOrganizer: giving up, the container does not sort (too many swaps)");
             return;
         }
         int[] swap = nextSwap(c);
         if (swap == null) {
             finished = true;
-            print("ChestOrganizer : trie");
+            print("ChestOrganizer: sorted");
             return;
         }
         plan(c, swap[0], swap[1]);

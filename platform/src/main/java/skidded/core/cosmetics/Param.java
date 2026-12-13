@@ -53,17 +53,17 @@ public final class Param {
         }
     }
 
-    /** "[0 ; 1]" for a number, "true ou false", "F1, F2, ..." for a text with choices. */
+    /** "[0, 1]" for a number, "true or false", "F1, F2, ..." for a text with choices. */
     public String expected() {
         switch (kind) {
             case FLAG:
-                return "true ou false";
+                return "true or false";
             case TEXT:
-                return choices == null ? "un identifiant [a-z0-9_] de 48 caracteres au plus" : "l'une de " + choices;
+                return choices == null ? "an identifier [a-z0-9_] of 48 characters at most" : "one of " + choices;
             case INT:
-                return "un entier dans [" + number(min) + " ; " + number(max) + "]";
+                return "an integer in [" + number(min) + ", " + number(max) + "]";
             default:
-                return "un nombre dans [" + number(min) + " ; " + number(max) + "]";
+                return "a number in [" + number(min) + ", " + number(max) + "]";
         }
     }
 

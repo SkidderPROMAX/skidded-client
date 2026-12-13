@@ -23,7 +23,7 @@ public final class SwordBlock extends Module {
     private boolean holding;
 
     public SwordBlock() {
-        super(Category.PVP, "Garde l'epee levee quand un adversaire est proche (1.8.9)", Capability.INPUT, Capability.PLAYER, Capability.ENTITIES);
+        super(Category.PVP, "Keeps the sword raised when an opponent is close (1.8.9)", Capability.INPUT, Capability.PLAYER, Capability.ENTITIES);
     }
 
     @Override

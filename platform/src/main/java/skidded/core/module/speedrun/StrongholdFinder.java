@@ -64,7 +64,7 @@ public final class StrongholdFinder extends Module {
     private Setting<Boolean> hud;
 
     public StrongholdFinder() {
-        super(Category.SPEEDRUN, "Triangule la forteresse avec les yeux d'ender lances", Capability.ENTITIES, Capability.PLAYER, Capability.PRINT, Capability.COMMANDS);
+        super(Category.SPEEDRUN, "Triangulates the stronghold from thrown eyes of ender", Capability.ENTITIES, Capability.PLAYER, Capability.PRINT, Capability.COMMANDS);
     }
 
     /**
@@ -115,9 +115,9 @@ public final class StrongholdFinder extends Module {
         command("stronghold", "[clear]", args -> {
             if (args.length > 0 && args[0].equalsIgnoreCase("clear")) {
                 forget();
-                print("lancers oublies");
+                print("throws forgotten");
             } else if (lines.isEmpty()) {
-                print("aucun lancer : lancez un oeil d'ender, avancez d'une centaine de blocs sur le cote, relancez");
+                print("no throws: throw an eye of ender, move about a hundred blocks sideways, throw again");
             } else {
                 report();
             }
@@ -157,8 +157,8 @@ public final class StrongholdFinder extends Module {
     protected void render2D(Renderer2D renderer) {
         if (estimate == null || !hud.get().booleanValue()) return;
         PlayerView me = host().player();
-        String where = "Forteresse x=" + Math.round(estimate.x) + " z=" + Math.round(estimate.z);
-        if (me != null) where += " (" + Math.round(Math.hypot(estimate.x - me.pos.x, estimate.z - me.pos.z)) + " blocs)";
+        String where = "Stronghold x=" + Math.round(estimate.x) + " z=" + Math.round(estimate.z);
+        if (me != null) where += " (" + Math.round(Math.hypot(estimate.x - me.pos.x, estimate.z - me.pos.z)) + " blocks)";
         renderer.drawText(where, 4, 4, 0xFFFFFFFF, true);
     }
 
@@ -172,7 +172,7 @@ public final class StrongholdFinder extends Module {
         f.done = true;
         double length = f.length();
         if (length < MIN_FLIGHT) {
-            print("lancer trop court (" + Math.round(length) + " blocs), ignore");
+            print("throw too short (" + Math.round(length) + " blocks), ignored");
             return;
         }
         lines.add(new double[] {f.x0, f.z0, (f.x1 - f.x0) / length, (f.z1 - f.z0) / length});
@@ -183,15 +183,15 @@ public final class StrongholdFinder extends Module {
     private void report() {
         double[] last = lines.get(lines.size() - 1);
         if (lines.size() == 1) {
-            print("1 lancer : cap " + Math.round(Rotation.fromDirection(new Vec3(last[2], 0, last[3])).yaw) + " degres ; avancez sur le cote et relancez");
+            print("1 throw: heading " + Math.round(Rotation.fromDirection(new Vec3(last[2], 0, last[3])).yaw) + " degrees; move sideways and throw again");
         } else if (estimate == null) {
-            print(lines.size() + " lancers presque paralleles, ou croisement derriere un lancer : deplacez-vous perpendiculairement avant de relancer");
+            print(lines.size() + " throws almost parallel, or crossing behind a throw: move perpendicular to them before throwing again");
         } else {
             double d = Math.hypot(estimate.x, estimate.z);
             int ring = ring(d);
-            print("forteresse vers x=" + Math.round(estimate.x) + " z=" + Math.round(estimate.z) + " (chunk " + Math.floorDiv(Math.round(estimate.x), 16L) + ", "
-                    + Math.floorDiv(Math.round(estimate.z), 16L) + "), " + lines.size() + " lancers, "
-                    + (ring == 0 ? "hors des anneaux 1 et 2 : verifiez les lancers" : "anneau " + ring));
+            print("stronghold near x=" + Math.round(estimate.x) + " z=" + Math.round(estimate.z) + " (chunk " + Math.floorDiv(Math.round(estimate.x), 16L) + ", "
+                    + Math.floorDiv(Math.round(estimate.z), 16L) + "), " + lines.size() + " throws, "
+                    + (ring == 0 ? "outside rings 1 and 2: check the throws" : "ring " + ring));
         }
     }
 }

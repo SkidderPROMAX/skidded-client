@@ -29,7 +29,7 @@ public final class AutoReplant extends Module {
     private int idle;
 
     public AutoReplant() {
-        super(Category.FARM, "Replante les sols vides avec les semis de la barre d'objets", Capability.PLAYER, Capability.BLOCKS, Capability.INTERACT, Capability.SLOT);
+        super(Category.FARM, "Replants empty farmland with seeds from the hotbar", Capability.PLAYER, Capability.BLOCKS, Capability.INTERACT, Capability.SLOT);
     }
 
     @Override

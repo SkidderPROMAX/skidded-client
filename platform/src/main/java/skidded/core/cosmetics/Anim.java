@@ -51,18 +51,18 @@ public final class Anim {
         try {
             parsed = Json.parse(text);
         } catch (IllegalArgumentException e) {
-            issues.add(new Issue(true, "", "JSON invalide : " + e.getMessage()));
+            issues.add(new Issue(true, "", e.getMessage()));
             return null;
         }
         Map<String, Object> root = Json.obj(parsed);
         int before = issues.size();
-        if (!FORMAT.equals(root.get("format"))) issues.add(new Issue(true, "format", "attendu \"" + FORMAT + "\""));
-        if (Json.num(root.get("fps"), -1) != FPS) issues.add(new Issue(true, "fps", "attendu " + FPS));
+        if (!FORMAT.equals(root.get("format"))) issues.add(new Issue(true, "format", "expected \"" + FORMAT + "\""));
+        if (Json.num(root.get("fps"), -1) != FPS) issues.add(new Issue(true, "fps", "expected " + FPS));
         double len = Json.num(root.get("length"), -1);
-        if (len < 1 || len != Math.rint(len) || len > FPS * 60) issues.add(new Issue(true, "length", "attendu un entier entre 1 et " + FPS * 60));
+        if (len < 1 || len != Math.rint(len) || len > FPS * 60) issues.add(new Issue(true, "length", "expected an integer between 1 and " + FPS * 60));
         Object nameValue = root.get("name");
         String name = nameValue instanceof String ? (String) nameValue : "";
-        if (!name.matches("[a-z0-9_]+")) issues.add(new Issue(true, "name", "attendu snake_case"));
+        if (!name.matches("[a-z0-9_]+")) issues.add(new Issue(true, "name", "expected snake_case"));
         int length = (int) Math.max(1, len);
         int n = boneNames.length;
         int[][] rotFrames = new int[n][];
@@ -79,7 +79,7 @@ public final class Anim {
                 if (boneNames[i].equals(e.getKey())) b = i;
             }
             if (b < 0) {
-                issues.add(new Issue(true, "bones/" + e.getKey(), "os absent du modele"));
+                issues.add(new Issue(true, "bones/" + e.getKey(), "bone missing from the model"));
                 continue;
             }
             Map<String, Object> tracks = Json.obj(e.getValue());
@@ -93,7 +93,7 @@ public final class Anim {
             List<Object> pos = Json.arr(tracks.get("pos"));
             if (!pos.isEmpty()) {
                 if (b != hips) {
-                    issues.add(new Issue(true, "bones/" + e.getKey() + "/pos", "seules les hanches (hips) ont une piste de position"));
+                    issues.add(new Issue(true, "bones/" + e.getKey() + "/pos", "only the hips have a position track"));
                     continue;
                 }
                 posFrames = new int[pos.size()];
@@ -113,7 +113,7 @@ public final class Anim {
             List<Object> key = Json.arr(keys.get(k));
             double f = key.size() == width + 1 ? Json.num(key.get(0), -1) : -1;
             if (f != Math.rint(f) || f <= last || f > length) {
-                issues.add(new Issue(true, where + "[" + k + "]", "cle mal formee ou hors de 0.." + length + " (frames croissantes)"));
+                issues.add(new Issue(true, where + "[" + k + "]", "malformed key or outside 0.." + length + " (increasing frames)"));
                 return;
             }
             frames[k] = (int) f;
@@ -121,7 +121,7 @@ public final class Anim {
             for (int c = 0; c < width; c++) {
                 double d = Json.num(key.get(c + 1), Double.NaN);
                 if (Double.isNaN(d) || Double.isInfinite(d)) {
-                    issues.add(new Issue(true, where + "[" + k + "]", "nombre attendu"));
+                    issues.add(new Issue(true, where + "[" + k + "]", "number expected"));
                     return;
                 }
                 values[k * width + c] = (float) d;

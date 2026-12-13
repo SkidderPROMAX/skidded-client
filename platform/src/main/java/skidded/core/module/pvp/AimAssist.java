@@ -31,7 +31,7 @@ public final class AimAssist extends Module {
     private Setting<Boolean> onlyAttacking;
 
     public AimAssist() {
-        super(Category.PVP, "Tire le regard vers la cible la plus proche du champ de vision", Capability.PLAYER, Capability.ENTITIES, Capability.ROTATE, Capability.INPUT);
+        super(Category.PVP, "Pulls the view toward the target closest to the center of view", Capability.PLAYER, Capability.ENTITIES, Capability.ROTATE, Capability.INPUT);
     }
 
     @Override

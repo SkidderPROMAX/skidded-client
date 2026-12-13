@@ -46,7 +46,7 @@ public final class SafeRender {
 
     private void fault(String where, Throwable e) {
         errors++;
-        lastError = where + " : " + e;
+        lastError = where + ": " + e;
         if (errors >= maxErrors) tripped = true;
     }
 

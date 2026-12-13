@@ -32,7 +32,7 @@ public final class AutoFish extends Module {
     private int cooldown;
 
     public AutoFish() {
-        super(Category.FARM, "Releve la ligne quand le flotteur plonge, puis relance", Capability.PLAYER, Capability.ENTITIES, Capability.INPUT);
+        super(Category.FARM, "Reels in the line when the bobber dips, then casts again", Capability.PLAYER, Capability.ENTITIES, Capability.INPUT);
     }
 
     @Override

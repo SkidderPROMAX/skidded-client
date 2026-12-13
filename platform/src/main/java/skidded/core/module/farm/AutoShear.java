@@ -14,7 +14,7 @@ import skidded.core.module.Supported;
 @Supported(from = "1.8.9")
 public final class AutoShear extends UseOnAnimals {
     public AutoShear() {
-        super("Tond les moutons a portee avec les cisailles de la barre", 5, 20, Capability.PLAYER, Capability.ENTITIES, Capability.INTERACT, Capability.SLOT);
+        super("Shears sheep in range with shears from the hotbar", 5, 20, Capability.PLAYER, Capability.ENTITIES, Capability.INTERACT, Capability.SLOT);
     }
 
     @Override

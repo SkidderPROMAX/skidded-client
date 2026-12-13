@@ -38,7 +38,7 @@ public final class DiscordPresence extends Module {
     }
 
     private DiscordPresence(DiscordIpc.Connector connector, boolean system) {
-        super(Category.MISC, "Statut Discord : Skidded Client, la version et le lieu (Discord ouvert sur la machine requis)");
+        super(Category.MISC, "Discord status: Skidded Client, the version and the location (requires Discord running on the machine)");
         this.connector = connector;
         this.system = system;
     }
@@ -53,7 +53,7 @@ public final class DiscordPresence extends Module {
         // The smoke self-test enables every module on the real game: it must not publish a presence on the player's account.
         if (system && dataDir() == null) return;
         String id = appId.get().trim();
-        if (!DiscordIpc.validAppId(id)) throw new IllegalStateException("discordpresence.app_id invalide (" + (id.isEmpty() ? "vide" : id) + ")");
+        if (!DiscordIpc.validAppId(id)) throw new IllegalStateException("invalid discordpresence.app_id (" + (id.isEmpty() ? "empty" : id) + ")");
         startSeconds = System.currentTimeMillis() / 1000L;
         reported = null;
         ipc = new DiscordIpc(id, connector);
@@ -74,9 +74,9 @@ public final class DiscordPresence extends Module {
         DiscordIpc.Status now = ipc.status();
         if (now == reported || now == DiscordIpc.Status.CONNECTING) return;
         reported = now;
-        if (now == DiscordIpc.Status.CONNECTED) print("[discord] statut actif");
-        else if (now == DiscordIpc.Status.NOT_RUNNING) print("[discord] Discord introuvable (" + ipc.detail() + "), nouvel essai toutes les 15 s");
-        else if (now == DiscordIpc.Status.REJECTED) print("[discord] refuse par Discord : " + ipc.detail());
+        if (now == DiscordIpc.Status.CONNECTED) print("[discord] status active");
+        else if (now == DiscordIpc.Status.NOT_RUNNING) print("[discord] Discord not found (" + ipc.detail() + "), retrying every 15 s");
+        else if (now == DiscordIpc.Status.REJECTED) print("[discord] refused by Discord: " + ipc.detail());
     }
 
     /** What Discord shows right now. Texts in English: the player's friends read them. */

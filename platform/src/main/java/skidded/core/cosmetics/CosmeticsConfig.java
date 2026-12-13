@@ -136,11 +136,11 @@ public final class CosmeticsConfig {
         try {
             parsed = Json.parse(text);
         } catch (IllegalArgumentException e) {
-            issues.add(new Issue(true, "", "JSON invalide : " + e.getMessage()));
+            issues.add(new Issue(true, "", e.getMessage()));
             return new Result(null, issues);
         }
         if (!(parsed instanceof Map)) {
-            issues.add(new Issue(true, "", "la racine doit etre un objet { ... }"));
+            issues.add(new Issue(true, "", "the root must be an object { ... }"));
             return new Result(null, issues);
         }
         Map<String, Object> root = Json.obj(parsed);
@@ -152,20 +152,20 @@ public final class CosmeticsConfig {
         presets.put(BASE, base);
         Object declared = root.get("presets");
         if (declared != null && !(declared instanceof Map)) {
-            issues.add(new Issue(true, "presets", "attendu un objet { nom : valeurs partielles }"));
+            issues.add(new Issue(true, "presets", "expected an object { name: partial values }"));
         } else {
             for (Map.Entry<String, Object> e : Json.obj(declared).entrySet()) {
                 String where = "presets/" + e.getKey();
                 if (!e.getKey().matches(PRESET_NAME)) {
-                    issues.add(new Issue(true, where, "nom de preset invalide (a-z, 0-9 et _ ; 24 caracteres au plus)"));
+                    issues.add(new Issue(true, where, "invalid preset name (a-z, 0-9 and _, 24 characters at most)"));
                     continue;
                 }
                 if (e.getKey().equals(BASE)) {
-                    issues.add(new Issue(true, where, "\"" + BASE + "\" est reserve : c'est la config sans preset"));
+                    issues.add(new Issue(true, where, "\"" + BASE + "\" is reserved: it is the config without a preset"));
                     continue;
                 }
                 if (!(e.getValue() instanceof Map)) {
-                    issues.add(new Issue(true, where, "attendu un objet de valeurs partielles"));
+                    issues.add(new Issue(true, where, "expected an object of partial values"));
                     continue;
                 }
                 Values resolved = base.copy();
@@ -178,7 +178,7 @@ public final class CosmeticsConfig {
         Object wanted = root.get("active_preset");
         if (wanted != null) {
             if (!(wanted instanceof String) || !presets.containsKey(wanted)) {
-                issues.add(new Issue(true, "active_preset", "= " + show(wanted) + " : preset inconnu (disponibles : " + presets.keySet() + ")"));
+                issues.add(new Issue(true, "active_preset", "= " + show(wanted) + ": unknown preset (available: " + presets.keySet() + ")"));
             } else {
                 active = (String) wanted;
             }
@@ -190,13 +190,13 @@ public final class CosmeticsConfig {
 
     private static void checkVersion(Object v, List<Issue> issues) {
         if (v == null) {
-            issues.add(new Issue(true, "version_schema", "absent (attendu " + Schema.VERSION + ")"));
+            issues.add(new Issue(true, "version_schema", "missing (expected " + Schema.VERSION + ")"));
         } else if (!(v instanceof Double) || ((Double) v).doubleValue() != Math.rint(((Double) v).doubleValue())) {
-            issues.add(new Issue(true, "version_schema", "= " + show(v) + " : attendu l'entier " + Schema.VERSION));
+            issues.add(new Issue(true, "version_schema", "= " + show(v) + ": expected the integer " + Schema.VERSION));
         } else if (((Double) v).intValue() > Schema.VERSION) {
-            issues.add(new Issue(true, "version_schema", "= " + show(v) + " : schema plus recent que ce client (" + Schema.VERSION + "), mettez le client a jour"));
+            issues.add(new Issue(true, "version_schema", "= " + show(v) + ": schema newer than this client (" + Schema.VERSION + "), update the client"));
         } else if (((Double) v).intValue() != Schema.VERSION) {
-            issues.add(new Issue(true, "version_schema", "= " + show(v) + " : schema obsolete, attendu " + Schema.VERSION));
+            issues.add(new Issue(true, "version_schema", "= " + show(v) + ": obsolete schema, expected " + Schema.VERSION));
         }
     }
 
@@ -205,7 +205,7 @@ public final class CosmeticsConfig {
             String key = e.getKey();
             String path = prefix + key;
             if (atRoot && SPECIAL.contains(key)) {   // read separately; in a preset they make no sense
-                if (preset) issues.add(new Issue(true, path, "interdit dans un preset"));
+                if (preset) issues.add(new Issue(true, path, "not allowed in a preset"));
                 continue;
             }
             Node child = node.children.get(key);
@@ -213,34 +213,34 @@ public final class CosmeticsConfig {
                 List<String> known = new ArrayList<String>(node.children.keySet());
                 if (atRoot) known.addAll(SPECIAL);
                 String near = Schema.closest(key, known);
-                issues.add(new Issue(false, path, "cle inconnue, ignoree" + (near == null ? "" : " (vouliez-vous dire \"" + near + "\" ?)")));
+                issues.add(new Issue(false, path, "unknown key, ignored" + (near == null ? "" : " (did you mean \"" + near + "\"?)")));
             } else if (child.leaf != null) {
                 readLeaf(child.leaf, e.getValue(), out, path, preset, issues);
             } else if (e.getValue() instanceof Map) {
                 readNode(Json.obj(e.getValue()), child, out, path + "/", preset, false, issues);
             } else {
-                issues.add(new Issue(true, path, "= " + show(e.getValue()) + " : attendu un objet { ... }"));
+                issues.add(new Issue(true, path, "= " + show(e.getValue()) + ": expected an object { ... }"));
             }
         }
     }
 
     private static void readLeaf(Param p, Object v, Values out, String path, boolean preset, List<Issue> issues) {
-        String suffix = " (defaut " + p.defaultText() + ")";
+        String suffix = " (default " + p.defaultText() + ")";
         if (preset && p.global) {
-            issues.add(new Issue(true, path, "reglage global : un preset ne peut pas le redefinir"));
+            issues.add(new Issue(true, path, "global setting: a preset cannot redefine it"));
             return;
         }
-        String head = "= " + show(v) + " : ";
+        String head = "= " + show(v) + ": ";
         switch (p.kind) {
             case FLAG:
                 if (v instanceof Boolean) out.set(p, ((Boolean) v).booleanValue() ? 1 : 0);
-                else issues.add(new Issue(true, path, head + "attendu " + p.expected() + suffix));
+                else issues.add(new Issue(true, path, head + "expected " + p.expected() + suffix));
                 return;
             case TEXT:
                 if (!(v instanceof String)) {
-                    issues.add(new Issue(true, path, head + "attendu " + p.expected() + suffix));
+                    issues.add(new Issue(true, path, head + "expected " + p.expected() + suffix));
                 } else if (p.choices != null ? !p.choices.contains(v) : !((String) v).matches("[a-z0-9_]{1,48}")) {
-                    issues.add(new Issue(true, path, head + "valeur non permise, attendu " + p.expected() + suffix));
+                    issues.add(new Issue(true, path, head + "value not allowed, expected " + p.expected() + suffix));
                 } else {
                     out.set(p, (String) v);
                 }
@@ -249,12 +249,12 @@ public final class CosmeticsConfig {
                 break;
         }
         if (!(v instanceof Double) || Double.isNaN(((Double) v).doubleValue()) || Double.isInfinite(((Double) v).doubleValue())) {
-            issues.add(new Issue(true, path, head + "attendu " + p.expected() + suffix));
+            issues.add(new Issue(true, path, head + "expected " + p.expected() + suffix));
             return;
         }
         double d = ((Double) v).doubleValue();
-        if (p.kind == Kind.INT && d != Math.rint(d)) issues.add(new Issue(true, path, head + "attendu " + p.expected() + suffix));
-        else if (d < p.min || d > p.max) issues.add(new Issue(true, path, head + "hors plage [" + Param.number(p.min) + " ; " + Param.number(p.max) + "]" + suffix));
+        if (p.kind == Kind.INT && d != Math.rint(d)) issues.add(new Issue(true, path, head + "expected " + p.expected() + suffix));
+        else if (d < p.min || d > p.max) issues.add(new Issue(true, path, head + "out of range [" + Param.number(p.min) + ", " + Param.number(p.max) + "]" + suffix));
         else out.set(p, d);
     }
 

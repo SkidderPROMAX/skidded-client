@@ -29,7 +29,7 @@ public final class XpFarmLoop extends Module {
     private int elapsed;
 
     public XpFarmLoop() {
-        super(Category.FARM, "Attaque les monstres a portee en boucle, s'arrete si la vie est basse", Capability.PLAYER, Capability.ENTITIES, Capability.ATTACK, Capability.PRINT);
+        super(Category.FARM, "Attacks monsters in range in a loop, stops if health is low", Capability.PLAYER, Capability.ENTITIES, Capability.ATTACK, Capability.PRINT);
     }
 
     @Override
@@ -52,11 +52,11 @@ public final class XpFarmLoop extends Module {
         if (me == null) return;
         elapsed++;
         if (me.health <= minHealth.get().doubleValue()) {
-            stop("vie basse");
+            stop("low health");
             return;
         }
         if (elapsed >= minutes.get().intValue() * TICKS_PER_MINUTE) {
-            stop("duree maximale");
+            stop("maximum duration");
             return;
         }
         if (wait > 0) {
@@ -70,7 +70,7 @@ public final class XpFarmLoop extends Module {
     }
 
     private void stop(String why) {
-        print("XpFarmLoop : arret (" + why + ")");
+        print("XpFarmLoop: stopped (" + why + ")");
         manager().disable(name());
     }
 

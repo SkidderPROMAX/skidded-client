@@ -240,7 +240,7 @@ final class DiscordCheck {
         check(await(m, new Condition() {
             @Override
             public boolean holds() {
-                return h.printed.contains("[discord] statut actif");
+                return h.printed.contains("[discord] status active");
             }
         }), "the chat says when the presence is active: " + h.printed);
         check(discord.ponged(), "pings are answered with the same payload");
@@ -277,7 +277,7 @@ final class DiscordCheck {
         check(await(m, new Condition() {
             @Override
             public boolean holds() {
-                return h.printed.contains("[discord] refuse par Discord : Invalid Client ID");
+                return h.printed.contains("[discord] refused by Discord: Invalid Client ID");
             }
         }), "a refusal from Discord is told once with its reason: " + h.printed);
         m.disable("DiscordPresence");
@@ -295,7 +295,7 @@ final class DiscordCheck {
         check(await(m, new Condition() {
             @Override
             public boolean holds() {
-                return h.printed.size() == 1 && h.printed.get(0).startsWith("[discord] Discord introuvable");
+                return h.printed.size() == 1 && h.printed.get(0).startsWith("[discord] Discord not found");
             }
         }), "no Discord: one line, not one per tick: " + h.printed);
         for (int i = 0; i < 100; i++) m.tick();

@@ -15,7 +15,7 @@ public final class Issue {
 
     @Override
     public String toString() {
-        // a message starting with "= value" reads "path = value : ...", the others "path : ..."
-        return (error ? "erreur " : "avertissement ") + (path.isEmpty() ? "" : path + (message.startsWith("= ") ? " " : " : ")) + message;
+        // a message starting with "= value" reads "path = value: ...", the others "path: ..."
+        return (error ? "error " : "warning ") + (path.isEmpty() ? "" : path + (message.startsWith("= ") ? " " : ": ")) + message;
     }
 }

@@ -22,7 +22,7 @@ public final class Json {
         p.skip();
         Object value = p.value(0);
         p.skip();
-        if (p.i != text.length()) throw p.error("texte apres la valeur");
+        if (p.i != text.length()) throw p.error("text after the value");
         return value;
     }
 
@@ -153,7 +153,7 @@ public final class Json {
         }
 
         IllegalArgumentException error(String what) {
-            return new IllegalArgumentException("JSON invalide a la position " + i + " : " + what);
+            return new IllegalArgumentException("invalid JSON at position " + i + ": " + what);
         }
 
         void skip() {
@@ -165,8 +165,8 @@ public final class Json {
         }
 
         Object value(int depth) {
-            if (depth > MAX_DEPTH) throw error("imbrication trop profonde");
-            if (i >= s.length()) throw error("fin inattendue");
+            if (depth > MAX_DEPTH) throw error("nesting too deep");
+            if (i >= s.length()) throw error("unexpected end");
             char c = s.charAt(i);
             if (c == '{') return object(depth);
             if (c == '[') return array(depth);
@@ -196,18 +196,18 @@ public final class Json {
             }
             while (true) {
                 skip();
-                if (i >= s.length() || s.charAt(i) != '"') throw error("cle attendue");
+                if (i >= s.length() || s.charAt(i) != '"') throw error("key expected");
                 String key = string();
                 skip();
-                if (i >= s.length() || s.charAt(i) != ':') throw error("':' attendu");
+                if (i >= s.length() || s.charAt(i) != ':') throw error("':' expected");
                 i++;
                 skip();
                 map.put(key, value(depth + 1));
                 skip();
-                if (i >= s.length()) throw error("fin inattendue");
+                if (i >= s.length()) throw error("unexpected end");
                 char c = s.charAt(i++);
                 if (c == '}') return map;
-                if (c != ',') throw error("',' ou '}' attendu");
+                if (c != ',') throw error("',' or '}' expected");
             }
         }
 
@@ -223,10 +223,10 @@ public final class Json {
                 skip();
                 list.add(value(depth + 1));
                 skip();
-                if (i >= s.length()) throw error("fin inattendue");
+                if (i >= s.length()) throw error("unexpected end");
                 char c = s.charAt(i++);
                 if (c == ']') return list;
-                if (c != ',') throw error("',' ou ']' attendu");
+                if (c != ',') throw error("',' or ']' expected");
             }
         }
 
@@ -234,14 +234,14 @@ public final class Json {
             StringBuilder sb = new StringBuilder();
             i++;
             while (true) {
-                if (i >= s.length()) throw error("texte non termine");
+                if (i >= s.length()) throw error("unterminated string");
                 char c = s.charAt(i++);
                 if (c == '"') return sb.toString();
                 if (c != '\\') {
                     sb.append(c);
                     continue;
                 }
-                if (i >= s.length()) throw error("echappement tronque");
+                if (i >= s.length()) throw error("truncated escape");
                 char e = s.charAt(i++);
                 switch (e) {
                     case 'n': sb.append('\n'); break;
@@ -250,12 +250,12 @@ public final class Json {
                     case 'b': sb.append('\b'); break;
                     case 'f': sb.append('\f'); break;
                     case 'u':
-                        if (i + 4 > s.length()) throw error("\\u tronque");
-                        if (s.charAt(i) == '+' || s.charAt(i) == '-') throw error("\\u invalide");   // parseInt would accept a sign
+                        if (i + 4 > s.length()) throw error("truncated \\u");
+                        if (s.charAt(i) == '+' || s.charAt(i) == '-') throw error("invalid \\u");   // parseInt would accept a sign
                         try {
                             sb.append((char) Integer.parseInt(s.substring(i, i + 4), 16));
                         } catch (NumberFormatException ex) {
-                            throw error("\\u invalide");
+                            throw error("invalid \\u");
                         }
                         i += 4;
                         break;
@@ -271,11 +271,11 @@ public final class Json {
                 if ((c >= '0' && c <= '9') || c == '-' || c == '+' || c == '.' || c == 'e' || c == 'E') i++;
                 else break;
             }
-            if (start == i) throw error("valeur inattendue '" + s.charAt(i) + "'");
+            if (start == i) throw error("unexpected value '" + s.charAt(i) + "'");
             try {
                 return Double.valueOf(s.substring(start, i));
             } catch (NumberFormatException e) {
-                throw error("nombre invalide");
+                throw error("invalid number");
             }
         }
     }

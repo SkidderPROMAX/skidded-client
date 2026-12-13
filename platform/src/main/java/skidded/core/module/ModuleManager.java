@@ -149,12 +149,12 @@ public final class ModuleManager {
 
     /** Why the module cannot enable on this version and host, or null if it can. */
     public String refusal(Module module) {
-        if (!inRange(module)) return "hors plage (" + range(module) + ", version " + version + ")";
+        if (!inRange(module)) return "out of range (" + range(module) + ", version " + version + ")";
         List<String> missing = new ArrayList<String>();
         for (Capability c : module.requires()) {
             if (!host.capabilities().contains(c)) missing.add(c.name());
         }
-        return missing.isEmpty() ? null : "capacite manquante : " + missing;
+        return missing.isEmpty() ? null : "missing capability: " + missing;
     }
 
     // --- activation
@@ -162,7 +162,7 @@ public final class ModuleManager {
     /** Enables the module; returns null if done (or already done), otherwise the reason for the refusal. */
     public String enable(String name) {
         Module m = find(name);
-        if (m == null) return "module inconnu : " + name;
+        if (m == null) return "unknown module: " + name;
         if (m.isEnabled()) return null;
         String refusal = refusal(m);
         if (refusal != null) return refusal;
@@ -171,7 +171,7 @@ public final class ModuleManager {
         } catch (RuntimeException e) {
             errors++;
             m.fail(e);
-            return "echec a l'activation : " + m.lastError();
+            return "failed to enable: " + m.lastError();
         }
         return null;
     }
@@ -193,7 +193,7 @@ public final class ModuleManager {
         for (Module m : all()) {
             if (!m.wasEnabledInConfig() || m.isEnabled()) continue;
             String why = enable(m.name());
-            if (why != null) refused.add(m.name() + " : " + why);
+            if (why != null) refused.add(m.name() + ": " + why);
         }
         return refused;
     }
@@ -215,9 +215,9 @@ public final class ModuleManager {
             // the module is already faulty: disabling it must not cause a second fault
         }
         try {
-            host.print("[skidded] " + m.name() + " desactive (" + phase + ") : " + m.lastError());
+            host.print("[skidded] " + m.name() + " disabled (" + phase + "): " + m.lastError());
         } catch (RuntimeException ignored) {
-            System.err.println("[skidded] " + m.name() + " desactive (" + phase + ") : " + m.lastError());
+            System.err.println("[skidded] " + m.name() + " disabled (" + phase + "): " + m.lastError());
         }
     }
 
@@ -317,19 +317,19 @@ public final class ModuleManager {
             else runModuleCommand(name, args);
         } catch (RuntimeException e) {
             errors++;
-            host.print("[skidded] ." + name + " : " + e);
+            host.print("[skidded] ." + name + ": " + e);
         }
         return true;
     }
 
     private void toggle(String[] args) {
         if (args.length != 1) {
-            host.print("usage : .toggle <module>");
+            host.print("usage: .toggle <module>");
             return;
         }
         Module m = find(args[0]);
         if (m == null) {
-            host.print("module inconnu : " + args[0]);
+            host.print("unknown module: " + args[0]);
             return;
         }
         toggleModule(m);
@@ -338,11 +338,11 @@ public final class ModuleManager {
     private void toggleModule(Module m) {
         if (m.isEnabled()) {
             disable(m.name());
-            host.print(m.name() + " : desactive");
+            host.print(m.name() + ": disabled");
             return;
         }
         String why = enable(m.name());
-        host.print(m.name() + (why == null ? " : active" : " : refuse, " + why));
+        host.print(m.name() + (why == null ? ": enabled" : ": refused, " + why));
     }
 
     private void listModules() {
@@ -352,26 +352,26 @@ public final class ModuleManager {
                 hidden++;
                 continue;
             }
-            host.print((m.isEnabled() ? "[x] " : "[ ] ") + m.name() + " (" + m.category() + ", " + range(m) + ") : " + m.description());
+            host.print((m.isEnabled() ? "[x] " : "[ ] ") + m.name() + " (" + m.category() + ", " + range(m) + "): " + m.description());
         }
-        if (hidden > 0) host.print(hidden + " module(s) indisponible(s) sur " + version);
+        if (hidden > 0) host.print(hidden + " module(s) unavailable on " + version);
     }
 
     private void set(String[] args) {
         if (args.length != 2) {
-            host.print("usage : .set <module.reglage> <valeur>");
+            host.print("usage: .set <module.setting> <value>");
             return;
         }
         Setting<?> s = config.find(args[0].toLowerCase(Locale.ROOT));
         if (s == null) {
-            host.print("reglage inconnu : " + args[0]);
+            host.print("unknown setting: " + args[0]);
             return;
         }
-        host.print(s.deserialize(args[1]) ? args[0] + " = " + s.serialize() : "valeur invalide pour " + args[0] + " : " + args[1]);
+        host.print(s.deserialize(args[1]) ? args[0] + " = " + s.serialize() : "invalid value for " + args[0] + ": " + args[1]);
     }
 
     private void help() {
-        host.print(".toggle <module> | .modules | .set <module.reglage> <valeur> | .help");
+        host.print(".toggle <module> | .modules | .set <module.setting> <value> | .help");
         for (Module m : enabledModules()) {
             for (Map.Entry<String, Module.Command> c : m.commands().entrySet()) host.print("." + c.getKey() + " " + c.getValue().usage + "  (" + m.name() + ")");
         }
@@ -385,7 +385,7 @@ public final class ModuleManager {
                 return;
             }
         }
-        host.print("commande inconnue : ." + name + " (.help)");
+        host.print("unknown command: ." + name + " (.help)");
     }
 
     // --- smoke: the matrix rule, checked on the version's real host

@@ -67,7 +67,7 @@ public final class BastionLocator extends Module {
     private Setting<Boolean> fortresses;
 
     public BastionLocator() {
-        super(Category.SPEEDRUN, "Donne les bastions (et forteresses) candidats les plus proches, d'apres la graine",
+        super(Category.SPEEDRUN, "Gives the nearest candidate bastions (and fortresses), from the seed",
                 Capability.PLAYER, Capability.PRINT, Capability.COMMANDS);
     }
 
@@ -122,11 +122,11 @@ public final class BastionLocator extends Module {
         Long seed = manager().seed();
         PlayerView me = host().player();
         if (seed == null) {
-            print("graine inconnue : tapez /seed (SetSeed la lit), ou .seed <nombre>");
+            print("unknown seed: type /seed (SetSeed reads it), or .seed <number>");
             return;
         }
         if (me == null || (me.dimension != Dimension.NETHER && me.dimension != Dimension.OVERWORLD)) {
-            print("a utiliser en partie, dans le Nether ou l'Overworld");
+            print("use in game, in the Nether or the Overworld");
             return;
         }
         double scale = me.dimension == Dimension.NETHER ? 1.0 : 0.125;
@@ -136,9 +136,9 @@ public final class BastionLocator extends Module {
         List<Candidate> list = nearest(seed.longValue(), x, z, chunkRoll, fortresses.get().booleanValue());
         for (int i = 0; i < Math.min(count.get().intValue(), list.size()); i++) {
             Candidate c = list.get(i);
-            print((c.bastion ? "bastion" : "forteresse") + " nether x=" + c.blockX() + " z=" + c.blockZ() + " (overworld x=" + c.blockX() * 8 + " z=" + c.blockZ() * 8
-                    + "), a " + Math.round(c.distanceTo(x, z)) + " blocs");
+            print((c.bastion ? "bastion" : "fortress") + " nether x=" + c.blockX() + " z=" + c.blockZ() + " (overworld x=" + c.blockX() * 8 + " z=" + c.blockZ() * 8
+                    + "), " + Math.round(c.distanceTo(x, z)) + " blocks away");
         }
-        print("graine " + seed + " : candidats, biome non verifie");
+        print("seed " + seed + ": candidates, biome not checked");
     }
 }

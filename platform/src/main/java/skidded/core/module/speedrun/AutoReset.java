@@ -26,7 +26,7 @@ public final class AutoReset extends Module {
     private boolean leaving;
 
     public AutoReset() {
-        super(Category.SPEEDRUN, "Quitte la partie sur .reset, apres un temps, ou si la vie est basse", Capability.RESET, Capability.PLAYER, Capability.COMMANDS, Capability.PRINT);
+        super(Category.SPEEDRUN, "Leaves the game on .reset, after a set time, or if health is low", Capability.RESET, Capability.PLAYER, Capability.COMMANDS, Capability.PRINT);
     }
 
     @Override
@@ -34,10 +34,10 @@ public final class AutoReset extends Module {
         delay = setting(Setting.integer("autoreset.delay", 3, 0, 60));
         timer = setting(Setting.integer("autoreset.timer", 0, 0, 3600));
         health = setting(Setting.integer("autoreset.health", 0, 0, 20));
-        command("reset", "[secondes | cancel]", args -> {
+        command("reset", "[seconds | cancel]", args -> {
             if (args.length > 0 && args[0].equalsIgnoreCase("cancel")) {
                 countdown = -1;
-                print("reset annule");
+                print("reset cancelled");
                 return;
             }
             int seconds = delay.get().intValue();
@@ -45,12 +45,12 @@ public final class AutoReset extends Module {
                 try {
                     seconds = Math.max(0, Math.min(60, Integer.parseInt(args[0])));
                 } catch (NumberFormatException e) {
-                    print("usage : .reset [secondes | cancel]");
+                    print("usage: .reset [seconds | cancel]");
                     return;
                 }
             }
             countdown = seconds * 20;
-            print(seconds == 0 ? "reset" : "reset dans " + seconds + " s (.reset cancel pour annuler)");
+            print(seconds == 0 ? "reset" : "reset in " + seconds + " s (.reset cancel to cancel)");
         });
     }
 
@@ -72,20 +72,20 @@ public final class AutoReset extends Module {
         }
         if (leaving) return;
         worldTicks++;
-        if (countdown > 0 && --countdown > 0 && countdown % 20 == 0) print("reset dans " + countdown / 20 + " s");
+        if (countdown > 0 && --countdown > 0 && countdown % 20 == 0) print("reset in " + countdown / 20 + " s");
         if (countdown == 0) {
-            leave("decompte");
+            leave("countdown");
             return;
         }
-        if (timer.get().intValue() > 0 && worldTicks >= timer.get().intValue() * 20) leave("minuteur");
-        else if (health.get().intValue() > 0 && me.health <= health.get().intValue()) leave("vie basse");
+        if (timer.get().intValue() > 0 && worldTicks >= timer.get().intValue() * 20) leave("timer");
+        else if (health.get().intValue() > 0 && me.health <= health.get().intValue()) leave("low health");
     }
 
     private void leave(String why) {
         leaving = true;
         countdown = -1;
         worldTicks = 0;
-        print("sortie de la partie (" + why + ")");
+        print("leaving the game (" + why + ")");
         host().resetWorld();
     }
 }

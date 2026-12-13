@@ -31,7 +31,7 @@ public final class CritAura extends Module {
     private int sinceHit = 1000;
 
     public CritAura() {
-        super(Category.PVP, "Frappe la cible visee quand le coup est critique (en chute)", Capability.PLAYER, Capability.ENTITIES, Capability.ATTACK, Capability.INPUT);
+        super(Category.PVP, "Hits the aimed target when the hit is critical (falling)", Capability.PLAYER, Capability.ENTITIES, Capability.ATTACK, Capability.INPUT);
     }
 
     @Override

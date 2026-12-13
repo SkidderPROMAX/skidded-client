@@ -194,7 +194,7 @@ public abstract class Module {
     }
 
     final void fail(Throwable error) {
-        lastError = error.getClass().getSimpleName() + (error.getMessage() == null ? "" : " : " + error.getMessage());
+        lastError = error.getClass().getSimpleName() + (error.getMessage() == null ? "" : ": " + error.getMessage());
     }
 
     final Map<String, Command> commands() {

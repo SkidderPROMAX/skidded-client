@@ -23,7 +23,7 @@ public final class SetSeed extends Module {
     private final WorldWatch watch = new WorldWatch();
 
     public SetSeed() {
-        super(Category.SPEEDRUN, "Lit la graine dans la reponse de /seed et la partage avec les autres modules",
+        super(Category.SPEEDRUN, "Reads the seed from the /seed reply and shares it with the other modules",
                 Capability.CHAT_RECEIVE, Capability.COMMANDS, Capability.PRINT);
     }
 
@@ -38,13 +38,13 @@ public final class SetSeed extends Module {
 
     @Override
     protected void init() {
-        command("seed", "[nombre | texte | clear]", args -> {
+        command("seed", "[number | text | clear]", args -> {
             if (args.length == 0) {
                 Long seed = manager().seed();
-                print(seed == null ? "graine inconnue : tapez /seed, ou .seed <nombre>" : "graine : " + seed);
+                print(seed == null ? "unknown seed: type /seed, or .seed <number>" : "seed: " + seed);
             } else if (args.length == 1 && args[0].equalsIgnoreCase("clear")) {
                 manager().setSeed(null);
-                print("graine oubliee");
+                print("seed forgotten");
             } else {
                 store(parseSeed(String.join(" ", args)));
             }
@@ -70,6 +70,6 @@ public final class SetSeed extends Module {
 
     private void store(long seed) {
         manager().setSeed(Long.valueOf(seed));
-        print("graine : " + seed);
+        print("seed: " + seed);
     }
 }

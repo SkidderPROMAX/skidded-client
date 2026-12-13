@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import skidded.core.render.Renderer2D;
 
-/** Un dessinateur de test : garde les textes et les rectangles demandes par les modules. */
+/** A test renderer: keeps the texts and rectangles the modules ask for. */
 final class RecordingRenderer implements Renderer2D {
     final List<String> texts = new ArrayList<String>();
     int rects;

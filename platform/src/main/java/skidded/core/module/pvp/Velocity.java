@@ -20,7 +20,7 @@ public final class Velocity extends Module {
     private Setting<Integer> vertical;
 
     public Velocity() {
-        super(Category.PVP, "Reduit le recul recu (velocity.horizontal, velocity.vertical en pourcent)", Capability.VELOCITY);
+        super(Category.PVP, "Reduces knockback taken (velocity.horizontal, velocity.vertical in percent)", Capability.VELOCITY);
     }
 
     @Override

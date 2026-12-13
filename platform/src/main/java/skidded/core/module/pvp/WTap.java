@@ -18,7 +18,7 @@ public final class WTap extends AfterHit {
     private Setting<Integer> ticks;
 
     public WTap() {
-        super("Relance le sprint apres chaque coup (recul maximal au coup suivant)", Capability.INPUT);
+        super("Restarts the sprint after each hit (maximum knockback on the next hit)", Capability.INPUT);
     }
 
     @Override

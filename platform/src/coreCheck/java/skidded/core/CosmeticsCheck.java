@@ -214,7 +214,7 @@ final class CosmeticsCheck {
         host.keysDown.add("F9");
         m.tick();
         check(bound.isEnabled() && bound.enables == 1 && saved[0] == 1, "F9 enables a disabled module");
-        check(host.printed.size() == 1 && host.printed.get(0).equals("Bound : active"), "the toggle is announced : " + host.printed);
+        check(host.printed.size() == 1 && host.printed.get(0).equals("Bound: enabled"), "the toggle is announced : " + host.printed);
         m.tick();
         m.tick();
         check(bound.isEnabled() && bound.enables == 1 && bound.disables == 0 && saved[0] == 1, "held key: a single toggle");
@@ -363,40 +363,40 @@ final class CosmeticsCheck {
         check(CosmeticsConfig.defaults().activeName().equals("base"), "defaults()");
 
         CosmeticsConfig.Result bad = CosmeticsConfig.parse("{ \"version_schema\": 1, ");
-        check(bad.config == null && has(bad.issues, true, "JSON invalide"), "truncated JSON: " + bad.issues);
-        check(CosmeticsConfig.parse("[1]").config == null && has(CosmeticsConfig.parse("[1]").issues, true, "la racine doit etre un objet"), "root: an array");
-        check(CosmeticsConfig.parse("{}").config == null && has(CosmeticsConfig.parse("{}").issues, true, "version_schema : absent (attendu 1)"), "version_schema absent");
-        check(has(CosmeticsConfig.parse("{\"version_schema\": 2}").issues, true, "schema plus recent que ce client"), "schema 2: more recent");
-        check(has(CosmeticsConfig.parse("{\"version_schema\": 0}").issues, true, "schema obsolete"), "schema 0: obsolete");
-        check(has(CosmeticsConfig.parse("{\"version_schema\": \"1\"}").issues, true, "attendu l'entier 1"), "schema as text");
+        check(bad.config == null && has(bad.issues, true, "invalid JSON"), "truncated JSON: " + bad.issues);
+        check(CosmeticsConfig.parse("[1]").config == null && has(CosmeticsConfig.parse("[1]").issues, true, "the root must be an object"), "root: an array");
+        check(CosmeticsConfig.parse("{}").config == null && has(CosmeticsConfig.parse("{}").issues, true, "version_schema: missing (expected 1)"), "version_schema absent");
+        check(has(CosmeticsConfig.parse("{\"version_schema\": 2}").issues, true, "schema newer than this client"), "schema 2: more recent");
+        check(has(CosmeticsConfig.parse("{\"version_schema\": 0}").issues, true, "obsolete schema"), "schema 0: obsolete");
+        check(has(CosmeticsConfig.parse("{\"version_schema\": \"1\"}").issues, true, "expected the integer 1"), "schema as text");
         CosmeticsConfig.Result minimal = CosmeticsConfig.parse("{\"version_schema\": 1}");
         check(minimal.config != null && minimal.issues.isEmpty(), "everything else takes its default");
         check(minimal.config.active().integer(Schema.v1().find("performance/max_particles")) == 220, "default applied");
 
         // the message quoted in the specification: path, value read, range, default
         CosmeticsConfig.Result range = parseWith("\"auras\": {\"ground_ring\": {\"intensity\": 1.7}}");
-        check(range.config == null && has(range.issues, true, "auras/ground_ring/intensity = 1.7 : hors plage [0 ; 1] (defaut 0.6)"), "range: " + range.issues);
-        check(has(parseWith("\"hot_reload\": \"oui\"").issues, true, "hot_reload = \"oui\" : attendu true ou false (defaut true)"), "boolean type");
-        check(has(parseWith("\"reload_poll_ticks\": 20.5").issues, true, "reload_poll_ticks = 20.5 : attendu un entier dans [5 ; 1200] (defaut 20)"), "integer");
-        check(has(parseWith("\"reload_poll_ticks\": 4").issues, true, "reload_poll_ticks = 4 : hors plage [5 ; 1200] (defaut 20)"), "integer bound");
+        check(range.config == null && has(range.issues, true, "auras/ground_ring/intensity = 1.7: out of range [0, 1] (default 0.6)"), "range: " + range.issues);
+        check(has(parseWith("\"hot_reload\": \"oui\"").issues, true, "hot_reload = \"oui\": expected true or false (default true)"), "boolean type");
+        check(has(parseWith("\"reload_poll_ticks\": 20.5").issues, true, "reload_poll_ticks = 20.5: expected an integer in [5, 1200] (default 20)"), "integer");
+        check(has(parseWith("\"reload_poll_ticks\": 4").issues, true, "reload_poll_ticks = 4: out of range [5, 1200] (default 20)"), "integer bound");
         CosmeticsConfig.Result mood = parseWith("\"skybox\": {\"mood\": \"foo\"}");
-        check(has(mood.issues, true, "skybox/mood = \"foo\" : valeur non permise, attendu l'une de [nebula, painted_storm, night_city] (defaut \"nebula\")"), "choice: " + mood.issues);
-        check(has(parseWith("\"toggle_key\": \"K\"").issues, true, "toggle_key = \"K\" : valeur non permise, attendu l'une de [F1,"), "printable key rejected");
-        check(has(parseWith("\"avatar\": {\"model\": \"Steve HD\"}").issues, true, "avatar/model = \"Steve HD\" : valeur non permise, attendu un identifiant [a-z0-9_]"), "free identifier");
-        check(has(parseWith("\"avatar\": 3").issues, true, "avatar = 3 : attendu un objet { ... }"), "object expected");
-        check(has(parseWith("\"skybox\": {\"rotation\": 0.5}").issues, true, "skybox/rotation = 0.5 : hors plage [0 ; 0.02] (defaut 0.004)"), "sky rotation capped at 0.02");
-        check(has(parseWith("\"performance\": {\"max_particles\": 221}").issues, true, "hors plage [0 ; 220]"), "cap of 220 particles");
-        check(has(parseWith("\"performance\": {\"triangle_budget\": 4501}").issues, true, "hors plage [300 ; 4500]"), "cap of 4500 triangles");
-        check(has(parseWith("\"performance\": {\"draw_call_budget\": 13}").issues, true, "hors plage [1 ; 12]"), "cap of 12 draw calls");
+        check(has(mood.issues, true, "skybox/mood = \"foo\": value not allowed, expected one of [nebula, painted_storm, night_city] (default \"nebula\")"), "choice: " + mood.issues);
+        check(has(parseWith("\"toggle_key\": \"K\"").issues, true, "toggle_key = \"K\": value not allowed, expected one of [F1,"), "printable key rejected");
+        check(has(parseWith("\"avatar\": {\"model\": \"Steve HD\"}").issues, true, "avatar/model = \"Steve HD\": value not allowed, expected an identifier [a-z0-9_]"), "free identifier");
+        check(has(parseWith("\"avatar\": 3").issues, true, "avatar = 3: expected an object { ... }"), "object expected");
+        check(has(parseWith("\"skybox\": {\"rotation\": 0.5}").issues, true, "skybox/rotation = 0.5: out of range [0, 0.02] (default 0.004)"), "sky rotation capped at 0.02");
+        check(has(parseWith("\"performance\": {\"max_particles\": 221}").issues, true, "out of range [0, 220]"), "cap of 220 particles");
+        check(has(parseWith("\"performance\": {\"triangle_budget\": 4501}").issues, true, "out of range [300, 4500]"), "cap of 4500 triangles");
+        check(has(parseWith("\"performance\": {\"draw_call_budget\": 13}").issues, true, "out of range [1, 12]"), "cap of 12 draw calls");
 
         CosmeticsConfig.Result many = parseWith("\"auras\": {\"ground_ring\": {\"intensity\": 2, \"hue\": 400, \"direction\": \"left\"}}, \"hit_fx\": {\"shake\": -1}");
         check(many.config == null && count(many.issues, true) == 4, "all errors at once: " + many.issues);
 
         CosmeticsConfig.Result unknown = parseWith("\"auras\": {\"ground_rng\": {\"enabled\": false}}");
-        check(unknown.config != null && count(unknown.issues, true) == 0 && has(unknown.issues, false, "auras/ground_rng : cle inconnue, ignoree (vouliez-vous dire \"ground_ring\" ?)"),
+        check(unknown.config != null && count(unknown.issues, true) == 0 && has(unknown.issues, false, "auras/ground_rng: unknown key, ignored (did you mean \"ground_ring\"?)"),
                 "unknown key: warning with suggestion: " + unknown.issues);
-        check(has(parseWith("\"hot_relod\": true").issues, false, "vouliez-vous dire \"hot_reload\""), "suggestion at the root");
-        check(has(parseWith("\"zzzzzz\": 1").issues, false, "cle inconnue, ignoree") && !has(parseWith("\"zzzzzz\": 1").issues, false, "vouliez-vous"), "no suggestion without a neighbor");
+        check(has(parseWith("\"hot_relod\": true").issues, false, "did you mean \"hot_reload\""), "suggestion at the root");
+        check(has(parseWith("\"zzzzzz\": 1").issues, false, "unknown key, ignored") && !has(parseWith("\"zzzzzz\": 1").issues, false, "did you mean"), "no suggestion without a neighbor");
     }
 
     private static void presets() {
@@ -426,16 +426,16 @@ final class CosmeticsCheck {
         check(mine.config.presetNames().equals(Arrays.asList("base", "mien", "sober", "max")), "file order: " + mine.config.presetNames());
 
         CosmeticsConfig.Result global = CosmeticsConfig.parse(CosmeticsConfig.defaultJson().replace("\"presets\": {", "\"presets\": {\"x\": {\"toggle_key\": \"F2\"}, "));
-        check(global.config == null && has(global.issues, true, "presets/x/toggle_key : reglage global : un preset ne peut pas le redefinir"), "a preset does not change the key: " + global.issues);
+        check(global.config == null && has(global.issues, true, "presets/x/toggle_key: global setting: a preset cannot redefine it"), "a preset does not change the key: " + global.issues);
         CosmeticsConfig.Result special = CosmeticsConfig.parse(CosmeticsConfig.defaultJson().replace("\"presets\": {", "\"presets\": {\"x\": {\"presets\": {}}, "));
-        check(has(special.issues, true, "presets/x/presets : interdit dans un preset"), "no preset inside a preset");
-        check(has(CosmeticsConfig.parse(CosmeticsConfig.defaultJson().replace("\"presets\": {", "\"presets\": {\"base\": {}, ")).issues, true, "\"base\" est reserve"), "base is reserved");
-        check(has(CosmeticsConfig.parse(CosmeticsConfig.defaultJson().replace("\"presets\": {", "\"presets\": {\"Gros\": {}, ")).issues, true, "nom de preset invalide"), "invalid preset name");
-        check(has(CosmeticsConfig.parse(CosmeticsConfig.defaultJson().replace("\"presets\": {", "\"presets\": {\"x\": 3, ")).issues, true, "presets/x : attendu un objet"), "preset that is not an object");
+        check(has(special.issues, true, "presets/x/presets: not allowed in a preset"), "no preset inside a preset");
+        check(has(CosmeticsConfig.parse(CosmeticsConfig.defaultJson().replace("\"presets\": {", "\"presets\": {\"base\": {}, ")).issues, true, "\"base\" is reserved"), "base is reserved");
+        check(has(CosmeticsConfig.parse(CosmeticsConfig.defaultJson().replace("\"presets\": {", "\"presets\": {\"Gros\": {}, ")).issues, true, "invalid preset name"), "invalid preset name");
+        check(has(CosmeticsConfig.parse(CosmeticsConfig.defaultJson().replace("\"presets\": {", "\"presets\": {\"x\": 3, ")).issues, true, "presets/x: expected an object"), "preset that is not an object");
         check(has(CosmeticsConfig.parse(CosmeticsConfig.defaultJson().replace("\"active_preset\": \"base\"", "\"active_preset\": \"nope\"")).issues, true,
-                "active_preset = \"nope\" : preset inconnu (disponibles : [base, sober, max])"), "unknown active_preset");
+                "active_preset = \"nope\": unknown preset (available: [base, sober, max])"), "unknown active_preset");
         check(has(CosmeticsConfig.parse(CosmeticsConfig.defaultJson().replace("\"presets\": {", "\"presets\": {\"x\": {\"performance\": {\"lod_distance\": 999}}, ")).issues, true,
-                "presets/x/performance/lod_distance = 999 : hors plage [4 ; 128] (defaut 32)"), "a preset value is validated like the others");
+                "presets/x/performance/lod_distance = 999: out of range [4, 128] (default 32)"), "a preset value is validated like the others");
     }
 
     // --- geometry
@@ -475,32 +475,32 @@ final class CosmeticsCheck {
         check(g.triangles(0) == 36 && g.triangles(1) == 24, "triangles: full 36, low definition 24 (minus the detail cube)");
         check(Geometry.parse("{\"texture_size\":[128,128],\"bones\":[{\"name\":\"a\"}],\"cubes\":[{\"bone\":\"a\",\"origin\":[0,0,0],\"size\":[1,1,1],\"uv\":[0,0]}]}").geometry != null, "optional format");
 
-        check(has(geoIssues(GEO.replace("skidded-geo/1", "autre/9")), true, "format = \"autre/9\" : attendu \"skidded-geo/1\""), "format");
-        check(has(geoIssues(GEO.replace("\"texture_size\":[128,128],", "")), true, "texture_size : absent"), "texture_size absent");
-        check(has(geoIssues(GEO.replace("[128,128]", "[128.5,128]")), true, "texture_size = [128.5,128] : attendu deux entiers"), "fractional texture_size");
-        check(has(geoIssues(GEO.replace("[128,128]", "[8192,128]")), true, "entre 1 et 4096"), "texture too large");
-        check(has(geoIssues(GEO.replace("\"name\":\"torso\"", "\"name\":\"Torse\"")), true, "bones[1] : name = \"Torse\" : attendu snake_case"), "invalid bone name");
-        check(has(geoIssues(GEO.replace("\"name\":\"head\"", "\"name\":\"torso\"")), true, "bones[2] : os \"torso\" en double"), "duplicate bone");
-        check(has(geoIssues(GEO.replace("\"parent\":\"root\"", "\"parent\":\"head\"")), true, "bones[1] : parent = \"head\" : inconnu ou declare apres l'os"), "parent declared after");
-        check(has(geoIssues(GEO.replace("\"bone\":\"torso\"", "\"bone\":\"jambe\"")), true, "cubes[1] : bone = \"jambe\" : os inconnu"), "cube on an unknown bone");
-        check(has(geoIssues(GEO.replace("[64,0]", "[124,0]")), true, "cubes[2] (os head)/uv : face north [130, 2, 2, 2] sort de la texture 128x128"), "uv outside the texture: " + geoIssues(GEO.replace("[64,0]", "[124,0]")));
-        check(has(geoIssues(oneCube("\"origin\":[0,0,0],\"size\":[-1,2,2],\"uv\":[0,0]")), true, "une taille ne peut pas etre negative"), "negative size");
-        check(has(geoIssues(oneCube("\"origin\":[0,0,0],\"size\":[0,0,2],\"uv\":[0,0]")), true, "volume nul"), "zero volume");
-        check(has(geoIssues(oneCube("\"origin\":[0,0],\"size\":[1,1,1],\"uv\":[0,0]")), true, "cubes[0] (os root)/origin = [0,0] : attendu 3 nombres"), "origin with two numbers");
-        check(has(geoIssues(oneCube("\"size\":[1,1,1],\"uv\":[0,0]")), true, "cubes[0] (os root)/origin : absent"), "origin absent");
-        check(has(geoIssues(oneCube("\"origin\":[0,0,0],\"size\":[1,1,1]")), true, "attendu [u, v] ou un objet"), "uv absent");
-        check(has(geoIssues(oneCube("\"origin\":[0,0,0],\"size\":[1,1,1],\"uv\":{\"devant\":[0,0,1,1]}")), true, "face \"devant\" inconnue"), "unknown face");
-        check(has(geoIssues(oneCube("\"origin\":[0,0,0],\"size\":[1,1,1],\"uv\":{}")), true, "au moins une face attendue"), "empty uv");
-        check(has(geoIssues(oneCube("\"origin\":[0,0,0],\"size\":[1,1,1],\"uv\":{\"south\":[0,0,0,4]}")), true, "largeur et hauteur doivent etre positives"), "face with no area");
-        check(has(geoIssues(oneCube("\"origin\":[0,0,0],\"size\":[1,1,1],\"uv\":[0,0],\"inflate\":9")), true, "inflate : attendu un nombre entre -1 et 4"), "inflate");
-        check(has(geoIssues(oneCube("\"origin\":[0,0,0],\"size\":[1,1,1],\"uv\":[0,0],\"detail\":1")), true, "detail : attendu true ou false"), "detail");
-        check(has(geoIssues("{}"), true, "bones : attendu un tableau non vide d'os") && has(geoIssues("{}"), true, "cubes : attendu un tableau non vide de cubes"), "neither bones nor cubes");
-        check(has(geoIssues("{"), true, "JSON invalide") && has(geoIssues("3"), true, "la racine doit etre un objet"), "invalid JSON");
+        check(has(geoIssues(GEO.replace("skidded-geo/1", "autre/9")), true, "format = \"autre/9\": expected \"skidded-geo/1\""), "format");
+        check(has(geoIssues(GEO.replace("\"texture_size\":[128,128],", "")), true, "texture_size: missing"), "texture_size absent");
+        check(has(geoIssues(GEO.replace("[128,128]", "[128.5,128]")), true, "texture_size = [128.5,128]: expected two integers"), "fractional texture_size");
+        check(has(geoIssues(GEO.replace("[128,128]", "[8192,128]")), true, "between 1 and 4096"), "texture too large");
+        check(has(geoIssues(GEO.replace("\"name\":\"torso\"", "\"name\":\"Torse\"")), true, "bones[1]: name = \"Torse\": expected snake_case"), "invalid bone name");
+        check(has(geoIssues(GEO.replace("\"name\":\"head\"", "\"name\":\"torso\"")), true, "bones[2]: duplicate bone \"torso\""), "duplicate bone");
+        check(has(geoIssues(GEO.replace("\"parent\":\"root\"", "\"parent\":\"head\"")), true, "bones[1]: parent = \"head\": unknown or declared after the bone"), "parent declared after");
+        check(has(geoIssues(GEO.replace("\"bone\":\"torso\"", "\"bone\":\"jambe\"")), true, "cubes[1]: bone = \"jambe\": unknown bone"), "cube on an unknown bone");
+        check(has(geoIssues(GEO.replace("[64,0]", "[124,0]")), true, "cubes[2] (bone head)/uv: face north [130, 2, 2, 2] goes outside the texture 128x128"), "uv outside the texture: " + geoIssues(GEO.replace("[64,0]", "[124,0]")));
+        check(has(geoIssues(oneCube("\"origin\":[0,0,0],\"size\":[-1,2,2],\"uv\":[0,0]")), true, "a size cannot be negative"), "negative size");
+        check(has(geoIssues(oneCube("\"origin\":[0,0,0],\"size\":[0,0,2],\"uv\":[0,0]")), true, "zero volume"), "zero volume");
+        check(has(geoIssues(oneCube("\"origin\":[0,0],\"size\":[1,1,1],\"uv\":[0,0]")), true, "cubes[0] (bone root)/origin = [0,0]: expected 3 numbers"), "origin with two numbers");
+        check(has(geoIssues(oneCube("\"size\":[1,1,1],\"uv\":[0,0]")), true, "cubes[0] (bone root)/origin: missing"), "origin absent");
+        check(has(geoIssues(oneCube("\"origin\":[0,0,0],\"size\":[1,1,1]")), true, "expected [u, v] or an object"), "uv absent");
+        check(has(geoIssues(oneCube("\"origin\":[0,0,0],\"size\":[1,1,1],\"uv\":{\"devant\":[0,0,1,1]}")), true, "unknown face \"devant\""), "unknown face");
+        check(has(geoIssues(oneCube("\"origin\":[0,0,0],\"size\":[1,1,1],\"uv\":{}")), true, "at least one face expected"), "empty uv");
+        check(has(geoIssues(oneCube("\"origin\":[0,0,0],\"size\":[1,1,1],\"uv\":{\"south\":[0,0,0,4]}")), true, "width and height must be positive"), "face with no area");
+        check(has(geoIssues(oneCube("\"origin\":[0,0,0],\"size\":[1,1,1],\"uv\":[0,0],\"inflate\":9")), true, "inflate: expected a number between -1 and 4"), "inflate");
+        check(has(geoIssues(oneCube("\"origin\":[0,0,0],\"size\":[1,1,1],\"uv\":[0,0],\"detail\":1")), true, "detail: expected true or false"), "detail");
+        check(has(geoIssues("{}"), true, "bones: expected a non-empty array of bones") && has(geoIssues("{}"), true, "cubes: expected a non-empty array of cubes"), "neither bones nor cubes");
+        check(has(geoIssues("{"), true, "invalid JSON") && has(geoIssues("3"), true, "the root must be an object"), "invalid JSON");
 
         // budget: 375 cubes = 4 500 triangles pass, 376 are rejected
         check(geoCubes(375).triangles(0) == 4500, "375 cubes: 4500 triangles, the budget");
         List<Issue> over = geoIssues(geoCubesJson(376));
-        check(has(over, true, "4512 triangles pour un budget de 4500"), "budget exceeded: " + over);
+        check(has(over, true, "4512 triangles for a budget of 4500"), "budget exceeded: " + over);
 
         // a plane: only the top and bottom faces have an area; one face per object: two triangles
         check(geo(oneCube("\"origin\":[0,0,0],\"size\":[4,0,4],\"uv\":[0,0]")).triangles(0) == 4, "a plane: top and bottom");
@@ -751,7 +751,7 @@ final class CosmeticsCheck {
         };
         check(safe.run("aura", boom) && safe.errors() == 1 && !safe.tripped(), "an exception does not escape, it is counted");
         check(bridge.calls.equals(Arrays.asList("begin", "end", "begin", "end")), "the GL state is restored even when the drawing throws: " + bridge.calls);
-        check(safe.lastError().equals("aura : java.lang.IllegalStateException: texture missing"), "last fault: " + safe.lastError());
+        check(safe.lastError().equals("aura: java.lang.IllegalStateException: texture missing"), "last fault: " + safe.lastError());
         SafeRender.Hook link = new SafeRender.Hook() {
             @Override
             public void run() {
@@ -806,12 +806,12 @@ final class CosmeticsCheck {
             host.keysDown.add("F9");
             m.tick();
             check(module.isEnabled(), "F9 enables the module");
-            check(host.printed.contains("Cosmetics : active") && host.printed.contains("[cosmetics] preset base, touche F9 pour basculer"), "activation message: " + host.printed);
+            check(host.printed.contains("Cosmetics: enabled") && host.printed.contains("[cosmetics] preset base, key F9 to toggle"), "activation message: " + host.printed);
             host.keysDown.remove("F9");
             m.tick();
 
             host.printed.clear();
-            check(m.command(".cosmetics") && host.printed.size() == 2 && host.printed.get(0).equals("[cosmetics] preset base (disponibles : [base, sober, max])"), "state: " + host.printed);
+            check(m.command(".cosmetics") && host.printed.size() == 2 && host.printed.get(0).equals("[cosmetics] preset base (available: [base, sober, max])"), "state: " + host.printed);
             host.printed.clear();
             m.command(".cosmetics preset sober");
             check(host.printed.equals(Arrays.asList("[cosmetics] preset sober")), "sober preset: " + host.printed);
@@ -819,12 +819,12 @@ final class CosmeticsCheck {
             check(normalized(read(file)).contains("\"max_particles\": 220"), "the rest of the file is kept");
             host.printed.clear();
             m.command(".cosmetics preset nope");
-            check(host.printed.size() == 1 && host.printed.get(0).equals("[cosmetics] preset inconnu : nope (disponibles : [base, sober, max])"), "unknown preset: " + host.printed);
+            check(host.printed.size() == 1 && host.printed.get(0).equals("[cosmetics] unknown preset: nope (available: [base, sober, max])"), "unknown preset: " + host.printed);
             host.printed.clear();
             m.command(".cosmetics preset");
-            check(host.printed.size() == 1 && host.printed.get(0).equals("[cosmetics] presets : [base, sober, max] (actif : sober)"), "list of presets: " + host.printed);
+            check(host.printed.size() == 1 && host.printed.get(0).equals("[cosmetics] presets: [base, sober, max] (active: sober)"), "list of presets: " + host.printed);
             m.command(".cosmetics bizarre");
-            check(host.printed.get(host.printed.size() - 1).equals("[cosmetics] usage : .cosmetics [reload | preset <nom>]"), "usage");
+            check(host.printed.get(host.printed.size() - 1).equals("[cosmetics] usage: .cosmetics [reload | preset <name>]"), "usage");
 
             // hot reload: an invalid file is rejected, the old config stays
             host.printed.clear();
@@ -835,8 +835,8 @@ final class CosmeticsCheck {
             ticks(m, 19);
             check(host.printed.isEmpty(), "no read before reload_poll_ticks: " + host.printed);
             ticks(m, 1);
-            check(host.printed.size() == 2 && host.printed.get(0).equals("[cosmetics] erreur auras/ground_ring/intensity = 1.7 : hors plage [0 ; 1] (defaut 0.6)")
-                    && host.printed.get(1).equals("[cosmetics] config refusee (fichier modifie) : la precedente reste active"), "config rejected: " + host.printed);
+            check(host.printed.size() == 2 && host.printed.get(0).equals("[cosmetics] error auras/ground_ring/intensity = 1.7: out of range [0, 1] (default 0.6)")
+                    && host.printed.get(1).equals("[cosmetics] config rejected (file changed): the previous one stays active"), "config rejected: " + host.printed);
             host.printed.clear();
             ticks(m, 60);
             check(host.printed.isEmpty(), "the same error does not repeat: " + host.printed);
@@ -847,21 +847,21 @@ final class CosmeticsCheck {
             while (big.length() <= 1024 * 1024) big.append("                ");
             write(file, big.toString(), t0 + 7000);
             ticks(m, 20);
-            check(host.printed.size() == 1 && host.printed.get(0).startsWith("[cosmetics] config illisible : "), "file over 1 MB: " + host.printed);
+            check(host.printed.size() == 1 && host.printed.get(0).startsWith("[cosmetics] unreadable config: "), "file over 1 MB: " + host.printed);
             host.printed.clear();
             ticks(m, 60);
             check(host.printed.isEmpty(), "the read error does not repeat: " + host.printed);
             write(file, rejected, t0 + 7500);
             ticks(m, 20);
-            check(host.printed.size() == 2 && host.printed.get(1).startsWith("[cosmetics] config refusee"), "the file is read again once it changes: " + host.printed);
+            check(host.printed.size() == 2 && host.printed.get(1).startsWith("[cosmetics] config rejected"), "the file is read again once it changes: " + host.printed);
             host.printed.clear();
 
             // fixed: reloaded, and the key follows the new config
             write(file, normalized(read(file)).replace("\"intensity\": 1.7", "\"intensity\": 0.25").replace("\"toggle_key\": \"F9\"", "\"toggle_key\": \"F10\"").replace("\"hot_reload\": true", "\"hot_reload\": true, \"typo\": 1"),
                     t0 + 9000);
             ticks(m, 20);
-            check(host.printed.size() == 2 && host.printed.get(0).startsWith("[cosmetics] avertissement typo : cle inconnue, ignoree")
-                    && host.printed.get(1).equals("[cosmetics] config chargee (fichier modifie) : preset sober"), "config reloaded with a warning: " + host.printed);
+            check(host.printed.size() == 2 && host.printed.get(0).startsWith("[cosmetics] warning typo: unknown key, ignored")
+                    && host.printed.get(1).equals("[cosmetics] config loaded (file changed): preset sober"), "config reloaded with a warning: " + host.printed);
             host.printed.clear();
             host.keysDown.add("F9");
             m.tick();
@@ -881,7 +881,7 @@ final class CosmeticsCheck {
             // manual reload, even without a change
             host.printed.clear();
             m.command(".cosmetics reload");
-            check(host.printed.size() == 2 && host.printed.get(0).startsWith("[cosmetics] avertissement typo") && host.printed.get(1).equals("[cosmetics] config chargee (commande) : preset sober"),
+            check(host.printed.size() == 2 && host.printed.get(0).startsWith("[cosmetics] warning typo") && host.printed.get(1).equals("[cosmetics] config loaded (command): preset sober"),
                     "forced reload, the file's warning comes back: " + host.printed);
 
             // config.schema.json that cannot be written (a folder in its place): the config still loads
@@ -890,8 +890,8 @@ final class CosmeticsCheck {
             Files.createDirectory(schema);
             host.printed.clear();
             m.command(".cosmetics reload");
-            check(host.printed.get(0).startsWith("[cosmetics] config.schema.json non ecrit : ")
-                    && host.printed.get(host.printed.size() - 1).equals("[cosmetics] config chargee (commande) : preset sober"), "schema not written, config loaded: " + host.printed);
+            check(host.printed.get(0).startsWith("[cosmetics] config.schema.json not written: ")
+                    && host.printed.get(host.printed.size() - 1).equals("[cosmetics] config loaded (command): preset sober"), "schema not written, config loaded: " + host.printed);
             Files.delete(schema);
             m.command(".cosmetics reload");
             check(Files.isRegularFile(schema), "schema written again on the next load");
@@ -913,7 +913,7 @@ final class CosmeticsCheck {
             write(file, "pas du json", t0 + 20000);
             host.printed.clear();
             m.command(".cosmetics reload");
-            check(host.printed.get(0).startsWith("[cosmetics] erreur JSON invalide") && host.printed.get(host.printed.size() - 1).contains("la precedente reste active"), "invalid JSON: " + host.printed);
+            check(host.printed.get(0).startsWith("[cosmetics] error invalid JSON") && host.printed.get(host.printed.size() - 1).contains("the previous one stays active"), "invalid JSON: " + host.printed);
         } finally {
             deleteTree(dir.toFile());
         }
@@ -930,7 +930,7 @@ final class CosmeticsCheck {
         host.printed.clear();
         m.command(".cosmetics preset max");
         m.command(".cosmetics reload");
-        check(host.printed.equals(Arrays.asList("[cosmetics] preset max", "[cosmetics] aucun fichier : config en memoire")), "without a folder: " + host.printed);
+        check(host.printed.equals(Arrays.asList("[cosmetics] preset max", "[cosmetics] no file: config in memory")), "without a folder: " + host.printed);
         check(m.errorCount() == 0, "no error");
 
         // the module is in the client's list, in its category, across the whole matrix

@@ -24,7 +24,7 @@ public final class AutoClicker extends Module {
     private double next;
 
     public AutoClicker() {
-        super(Category.PVP, "Clique a autoclicker.cps clics par seconde tant que l'attaque est maintenue", Capability.INPUT, Capability.ENTITIES, Capability.PLAYER);
+        super(Category.PVP, "Clicks at autoclicker.cps clicks per second while attack is held", Capability.INPUT, Capability.ENTITIES, Capability.PLAYER);
     }
 
     @Override

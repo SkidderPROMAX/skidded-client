@@ -21,7 +21,7 @@ public final class HitSelect extends Module {
     private Setting<Integer> maxHurt;
 
     public HitSelect() {
-        super(Category.PVP, "Annule les attaques sur une cible dont le temps de blessure depasse hitselect.maxhurt", Capability.ATTACK, Capability.ENTITIES);
+        super(Category.PVP, "Cancels attacks on a target whose hurt time exceeds hitselect.maxhurt", Capability.ATTACK, Capability.ENTITIES);
     }
 
     @Override

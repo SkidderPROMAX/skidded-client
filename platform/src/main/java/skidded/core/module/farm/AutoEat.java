@@ -31,7 +31,7 @@ public final class AutoEat extends Module {
     private int ticks;
 
     public AutoEat() {
-        super(Category.FARM, "Mange la nourriture de la barre quand la faim est basse", Capability.PLAYER, Capability.INPUT, Capability.SLOT);
+        super(Category.FARM, "Eats food from the hotbar when hunger is low", Capability.PLAYER, Capability.INPUT, Capability.SLOT);
     }
 
     @Override

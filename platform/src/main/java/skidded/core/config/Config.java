@@ -66,7 +66,7 @@ public final class Config {
     public synchronized void save(Path file) throws IOException {
         Map<String, String> sorted = new TreeMap<String, String>(unclaimed);
         for (Setting<?> setting : settings.values()) sorted.put(setting.key(), setting.serialize());
-        StringBuilder out = new StringBuilder("# skidded : reglages\n");
+        StringBuilder out = new StringBuilder("# skidded: settings\n");
         for (Map.Entry<String, String> entry : sorted.entrySet()) {
             out.append(entry.getKey()).append('=').append(escape(entry.getValue())).append('\n');
         }

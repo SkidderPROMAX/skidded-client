@@ -25,7 +25,7 @@ public final class Reach extends Module {
     private boolean wasDown;
 
     public Reach() {
-        super(Category.PVP, "Attaque la cible visee jusqu'a reach.distance blocs (6 au plus)", Capability.PLAYER, Capability.ENTITIES, Capability.BLOCKS,
+        super(Category.PVP, "Attacks the aimed target up to reach.distance blocks away (6 at most)", Capability.PLAYER, Capability.ENTITIES, Capability.BLOCKS,
                 Capability.ATTACK, Capability.INPUT);
     }
 
