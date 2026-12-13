@@ -315,7 +315,16 @@ impl Fetcher {
                 return Err(Error::Checksum { file: job.label.clone(), expected, actual });
             }
         }
-        tokio::fs::rename(part, &job.dest).await.map_err(|e| Error::io(&job.dest, e))?;
+        // An antivirus or indexer may hold the fresh file for a moment (Windows sharing violation, os error 32).
+        for attempt in 1.. {
+            match tokio::fs::rename(part, &job.dest).await {
+                Ok(()) => break,
+                Err(e) if attempt < 6 && (e.kind() == std::io::ErrorKind::PermissionDenied || (cfg!(windows) && e.raw_os_error() == Some(32))) => {
+                    tokio::time::sleep(Duration::from_millis(200)).await
+                }
+                Err(e) => return Err(Error::io(&job.dest, e)),
+            }
+        }
         Ok(())
     }
 

@@ -47,6 +47,7 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import skidded.core.math.BlockPos;
+import skidded.core.math.MathUtil;
 import skidded.core.math.Rotation;
 import skidded.core.math.Vec3;
 import skidded.core.module.BlockView;
@@ -264,7 +265,8 @@ public final class ClientHost implements Host {
     private static EntityView view(Entity e) {
         LivingEntity living = e instanceof LivingEntity ? (LivingEntity) e : null;
         boolean baby = living != null && living.isBaby();
-        boolean canBreed = e instanceof Animal && !baby && !((Animal) e).isInLove() && ((Animal) e).getAge() == 0;
+        // the client only knows -1 (baby) or 1 (adult) as age since 1.16: an adult on cooldown is fed for nothing, the server keeps the food
+        boolean canBreed = e instanceof Animal && !baby && !((Animal) e).isInLove();
         boolean shearable = e instanceof Sheep && !baby && !((Sheep) e).isSheared();
         return new EntityView(e.getId(), kind(e), new Vec3(e.getX(), e.getY(), e.getZ()),
                 new Vec3(e.getDeltaMovement().x, e.getDeltaMovement().y, e.getDeltaMovement().z), e.getBbWidth(), e.getBbHeight(),
@@ -306,7 +308,8 @@ public final class ClientHost implements Host {
 
     @Override
     public boolean isDown(Key key) {
-        return binding(key).isDown();
+        // options do not exist yet while the client entrypoint runs (modules restored at startup)
+        return Minecraft.getInstance().options != null && binding(key).isDown();
     }
 
     @Override
@@ -322,12 +325,12 @@ public final class ClientHost implements Host {
 
     @Override
     public void click(Key key) {
-        KeyMapping.click(bound(key));
+        if (Minecraft.getInstance().options != null) KeyMapping.click(bound(key));
     }
 
     @Override
     public void hold(Key key, boolean down) {
-        KeyMapping.set(bound(key), down);
+        if (Minecraft.getInstance().options != null) KeyMapping.set(bound(key), down);
     }
 
     @Override
@@ -343,11 +346,12 @@ public final class ClientHost implements Host {
     @Override
     public void setRotation(double yaw, double pitch) {
         LocalPlayer p = requirePlayer();
+        // the game's yaw is not wrapped: keep it continuous, or the camera and the hand bob swing by 360 degrees
         //? if >=1.20 {
-        /*p.setYRot((float) yaw);
+        /*p.setYRot((float) MathUtil.continuousYaw(p.getYRot(), yaw));
         p.setXRot((float) pitch);
         *///?} else {
-        p.yRot = (float) yaw;
+        p.yRot = (float) MathUtil.continuousYaw(p.yRot, yaw);
         p.xRot = (float) pitch;
         //?}
     }

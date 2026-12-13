@@ -109,6 +109,10 @@ public final class Cosmetics extends Module {
 
     @Override
     protected void tick() {
+        if (!pending.isEmpty() && host().inWorld()) {   // lines queued in the menu (restored at startup) are shown on joining a world
+            for (String line : pending) print(line);
+            pending.clear();
+        }
         if (file == null || !config.active().flag(hotReload)) return;
         if (++sinceCheck < config.active().integer(pollTicks)) return;
         sinceCheck = 0;
@@ -225,6 +229,8 @@ public final class Cosmetics extends Module {
             return;
         }
         say("preset " + name);
+        bindKey(config.active().text(toggleKey));
+        loadAvatar();   // the model can differ per preset
         if (file == null) return;
         try {   // the choice survives a restart: active_preset is rewritten in the file
             Map<String, Object> root = Json.obj(Json.parse(read()));
@@ -249,13 +255,14 @@ public final class Cosmetics extends Module {
         String text;
         try {
             if (!Files.exists(file)) Config.writeAtomic(file, CosmeticsConfig.defaultJson().getBytes(StandardCharsets.UTF_8));
+            // date and size before reading: a write that ends during the read changes them again and is reloaded next check;
+            // a rejected or unreadable content is reread only once it changes, so the error does not repeat on every check
+            remember();
             text = read();
         } catch (IOException e) {
-            remember();   // an unreadable file is retried only once it changes, like a rejected one
             say("unreadable config: " + e);
             return;
         }
-        remember();   // even if rejected, this content is reread only if it changes: the error does not repeat on every check
         CosmeticsConfig.Result result = CosmeticsConfig.parse(text);
         report(result.issues);
         if (result.config == null) {

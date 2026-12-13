@@ -30,4 +30,9 @@ public final class MathUtil {
         if (d < -180.0) d += 360.0;
         return d;
     }
+
+    /** The angle equal to {@code target} modulo 360 that is nearest to {@code current}: a turn never jumps by a full circle. */
+    public static double continuousYaw(double current, double target) {
+        return current + wrapDegrees(target - current);
+    }
 }

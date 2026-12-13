@@ -4,6 +4,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -31,18 +32,17 @@ public final class ModuleManager {
     private final McVersion version;
     private final Map<String, Module> modules = new LinkedHashMap<String, Module>();
     private final Map<Module, KeyBind> binds = new LinkedHashMap<Module, KeyBind>();
+    private final Map<Module, Boolean> keyDown = new HashMap<Module, Boolean>();
+    private boolean keysCut;
     private final Path dataDir;
     private Runnable onKeyToggle;
     private Long seed;
     private int errors;
 
     private static final class KeyBind {
-        final Module module;
         String key;
-        boolean wasDown;
 
-        KeyBind(Module module, String key) {
-            this.module = module;
+        KeyBind(String key) {
             this.key = key;
         }
     }
@@ -125,6 +125,8 @@ public final class ModuleManager {
         McVersion from = McVersion.parse(range.from());
         if (!range.to().isEmpty() && McVersion.parse(range.to()).compareTo(from) < 0) throw new IllegalArgumentException("inverted range: " + name);
         module.attach(this, config.register(Setting.bool(key + ".enabled", false)));
+        config.register(Setting.string(key + ".bind", ""));
+        config.register(Setting.bool(key + ".hold", false));
         modules.put(key, module);
     }
 
@@ -206,6 +208,10 @@ public final class ModuleManager {
         return list;
     }
 
+    void listenerFailed(Module m, Throwable error) {
+        if (m.isEnabled()) fail(m, "event", error);
+    }
+
     private void fail(Module m, String phase, Throwable error) {
         errors++;
         m.fail(error);
@@ -230,27 +236,71 @@ public final class ModuleManager {
         }
         if (!Keys.valid(key)) throw new IllegalArgumentException("unknown key: " + key + " (allowed: " + Keys.names() + ")");
         KeyBind b = binds.get(module);
-        if (b == null) binds.put(module, new KeyBind(module, key));
-        else b.key = key;   // wasDown stays: changing key while it is held does not replay it
+        if (b == null) binds.put(module, new KeyBind(key));
+        else b.key = key;   // the key state stays: changing key while it is held does not replay it
     }
 
-    /** Rising edge of each bound key: the module toggles, whether it is active or not. A host fault cuts the keys, never the game. */
+    /**
+     * Each module's key: the player's bind (module.bind, set by .bind or the click GUI) wins over the module's own. Toggle mode: the rising
+     * edge toggles the module. Hold mode (module.hold): enabled while the key is down, disabled on release, silently. A host fault cuts the
+     * keys for the session, never the game.
+     */
     private void pollKeys() {
-        if (binds.isEmpty() || !host.capabilities().contains(Capability.KEYBOARD)) return;
+        if (keysCut || !host.capabilities().contains(Capability.KEYBOARD)) return;
         try {
-            for (KeyBind b : new ArrayList<KeyBind>(binds.values())) {   // a module that changes its key during the toggle modifies binds
-                boolean down = host.isKeyDown(b.key);
-                boolean pressed = down && !b.wasDown;
-                b.wasDown = down;
-                if (!pressed || refusal(b.module) != null) continue;
-                toggleModule(b.module);
+            for (Module m : new ArrayList<Module>(modules.values())) {   // a module that changes its key during the toggle modifies binds
+                String key = effectiveKey(m);
+                if (key == null) {
+                    keyDown.remove(m);
+                    continue;
+                }
+                boolean down = host.isKeyDown(key);
+                boolean was = Boolean.TRUE.equals(keyDown.put(m, Boolean.valueOf(down)));
+                if (down == was || refusal(m) != null) continue;
+                if (holdMode(m)) {
+                    if (down) enable(m.name());
+                    else disable(m.name());
+                } else if (down) {
+                    toggleModule(m);
+                } else {
+                    continue;
+                }
                 if (onKeyToggle != null) onKeyToggle.run();
             }
         } catch (RuntimeException | LinkageError e) {
             errors++;
-            binds.clear();
+            keysCut = true;
             System.err.println("[skidded] bound keys cut: " + e);
         }
+    }
+
+    /** The key that toggles the module (a {@link Keys} name), or null: the player's bind, else the one the module set. */
+    public String effectiveKey(Module m) {
+        String user = userBind(m);
+        if (!user.isEmpty()) return user;
+        KeyBind b = binds.get(m);
+        return b == null ? null : b.key;
+    }
+
+    /** The player's bind of the module ("" if none, or if the file holds a name that is not a {@link Keys} name). */
+    public String userBind(Module m) {
+        Setting<?> s = config.find(m.name().toLowerCase(Locale.ROOT) + ".bind");
+        String key = s == null ? "" : s.serialize();
+        return Keys.valid(key) ? key : "";
+    }
+
+    public boolean holdMode(Module m) {
+        Setting<?> s = config.find(m.name().toLowerCase(Locale.ROOT) + ".hold");
+        return s != null && "true".equals(s.serialize()) && !userBind(m).isEmpty();
+    }
+
+    /** Sets the player's bind: key a {@link Keys} name, or null or "" to remove it; hold: enabled only while the key is down. */
+    public void setUserBind(Module m, String key, boolean hold) {
+        if (key != null && !key.isEmpty() && !Keys.valid(key)) throw new IllegalArgumentException("unknown key: " + key + " (allowed: " + Keys.names() + ")");
+        String prefix = m.name().toLowerCase(Locale.ROOT);
+        config.find(prefix + ".bind").deserialize(key == null ? "" : key);
+        config.find(prefix + ".hold").deserialize(Boolean.toString(hold));
+        keyDown.remove(m);
     }
 
     // --- game cycle
@@ -314,6 +364,8 @@ public final class ModuleManager {
             else if (name.equals("modules") || name.equals("m")) listModules();
             else if (name.equals("set")) set(args);
             else if (name.equals("help") || name.equals("h")) help();
+            else if (name.equals("bind")) bindCommand(args);
+            else if (name.equals("profile") || name.equals("p")) profileCommand(args);
             else runModuleCommand(name, args);
         } catch (RuntimeException e) {
             errors++;
@@ -362,18 +414,128 @@ public final class ModuleManager {
             host.print("usage: .set <module.setting> <value>");
             return;
         }
-        Setting<?> s = config.find(args[0].toLowerCase(Locale.ROOT));
+        String key = args[0].toLowerCase(Locale.ROOT);
+        Setting<?> s = config.find(key);
         if (s == null) {
             host.print("unknown setting: " + args[0]);
             return;
+        }
+        if (key.endsWith(".enabled")) {   // writing the flag alone would leave the module running while saved as off, or the reverse
+            Module m = find(key.substring(0, key.length() - ".enabled".length()));
+            String v = args[1].toLowerCase(Locale.ROOT);
+            if (m != null && (v.equals("true") || v.equals("false"))) {
+                if (v.equals("true") != m.isEnabled()) toggleModule(m);
+                else host.print(m.name() + (m.isEnabled() ? ": already enabled" : ": already disabled"));
+                return;
+            }
         }
         host.print(s.deserialize(args[1]) ? args[0] + " = " + s.serialize() : "invalid value for " + args[0] + ": " + args[1]);
     }
 
     private void help() {
-        host.print(".toggle <module> | .modules | .set <module.setting> <value> | .help");
+        host.print(".toggle <module> | .modules | .set <module.setting> <value> | .bind <module> <key|none> [hold] | .profile save|load|delete <name> | .profile | .help");
         for (Module m : enabledModules()) {
             for (Map.Entry<String, Module.Command> c : m.commands().entrySet()) host.print("." + c.getKey() + " " + c.getValue().usage + "  (" + m.name() + ")");
+        }
+    }
+
+    private void bindCommand(String[] args) {
+        Module m = args.length == 2 || args.length == 3 ? find(args[0]) : null;
+        boolean hold = args.length == 3 && args[2].equalsIgnoreCase("hold");
+        if (m == null || args.length == 3 && !hold) {
+            host.print(m == null && args.length >= 2 ? "unknown module: " + args[0] : "usage: .bind <module> <key|none> [hold], keys: " + Keys.names());
+            return;
+        }
+        String key = args[1].toUpperCase(Locale.ROOT);
+        if (key.equals("NONE")) {
+            setUserBind(m, "", false);
+            host.print(m.name() + ": no key");
+        } else if (!Keys.valid(key)) {
+            host.print("unknown key: " + args[1] + " (allowed: " + Keys.names() + ")");
+        } else {
+            setUserBind(m, key, hold);
+            host.print(m.name() + ": " + key + (hold ? " (hold)" : " (toggle)"));
+        }
+    }
+
+    private void profileCommand(String[] args) {
+        if (args.length == 0 || args.length == 1 && args[0].equalsIgnoreCase("list")) {
+            List<String> names = profiles();
+            host.print(names.isEmpty() ? "no profile (.profile save <name>)" : "profiles: " + names);
+            return;
+        }
+        String verb = args[0].toLowerCase(Locale.ROOT);
+        if (args.length != 2 || !(verb.equals("save") || verb.equals("load") || verb.equals("delete"))) {
+            host.print("usage: .profile [list] | .profile save|load|delete <name>");
+            return;
+        }
+        host.print(verb.equals("save") ? saveProfile(args[1]) : verb.equals("load") ? loadProfile(args[1]) : deleteProfile(args[1]));
+    }
+
+    // --- profiles: copies of the whole settings file (modules on or off, their settings, their keys) under <data>/profiles/<name>.cfg
+
+    private Path profileFile(String name) {
+        if (dataDir == null) throw new IllegalStateException("profiles need a settings folder");
+        if (name == null || !name.matches("[A-Za-z0-9_-]{1,32}")) throw new IllegalArgumentException("profile name: 1 to 32 letters, digits, _ or -");
+        return dataDir.resolve("profiles").resolve(name.toLowerCase(Locale.ROOT) + ".cfg");
+    }
+
+    /** The saved profiles, sorted; empty without a settings folder. */
+    public List<String> profiles() {
+        List<String> names = new ArrayList<String>();
+        if (dataDir == null) return names;
+        java.io.File[] files = dataDir.resolve("profiles").toFile().listFiles();
+        if (files != null) {
+            for (java.io.File f : files) {
+                String n = f.getName();
+                if (n.endsWith(".cfg") && n.length() > 4) names.add(n.substring(0, n.length() - 4));
+            }
+        }
+        Collections.sort(names);
+        return names;
+    }
+
+    /** Saves the current settings as a profile; returns the line to show. */
+    public String saveProfile(String name) {
+        try {
+            config.save(profileFile(name));
+            return "profile " + name.toLowerCase(Locale.ROOT) + " saved";
+        } catch (java.io.IOException | RuntimeException e) {
+            return "profile not saved: " + e.getMessage();
+        }
+    }
+
+    /** Loads a profile: settings replaced, then each module enabled or disabled as the profile says. Returns the line to show. */
+    public String loadProfile(String name) {
+        Path file;
+        try {
+            file = profileFile(name);
+            if (!java.nio.file.Files.exists(file)) return "unknown profile: " + name + " (" + profiles() + ")";
+            List<String> problems = config.load(file);
+            for (String p : problems) System.err.println("[skidded] profile " + name + ": " + p);
+        } catch (java.io.IOException | RuntimeException e) {
+            return "profile not loaded: " + e.getMessage();
+        }
+        List<String> refused = new ArrayList<String>();
+        for (Module m : all()) {
+            boolean want = m.wasEnabledInConfig();
+            if (want == m.isEnabled()) continue;
+            if (!want) {
+                disable(m.name());
+            } else if (enable(m.name()) != null) {
+                refused.add(m.name());
+                config.find(m.name().toLowerCase(Locale.ROOT) + ".enabled").deserialize("false");
+            }
+        }
+        for (Module m : all()) keyDown.remove(m);
+        return "profile " + name.toLowerCase(Locale.ROOT) + " loaded" + (refused.isEmpty() ? "" : ", not available here: " + refused);
+    }
+
+    public String deleteProfile(String name) {
+        try {
+            return java.nio.file.Files.deleteIfExists(profileFile(name)) ? "profile " + name.toLowerCase(Locale.ROOT) + " deleted" : "unknown profile: " + name;
+        } catch (java.io.IOException | RuntimeException e) {
+            return "profile not deleted: " + e.getMessage();
         }
     }
 

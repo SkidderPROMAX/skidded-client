@@ -36,9 +36,17 @@ pub fn parse(text: &str) -> Result<ModsFile> {
         return Err(Error::msg(format!("mods.json: unsupported schema {}", f.schema)));
     }
     for (v, mods) in &f.versions {
+        let mut files = std::collections::HashSet::new();
         for m in mods {
-            let safe = !m.file.contains(['/', '\\']) && m.file.ends_with(".jar") && m.url.starts_with("https://");
-            if !safe || m.sha512.len() != 128 {
+            let safe = !m.file.starts_with('.') && !m.file.contains(['/', '\\', ':']) && m.file.ends_with(".jar") && m.url.starts_with("https://");
+            let hash = m.sha512.len() == 128 && m.sha512.bytes().all(|b| b.is_ascii_hexdigit());
+            let role = match m.role.as_str() {
+                "required" | "optimization" => true,
+                // install() writes the client jar under this exact name and never treats it as a stale mod.
+                "client" => m.file == format!("skidded-client-{v}.jar"),
+                _ => false,
+            };
+            if !safe || !hash || !role || !files.insert(m.file.as_str()) {
                 return Err(Error::msg(format!("mods.json: invalid entry {} for {v}", m.id)));
             }
         }
@@ -94,5 +102,21 @@ mod tests {
     fn rejects_path_traversal_and_bad_hashes() {
         let bad = r#"{"schema":1,"versions":{"1.8.9":[{"id":"x","role":"required","file":"../x.jar","url":"https://a/b.jar","sha512":"","size":1,"license":"MIT"}]}}"#;
         assert!(parse(bad).is_err());
+    }
+
+    #[test]
+    fn rejects_bad_roles_names_hashes_and_duplicates() {
+        let h = "a".repeat(128);
+        let entry = |role: &str, file: &str, sha: &str| {
+            format!(r#"{{"id":"x","role":"{role}","file":"{file}","url":"https://a/b.jar","sha512":"{sha}","size":1,"license":"MIT"}}"#)
+        };
+        let doc = |entries: &[String]| format!(r#"{{"schema":1,"versions":{{"1.8.9":[{}]}}}}"#, entries.join(","));
+        assert!(parse(&doc(&[entry("required", "a.jar", &h), entry("client", "skidded-client-1.8.9.jar", &h)])).is_ok());
+        assert!(parse(&doc(&[entry("extra", "a.jar", &h)])).is_err(), "unknown role");
+        assert!(parse(&doc(&[entry("required", ".a.jar", &h)])).is_err(), "hidden file");
+        assert!(parse(&doc(&[entry("required", "C:a.jar", &h)])).is_err(), "drive prefix");
+        assert!(parse(&doc(&[entry("required", "a.jar", &"g".repeat(128))])).is_err(), "not hex");
+        assert!(parse(&doc(&[entry("required", "a.jar", &h), entry("optimization", "a.jar", &h)])).is_err(), "duplicate file");
+        assert!(parse(&doc(&[entry("client", "skidded-client-1.20.4.jar", &h)])).is_err(), "client jar of another version");
     }
 }

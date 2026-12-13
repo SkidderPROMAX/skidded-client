@@ -6,6 +6,7 @@ skidded/core/config/Setting$3.class
 skidded/core/config/Setting$4.class
 skidded/core/config/Setting$5.class
 skidded/core/config/Setting$Codec.class
+skidded/core/config/Setting$Kind.class
 skidded/core/config/Setting.class
 skidded/core/cosmetics/Anim.class
 skidded/core/cosmetics/Avatar.class
@@ -52,6 +53,11 @@ skidded/core/event/EventBus$ErrorHandler.class
 skidded/core/event/EventBus$Listener.class
 skidded/core/event/EventBus$Subscription.class
 skidded/core/event/EventBus.class
+skidded/core/gui/ClickGui$1.class
+skidded/core/gui/ClickGui$Action.class
+skidded/core/gui/ClickGui$Hit.class
+skidded/core/gui/ClickGui$Panel.class
+skidded/core/gui/ClickGui.class
 skidded/core/json/Json$Parser.class
 skidded/core/json/Json.class
 skidded/core/math/BlockPos.class
@@ -105,6 +111,9 @@ skidded/core/module/farm/UseOnAnimals.class
 skidded/core/module/farm/XpFarmLoop.class
 skidded/core/module/misc/DiscordPresence$1.class
 skidded/core/module/misc/DiscordPresence.class
+skidded/core/module/misc/ModuleList$1.class
+skidded/core/module/misc/ModuleList$Side.class
+skidded/core/module/misc/ModuleList.class
 skidded/core/module/pvp/AfterHit.class
 skidded/core/module/pvp/AimAssist.class
 skidded/core/module/pvp/AutoClicker.class
@@ -150,12 +159,14 @@ skidded/core/text/Style.class
 skidded/core/text/Text$Span.class
 skidded/core/text/Text.class
 skidded/platform/Platform$1.class
+skidded/platform/Platform$2.class
 skidded/platform/Platform.class
 skidded/platform/SkiddedPlatform.class
 skidded/platform/SmokeMarker$1.class
 skidded/platform/SmokeMarker$Stage.class
 skidded/platform/SmokeMarker.class
 skidded/platform/dev/WorldShot.class
+skidded/platform/gui/ClickGuiScreen.class
 skidded/platform/host/ClientHost$1.class
 skidded/platform/host/ClientHost.class
 skidded/platform/host/ClientPacketPort$1.class

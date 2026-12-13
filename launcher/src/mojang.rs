@@ -194,6 +194,17 @@ pub fn maven_path(name: &str, classifier: Option<&str>) -> Result<String> {
     Ok(format!("{group}/{artifact}/{version}/{file}"))
 }
 
+/// A relative path from the network that stays below the folder it is joined to: no root, no drive or `:`, and no
+/// empty, `.` or `..` component.
+pub fn safe_rel_path(p: &str) -> bool {
+    !p.contains(':') && p.split(['/', '\\']).all(|c| !matches!(c, "" | "." | ".."))
+}
+
+/// A single file or folder name from the network (a profile or asset index id).
+pub fn safe_name(s: &str) -> bool {
+    safe_rel_path(s) && !s.contains(['/', '\\'])
+}
+
 fn key_of(name: &str) -> String {
     let parts: Vec<&str> = name.split('@').next().unwrap_or(name).split(':').collect();
     match parts.get(3) {
@@ -238,6 +249,9 @@ impl Library {
                     out.push(r);
                 }
             }
+        }
+        if let Some(bad) = out.iter().find(|r| !safe_rel_path(&r.path)) {
+            return Err(Error::msg(format!("library {} has an unsafe path {:?}", self.name, bad.path)));
         }
         Ok(out)
     }
@@ -520,6 +534,21 @@ mod tests {
         assert_eq!(maven_path("org.lwjgl:lwjgl:3.3.3:natives-windows", None).unwrap(), "org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-windows.jar");
         assert!(maven_path("broken", None).is_err());
         assert_eq!(key_of("org.lwjgl:lwjgl:3.3.3:natives-windows"), "org.lwjgl:lwjgl:natives-windows");
+    }
+
+    #[test]
+    fn library_paths_must_stay_inside_libraries() {
+        for ok in ["a/b/1/b-1.jar", "net/fabricmc/x.jar"] {
+            assert!(safe_rel_path(ok), "{ok:?}");
+        }
+        for bad in ["", "/etc/x.jar", "\\\\host\\x.jar", "C:/x.jar", "C:x.jar", "a/../../x.jar", "a\\..\\x.jar", "a//b.jar", "./a.jar"] {
+            assert!(!safe_rel_path(bad), "{bad:?}");
+        }
+        assert!(safe_name("fabric-loader-0.20.1-1.21.11") && !safe_name("a/b") && !safe_name("..") && !safe_name("c:x"));
+        let lib = |json: &str| serde_json::from_str::<Library>(json).unwrap().resolve(WIN);
+        assert!(lib(r#"{"name":"a:b:1","downloads":{"artifact":{"path":"../../evil.jar","url":"https://x/e.jar","sha1":"aa","size":1}}}"#).is_err());
+        assert!(lib(r#"{"name":"a:..:1","url":"https://m/"}"#).is_err());
+        assert!(lib(r#"{"name":"..:b:1","url":"https://m/"}"#).is_err());
     }
 
     #[test]

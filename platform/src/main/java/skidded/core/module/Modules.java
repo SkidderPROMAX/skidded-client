@@ -14,6 +14,7 @@ import skidded.core.module.farm.ChestOrganizer;
 import skidded.core.module.farm.ShulkerUnload;
 import skidded.core.module.farm.XpFarmLoop;
 import skidded.core.module.misc.DiscordPresence;
+import skidded.core.module.misc.ModuleList;
 import skidded.core.module.pvp.AimAssist;
 import skidded.core.module.pvp.AutoClicker;
 import skidded.core.module.pvp.BlockHit;
@@ -68,6 +69,7 @@ public final class Modules {
         modules.add(new XpFarmLoop());
         modules.add(new Cosmetics());
         modules.add(new DiscordPresence());
+        modules.add(new ModuleList());
         return modules;
     }
 }

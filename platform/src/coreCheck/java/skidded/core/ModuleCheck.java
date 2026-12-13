@@ -121,6 +121,23 @@ final class ModuleCheck {
     }
 
     @Supported(from = "1.8.9")
+    static final class FaultyListener extends Module {
+        FaultyListener() {
+            super(Category.PVP, "crashes on attack");
+        }
+
+        @Override
+        protected void onEnable() {
+            listen(AttackEvent.class, new EventBus.Listener<AttackEvent>() {
+                @Override
+                public void on(AttackEvent e) {
+                    throw new NoClassDefFoundError("missing/Thing");
+                }
+            });
+        }
+    }
+
+    @Supported(from = "1.8.9")
     static final class FaultyEnable extends Module {
         FaultyEnable() {
             super(Category.SPEEDRUN, "crashes on enable");
@@ -338,8 +355,17 @@ final class ModuleCheck {
         check(!f.isEnabled() && f.lastError().contains("tick broken"), "faulty module disabled: " + f.lastError());
         check(m.errorCount() == 2 && e.log.contains("tick"), "the other module did tick despite the fault");
         check(host.printed.size() == 1 && host.printed.get(0).contains("Faulty disabled (tick)"), "the fault is announced: " + host.printed);
+        FaultyListener fl = new FaultyListener();
+        m.register(fl);
+        m.enable("FaultyListener");
+        m.bus().post(new AttackEvent(2));
+        check(!fl.isEnabled() && fl.lastError().contains("NoClassDefFoundError") && e.attacks == 2,
+                "a listener that throws (even a LinkageError) disables its module only: " + fl.lastError());
+        m.bus().post(new AttackEvent(3));
+        check(e.attacks == 3 && m.errorCount() == 3, "and is not called again");
+        host.printed.clear();
         m.tick();
-        check(m.errorCount() == 2, "disabled: no more errors");
+        check(m.errorCount() == 3, "disabled: no more errors");
         check(m.config().find("faulty.enabled").serialize().equals("false"), "enabled falls back to false");
     }
 
@@ -384,6 +410,10 @@ final class ModuleCheck {
         m.command(".set nope.x 1");
         check(host.printed.get(0).equals("everywhere.level = 7") && host.printed.get(1).equals("everywhere.level = 10")
                 && host.printed.get(2).startsWith("invalid value") && host.printed.get(3).startsWith("unknown setting"), ".set : " + host.printed);
+        m.command(".set everywhere.enabled false");
+        check(!m.find("Everywhere").isEnabled() && "false".equals(m.config().find("everywhere.enabled").serialize()), ".set x.enabled false really disables");
+        m.command(".set everywhere.enabled true");
+        check(m.find("Everywhere").isEnabled() && "true".equals(m.config().find("everywhere.enabled").serialize()), ".set x.enabled true really enables");
         host.printed.clear();
         m.command(".help");
         check(host.printed.size() == 2 && host.printed.get(1).startsWith(".ping"), ".help lists the active modules' commands: " + host.printed);

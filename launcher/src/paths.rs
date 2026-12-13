@@ -93,30 +93,25 @@ impl Instance {
     }
 }
 
-/// Reads a JSON file of the launcher's own. A missing file gives `T::default()`. A file that exists but does not
-/// parse is moved aside to `<name>.corrupt` (a warning names it) so that the next save cannot destroy what was in it.
+/// Reads a JSON file of the launcher's own. A missing file gives `T::default()`. A file that exists but cannot be
+/// read or parsed is moved aside to `<name>.corrupt` (a warning names it) so that the next save cannot destroy what was in it.
 pub fn read_json_or_set_aside<T: serde::de::DeserializeOwned + Default>(path: &Path) -> T {
-    let text = match std::fs::read_to_string(path) {
-        Ok(t) => t,
+    let problem = match std::fs::read_to_string(path) {
+        Ok(text) => match serde_json::from_str(text.strip_prefix('\u{feff}').unwrap_or(&text)) {
+            Ok(v) => return v,
+            Err(e) => format!("is not valid JSON ({e})"),
+        },
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return T::default(),
-        Err(e) => {
-            tracing::warn!("cannot read {}: {e}; using defaults for this session", path.display());
-            return T::default();
-        }
+        Err(e) => format!("cannot be read ({e})"),
     };
-    match serde_json::from_str(&text) {
-        Ok(v) => v,
-        Err(e) => {
-            let mut aside = path.as_os_str().to_owned();
-            aside.push(".corrupt");
-            let aside = PathBuf::from(aside);
-            match std::fs::rename(path, &aside) {
-                Ok(()) => tracing::warn!("{} is not valid JSON ({e}); kept as {} and replaced by defaults", path.display(), aside.display()),
-                Err(re) => tracing::warn!("{} is not valid JSON ({e}) and cannot be set aside ({re})", path.display()),
-            }
-            T::default()
-        }
+    let mut aside = path.as_os_str().to_owned();
+    aside.push(".corrupt");
+    let aside = PathBuf::from(aside);
+    match std::fs::rename(path, &aside) {
+        Ok(()) => tracing::warn!("{} {problem}; kept as {} and replaced by defaults", path.display(), aside.display()),
+        Err(re) => tracing::warn!("{} {problem} and cannot be set aside ({re})", path.display()),
     }
+    T::default()
 }
 
 /// Atomic text write: temp file in the same folder, then rename. A crash never leaves a half-written JSON file.
@@ -127,7 +122,14 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> Result<()> {
     let mut tmp = path.as_os_str().to_owned();
     tmp.push(".tmp");
     let tmp = PathBuf::from(tmp);
-    std::fs::write(&tmp, bytes).map_err(|e| Error::io(&tmp, e))?;
+    let written = std::fs::File::create(&tmp).and_then(|mut f| {
+        std::io::Write::write_all(&mut f, bytes)?;
+        f.sync_all()
+    });
+    written.map_err(|e| {
+        let _ = std::fs::remove_file(&tmp);
+        Error::io(&tmp, e)
+    })?;
     std::fs::rename(&tmp, path).map_err(|e| {
         let _ = std::fs::remove_file(&tmp);
         Error::io(path, e)

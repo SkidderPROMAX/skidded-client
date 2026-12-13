@@ -39,7 +39,7 @@ Start `skidded-launcher`, add an offline account, pick a version, press Install,
 | Version | Open the menu | Change it |
 |---|---|---|
 | 26.2 | **K** (the click GUI; `.` opens the command bar) | Options > Controls > Key Binds > Skidded Client, or the "Menu key" row of Client Settings in the menu. It is a vanilla key mapping, saved in `options.txt` as `key_key.meteor-client.open-gui`. |
-| 1.21.11 to 1.8.9 (`platform/`) | No menu: chat commands `.modules`, `.toggle <module>`, `.set <key> <value>` | The Cosmetics toggle key (F9 by default) is `toggle_key` in `cosmetics/config.json`. |
+| 1.21.11 to 1.8.9 (`platform/`) | **Right Shift** (the click GUI: left click turns a module on or off, right click opens its settings, key and key mode; type to search) | A module key (F1 to F12 or Insert, toggle or hold) in the GUI or with `.bind <module> <key\|none> [hold]`. Profiles: the Profiles section of the GUI or `.profile save\|load\|delete <name>`. The chat commands `.modules`, `.toggle <module>` and `.set <key> <value>` still work. The Cosmetics toggle key (F9 by default) is `toggle_key` in `cosmetics/config.json`. |
 
 ## Discord Rich Presence
 
@@ -111,7 +111,8 @@ Checked by the gates:
 - One render line, identical on the six versions: `rect=ok text-pixels=628 text-hash=a89a9ea4296f09b`.
 - `./gradlew build`, `./gradlew -p platform build` and `coreCheck` under JDK 21, 17 and 8.
 - Lithium, FerriteCore and ImmediatelyFast (where a build exists): smoke green on 1.21.11, 1.20.4 and 1.16.5 with the same render hash. Sodium on top of them: green on the same three versions (0.8.15, 0.5.8, 0.2.0).
-- Launcher: `cargo fmt --check`, `cargo clippy -- -D warnings` and 26 tests pass; a real install and start of 1.8.9 reached the title screen with the platform mod loaded.
+- Launcher: `cargo fmt --check`, `cargo clippy -- -D warnings` and 45 tests pass; real installs and starts of the six versions reached the title screen (1.16.1 also with LazyDFU).
+- Click GUI: drawn in a flat creative world and captured on the five `platform/` versions (development `WorldShot` run), with modules switched on and settings opened; `coreCheck` covers its clicks, sliders, keys, hold mode, search, text settings and profiles.
 
 **Not checked:** the behavior of any module in a world (the smoke tests of `platform/` stop at the title screen), the Cosmetics toggle key in a real game, Sodium 0.9.4 on 26.2 (the pin stays on 0.9.1), Lithium, FerriteCore and ImmediatelyFast on 26.2 (hashed, not run), ViaFabricPlus in a full play session, the Rust CI workflow (never run), a real install of the Windows .msi of the launcher (it was built and unpacked only), and the other installers (`cargo bundle`, `cargo deb`, AppImage) and its installs of versions other than 1.8.9 and 26.2.
 
@@ -132,7 +133,7 @@ Bugs and suggestions go in this repository's issue tracker.
 
 [GNU General Public License v3.0](LICENSE). Skidded Client is a derivative of Meteor Client and keeps its original copyright headers. If you use any code from this repository, you must publish your modified source under the same license and state clearly that your application uses code from this project. The Meteor Client name, website, Discord server and donation page belong to the Meteor Development team, and this fork is not affiliated with them.
 
-Third-party mods are only bundled or installed by the launcher when their license is compatible with the GPL-3.0; licenses are recorded per mod in `compat/mods.json`. Sodium is the exception: its recent builds are under PolyForm Shield 1.0.0, so this project never redistributes it; with the Optimization mods switch on, the launcher downloads it from Modrinth's own CDN (SHA-512 checked), like the other mods. Sodium exists for 26.2, 1.21.11, 1.20.4 and 1.16.5, not for 1.16.1 or 1.8.9.
+Third-party mods are only bundled or installed by the launcher when their license is compatible with the GPL-3.0; licenses are recorded per mod in `compat/mods.json`. Sodium is the exception: its recent builds are under PolyForm Shield 1.0.0, so this project never redistributes it; with the Optimization mods switch on, the launcher downloads it from Modrinth's own CDN (SHA-512 checked), like the other mods. Sodium exists for 26.2, 1.21.11, 1.20.4 and 1.16.5, not for 1.16.1 or 1.8.9. 1.16.1 gets LazyDFU (MIT) instead. 1.8.9 has none: the Ornithe optimization mods tried (Argentum, OSL with Lomka) need Java 25 or a newer logging stack and crash the Java 8 instance at start.
 
 - [MeteorDevelopment](https://github.com/MeteorDevelopment/meteor-client) for Meteor Client, the code base this project forks, and [femboypuppy](https://github.com/femboypuppy/ember-client) for Ember Client.
 - [Cabaletta](https://github.com/cabaletta) and [WagYourTail](https://github.com/wagyourtail) for [Baritone](https://github.com/cabaletta/baritone).

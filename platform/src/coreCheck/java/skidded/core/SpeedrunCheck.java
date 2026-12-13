@@ -160,7 +160,8 @@ final class SpeedrunCheck {
         behind.add(new double[] {0, 0, 1, 0});
         behind.add(new double[] {10, 10, 0, 1});
         check(StrongholdFinder.intersect(behind) == null, "crossing behind a throw");
-        check(StrongholdFinder.ring(2000) == 1 && StrongholdFinder.ring(5000) == 2 && StrongholdFinder.ring(3500) == 0 && StrongholdFinder.ring(1000) == 0, "rings");
+        check(StrongholdFinder.ring(2000, false) == 1 && StrongholdFinder.ring(5000, false) == 2 && StrongholdFinder.ring(3500, false) == 0 && StrongholdFinder.ring(1000, false) == 0, "rings");
+        check(StrongholdFinder.ring(900, true) == 1 && StrongholdFinder.ring(2000, true) == 0, "1.8.9: three strongholds between 640 and 1152 blocks");
 
         FakeHost host = new FakeHost("1.20.4");
         host.player = view(0, 64, 0, 0, 0, Vec3.ZERO, true, 20, Dimension.OVERWORLD);
@@ -317,6 +318,8 @@ final class SpeedrunCheck {
         PearlPhase.Landing l = PearlPhase.predict(host, new Vec3(0.5, 100, 0.5), new Vec3(1.5, 0, 0), 400);
         check(l.known && l.ticks == n, "landing tick " + l.ticks + " expected " + n);
         check(l.pos.x >= xAfter(0.5, 1.5, n - 1) - 1e-9 && l.pos.x <= xAfter(0.5, 1.5, n) + 1e-9 && l.pos.y >= 61, "landing point " + l.pos);
+        PearlPhase.Landing late = PearlPhase.predict(host, new Vec3(0.5, 100, 0.5), new Vec3(1.5, 0, 0), 400, true);
+        check(late.known && late.ticks <= l.ticks && late.pos.x < l.pos.x, "1.21.2+: drag before the move, shorter throw (" + late.pos + " vs " + l.pos + ")");
         // throw upward: the closed form also gives the apex
         PearlPhase.Landing up = PearlPhase.predict(host, new Vec3(0.5, 65, 0.5), new Vec3(0, 1.5, 0), 400);
         int m = 1;

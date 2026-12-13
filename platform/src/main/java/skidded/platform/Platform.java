@@ -7,6 +7,7 @@ import skidded.core.config.Config;
 import skidded.core.cosmetics.Avatar;
 import skidded.core.cosmetics.AvatarState;
 import skidded.core.event.EventBus;
+import skidded.core.gui.ClickGui;
 import skidded.core.module.AttackEvent;
 import skidded.core.module.Host;
 import skidded.core.module.Module;
@@ -39,6 +40,9 @@ public final class Platform {
     private static boolean inAttack;
     private static boolean avatarBroken;
     private static final AvatarState AVATAR_STATE = new AvatarState();
+    private static ClickGui gui;
+    private static boolean guiBroken;
+    private static boolean guiKeyWasDown;
 
     private Platform() {
     }
@@ -200,6 +204,128 @@ public final class Platform {
         } catch (IOException e) {
             System.err.println("[skidded] settings not written: " + e);
         }
+    }
+
+    // --- click GUI: each version's screen forwards its frame and input here. A GUI fault closes it for the session, never the game.
+
+    /** Right Shift read each tick: true on the press that must open the click GUI (no other screen open). */
+    public static boolean guiKey(boolean down, boolean screenOpen) {
+        boolean was = guiKeyWasDown;
+        guiKeyWasDown = down;
+        return down && !was && !screenOpen && manager != null && !broken && !guiBroken;
+    }
+
+    /** Draws the GUI; false if it is broken: the screen then closes. */
+    public static boolean guiRender(Renderer2D r, int mx, int my) {
+        ClickGui g = gui();
+        if (g == null) return false;
+        try {
+            g.render(r, mx, my);
+            return true;
+        } catch (RuntimeException | LinkageError e) {
+            guiFault(e);
+            return false;
+        }
+    }
+
+    public static void guiClick(int mx, int my, int button) {
+        ClickGui g = gui();
+        try {
+            if (g != null) g.mouseClicked(mx, my, button);
+        } catch (RuntimeException | LinkageError e) {
+            guiFault(e);
+        }
+    }
+
+    public static void guiRelease(int mx, int my, int button) {
+        ClickGui g = gui();
+        try {
+            if (g != null) g.mouseReleased(mx, my, button);
+        } catch (RuntimeException | LinkageError e) {
+            guiFault(e);
+        }
+    }
+
+    public static void guiScroll(int mx, int my, double amount) {
+        ClickGui g = gui();
+        try {
+            if (g != null) g.mouseScrolled(mx, my, amount);
+        } catch (RuntimeException | LinkageError e) {
+            guiFault(e);
+        }
+    }
+
+    /** A key by portable name (see {@link #glfwKeyName}); true if the GUI used it, false to let the screen handle it (Escape closes). */
+    public static boolean guiKeyPressed(String name) {
+        ClickGui g = gui();
+        if (g == null || name == null) return false;
+        try {
+            return g.keyPressed(name);
+        } catch (RuntimeException | LinkageError e) {
+            guiFault(e);
+            return false;
+        }
+    }
+
+    public static void guiChar(char c) {
+        ClickGui g = gui();
+        try {
+            if (g != null) g.charTyped(c);
+        } catch (RuntimeException | LinkageError e) {
+            guiFault(e);
+        }
+    }
+
+    public static void guiClosed() {
+        ClickGui g = gui();
+        try {
+            if (g != null) g.closed();
+        } catch (RuntimeException | LinkageError e) {
+            guiFault(e);
+        }
+        save();
+    }
+
+    /** The GUI's name of a GLFW key (1.13+): F1-F12, INSERT, ESCAPE, ENTER, BACK, DELETE; null for the others. */
+    public static String glfwKeyName(int code) {
+        if (code >= 290 && code <= 301) return "F" + (code - 289);
+        switch (code) {
+            case 256:
+                return "ESCAPE";
+            case 257:
+            case 335:
+                return "ENTER";
+            case 259:
+                return "BACK";
+            case 260:
+                return "INSERT";
+            case 261:
+                return "DELETE";
+            default:
+                return null;
+        }
+    }
+
+    /** The click GUI (null if the platform or the GUI is shut down); for the development screenshots. */
+    public static ClickGui clickGui() {
+        return gui();
+    }
+
+    private static synchronized ClickGui gui() {
+        if (gui == null && manager != null && !broken && !guiBroken) {
+            gui = new ClickGui(manager, new Runnable() {
+                @Override
+                public void run() {
+                    save();
+                }
+            });
+        }
+        return guiBroken ? null : gui;
+    }
+
+    private static void guiFault(Throwable e) {
+        guiBroken = true;
+        System.err.println("[skidded] click GUI shut down: " + e);
     }
 
     // A fault of the manager itself (not of a module: those are isolated) shuts the platform down rather than crashing the game.

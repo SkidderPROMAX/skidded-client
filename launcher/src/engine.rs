@@ -21,7 +21,8 @@ use tokio_util::sync::CancellationToken;
 use tracing::Instrument;
 
 pub struct Engine {
-    rt: Runtime,
+    /// Always `Some` until drop, which takes it to shut it down without waiting.
+    rt: Option<Runtime>,
     dirs: Dirs,
     rep: Reporter,
     current: Arc<Mutex<Option<CancellationToken>>>,
@@ -37,7 +38,11 @@ impl Engine {
             .thread_name("skidded-engine")
             .build()
             .map_err(|e| Error::msg(format!("cannot start the async runtime: {e}")))?;
-        Ok(Engine { rt, dirs, rep, current: Arc::new(Mutex::new(None)), running: Arc::new(Mutex::new(HashSet::new())) })
+        Ok(Engine { rt: Some(rt), dirs, rep, current: Arc::new(Mutex::new(None)), running: Arc::new(Mutex::new(HashSet::new())) })
+    }
+
+    fn rt(&self) -> &Runtime {
+        self.rt.as_ref().expect("the runtime lives until the engine is dropped")
     }
 
     pub fn dirs(&self) -> &Dirs {
@@ -60,7 +65,7 @@ impl Engine {
     /// Recomputes the state of one instance (file checks run on the blocking pool).
     pub fn refresh(&self, version: &str) {
         let (dirs, rep, version) = (self.dirs.clone(), self.rep.clone(), version.to_string());
-        self.rt.spawn(async move {
+        self.rt().spawn(async move {
             let v = version.clone();
             let state = tokio::task::spawn_blocking(move || instance::state(&dirs, &v)).await;
             if let Ok(state) = state {
@@ -96,7 +101,7 @@ impl Engine {
         }
         let (dirs, rep, current) = (self.dirs.clone(), self.rep.clone(), self.current.clone());
         let span = tracing::info_span!("instance", instance = %version);
-        self.rt.spawn(
+        self.rt().spawn(
             async move {
                 let job = async {
                     let fetcher = Fetcher::new(settings.concurrency, token, rep.clone())?;
@@ -147,7 +152,7 @@ impl Engine {
         }
         let (dirs, rep, version, running) = (self.dirs.clone(), self.rep.clone(), version.to_string(), self.running.clone());
         let span = tracing::info_span!("instance", instance = %version);
-        self.rt.spawn(
+        self.rt().spawn(
             async move {
                 let v = version.clone();
                 let started = tokio::task::spawn_blocking(move || -> Result<(std::process::Child, PathBuf)> {
@@ -192,6 +197,16 @@ impl Engine {
             .instrument(span),
         );
         Ok(())
+    }
+}
+
+impl Drop for Engine {
+    /// A plain runtime drop waits for every blocking task, including the `child.wait()` of a running game: the launcher
+    /// would hang until the game closes. The game itself is a detached process and keeps running.
+    fn drop(&mut self) {
+        if let Some(rt) = self.rt.take() {
+            rt.shutdown_background();
+        }
     }
 }
 
@@ -246,6 +261,15 @@ mod tests {
         assert!(e.play("1.8.9", acc, Settings::default()).is_err());
         assert!(e.install("1.8.9", Settings::default()).is_err());
         assert!(!e.busy());
+    }
+
+    #[test]
+    fn dropping_the_engine_does_not_wait_for_blocking_tasks() {
+        let (e, _rx, _tmp) = engine();
+        e.rt().spawn_blocking(|| std::thread::sleep(std::time::Duration::from_secs(30)));
+        let t = std::time::Instant::now();
+        drop(e);
+        assert!(t.elapsed() < std::time::Duration::from_secs(5));
     }
 
     #[test]

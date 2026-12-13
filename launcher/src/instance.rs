@@ -30,7 +30,30 @@ pub struct Marker {
 }
 
 pub fn read_marker(inst: &Instance) -> Option<Marker> {
-    serde_json::from_str(&std::fs::read_to_string(inst.marker()).ok()?).ok()
+    read_marker_at(&inst.marker())
+}
+
+fn read_marker_at(path: &Path) -> Option<Marker> {
+    serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok()
+}
+
+/// Where the marker is kept while an install changes the files it describes.
+fn prev_marker_path(inst: &Instance) -> PathBuf {
+    inst.marker().with_extension("json.prev")
+}
+
+/// The marker of the last complete install: `instance.json`, or the copy a later failed install set aside.
+fn previous_marker(inst: &Instance) -> Option<Marker> {
+    read_marker(inst).or_else(|| read_marker_at(&prev_marker_path(inst)))
+}
+
+/// Stops calling the instance ready before its files change. The marker is kept as `.prev` so that a failed install
+/// still knows which mods it placed.
+fn retire_marker(inst: &Instance) -> Result<()> {
+    match std::fs::rename(inst.marker(), prev_marker_path(inst)) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(Error::io(inst.marker(), e)),
+        _ => Ok(()),
+    }
 }
 
 /// Reads the vanilla and loader profiles saved in the instance and merges them (loader on top).
@@ -167,9 +190,8 @@ pub async fn install(ctx: &InstallCtx) -> Result<()> {
     for d in [inst.game(), inst.mods(), inst.logs()] {
         tokio::fs::create_dir_all(&d).await.map_err(|e| Error::io(&d, e))?;
     }
-    // A marker from an older install no longer describes what is on disk once we start changing it.
-    let old_marker = read_marker(&inst);
-    let _ = tokio::fs::remove_file(inst.marker()).await;
+    // Read now, retired just before the downloads: an install that fails offline leaves a ready instance ready.
+    let old_marker = previous_marker(&inst);
 
     rep.phase(t.id, "Reading the Mojang version manifest");
     let manifest: Manifest = f.get_json(MANIFEST_URL).await?;
@@ -184,7 +206,7 @@ pub async fn install(ctx: &InstallCtx) -> Result<()> {
     let url = loader::profile_url(t);
     let loader_bytes = f.get_bytes(&url).await?;
     let loader_profile = Profile::parse(&loader_bytes, &url)?;
-    if loader_profile.id.is_empty() || loader_profile.id.contains(['/', '\\']) {
+    if !crate::mojang::safe_name(&loader_profile.id) {
         return Err(Error::msg(format!("the loader service returned an unusable profile id {:?}", loader_profile.id)));
     }
     // The loader profile names its parent; Ornithe writes "<game>-vanilla", which is not a Mojang id. The parent is always `vanilla_id` here.
@@ -204,6 +226,12 @@ pub async fn install(ctx: &InstallCtx) -> Result<()> {
     let libs = profile.resolved_libraries(env)?;
     let client = profile.downloads.as_ref().and_then(|d| d.client.clone()).ok_or_else(|| Error::msg("the Mojang profile has no client download"))?;
     let index_ref = profile.asset_index.clone().ok_or_else(|| Error::msg("the Mojang profile has no asset index"))?;
+    // The loader profile can override these ids and is not hashed: they become file names.
+    for id in std::iter::once(&index_ref.id).chain(profile.logging.as_ref().and_then(|l| l.client.as_ref()).map(|c| &c.file.id)) {
+        if !crate::mojang::safe_name(id) {
+            return Err(Error::msg(format!("the profile names an unusable file id {id:?}")));
+        }
+    }
 
     rep.phase(t.id, "Reading the asset index");
     f.plan(index_ref.size, 1);
@@ -241,6 +269,7 @@ pub async fn install(ctx: &InstallCtx) -> Result<()> {
     jobs.extend(assets);
     rep.phase(t.id, format!("Downloading {} files (libraries, client, {} assets)", jobs.len(), asset_count));
     f.plan(bytes, jobs.len() as u32);
+    retire_marker(&inst)?;
     f.run_all(jobs).await?;
     check_unhashed_jars(&inst, &libs).await?;
 
@@ -295,6 +324,7 @@ pub async fn install(ctx: &InstallCtx) -> Result<()> {
 
     let marker = Marker { schema: 1, version: t.id.into(), vanilla_id, loader_id, java_major, java_exe: java_exe.display().to_string(), managed_mods: managed };
     write_atomic(&inst.marker(), &serde_json::to_vec_pretty(&marker).map_err(|e| Error::json("marker", e))?)?;
+    let _ = std::fs::remove_file(prev_marker_path(&inst));
     verify(&inst).map_err(|r| Error::msg(format!("the instance does not verify after install: {r}")))?;
     rep.phase(t.id, "Instance ready");
     Ok(())
@@ -445,6 +475,28 @@ mod tests {
         remove_managed(&mods, "../outside.jar").await.unwrap();
         assert!(!mods.join("old.jar").exists());
         assert!(tmp.path().join("outside.jar").exists());
+    }
+
+    #[test]
+    fn a_retired_marker_still_names_the_managed_mods() {
+        let tmp = tempfile::tempdir().unwrap();
+        let inst = Dirs::at(tmp.path()).instance("1.8.9");
+        retire_marker(&inst).unwrap(); // nothing to retire yet
+        let m = Marker {
+            schema: 1,
+            version: "1.8.9".into(),
+            vanilla_id: "1.8.9".into(),
+            loader_id: "l".into(),
+            java_major: 8,
+            java_exe: "java".into(),
+            managed_mods: vec!["old.jar".into()],
+        };
+        write_atomic(&inst.marker(), &serde_json::to_vec(&m).unwrap()).unwrap();
+        retire_marker(&inst).unwrap();
+        assert!(read_marker(&inst).is_none(), "a retired instance is not ready");
+        assert_eq!(previous_marker(&inst).unwrap().managed_mods, ["old.jar"]);
+        retire_marker(&inst).unwrap(); // a second failed attempt keeps the copy
+        assert_eq!(previous_marker(&inst).unwrap().managed_mods, ["old.jar"]);
     }
 
     #[test]

@@ -103,7 +103,7 @@ public final class Scheduler {
             if (entry.cancelled) continue;
             try {
                 entry.action.run();
-            } catch (RuntimeException e) {
+            } catch (RuntimeException | LinkageError e) {   // a missing class in one task must not stop the game cycle
                 entry.cancelled = true;
                 errors.onError(e);
                 continue;

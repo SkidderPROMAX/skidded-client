@@ -15,7 +15,10 @@ fn main() -> eframe::Result {
     let shot = args.iter().position(|a| a == "--screenshot").and_then(|i| args.get(i + 1).cloned());
     let demo = args.iter().any(|a| a == "--demo");
     let dirs = match args.iter().position(|a| a == "--data-dir").and_then(|i| args.get(i + 1)) {
-        Some(p) => Dirs::at(p),
+        Some(p) => match std::path::absolute(p) {
+            Ok(p) => Dirs::at(p),
+            Err(e) => return fatal(&format!("invalid --data-dir {p:?}: {e}")),
+        },
         None => match Dirs::discover() {
             Ok(d) => d,
             Err(e) => return fatal(&e.to_string()),

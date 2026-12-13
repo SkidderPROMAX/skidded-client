@@ -653,6 +653,9 @@ final class FarmCheck {
         small.container = chest("Odd", 20, "stone", "apple");
         ticks(with(small, new ChestOrganizer()), 20);
         check(small.actions.isEmpty(), "nor a container whose size is not a multiple of 9");
+        small.container = chest("Shop", 27, "stone", "apple");
+        ticks(with(small, new ChestOrganizer()), 20);
+        check(small.actions.isEmpty(), "nor a server menu drawn as a chest (title without chest, barrel or shulker)");
 
         String[] reversed = new String[54];
         for (int k = 0; k < 54; k++) reversed[k] = String.format("item%02d", 53 - k);

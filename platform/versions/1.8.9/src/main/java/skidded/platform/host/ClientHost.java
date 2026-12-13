@@ -33,6 +33,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
 import skidded.core.math.BlockPos;
+import skidded.core.math.MathUtil;
 import skidded.core.math.Rotation;
 import skidded.core.math.Vec3;
 import skidded.core.module.BlockView;
@@ -235,7 +236,8 @@ public final class ClientHost implements Host {
 
     @Override
     public boolean isDown(Key key) {
-        return binding(key).isPressed();
+        // options do not exist yet while the client entrypoint runs (modules restored at startup)
+        return Minecraft.getInstance().options != null && binding(key).isPressed();
     }
 
     @Override
@@ -245,12 +247,12 @@ public final class ClientHost implements Host {
 
     @Override
     public void click(Key key) {
-        KeyBinding.click(binding(key).getKeyCode());
+        if (Minecraft.getInstance().options != null) KeyBinding.click(binding(key).getKeyCode());
     }
 
     @Override
     public void hold(Key key, boolean down) {
-        KeyBinding.set(binding(key).getKeyCode(), down);
+        if (Minecraft.getInstance().options != null) KeyBinding.set(binding(key).getKeyCode(), down);
     }
 
     @Override
@@ -262,7 +264,7 @@ public final class ClientHost implements Host {
     @Override
     public void setRotation(double yaw, double pitch) {
         LocalClientPlayerEntity p = requirePlayer();
-        p.yaw = (float) yaw;
+        p.yaw = (float) MathUtil.continuousYaw(p.yaw, yaw);
         p.pitch = (float) pitch;
     }
 

@@ -122,12 +122,19 @@ public abstract class Module {
 
     /** Subscribes to an event while the module is active: unsubscription happens by itself on disable. */
     protected final <E> void listen(Class<E> type, EventBus.Listener<? super E> listener) {
-        subscriptions.add(manager.bus().subscribe(type, listener));
+        listen(type, EventBus.NORMAL, listener);
     }
 
     /** Like {@link #listen(Class, EventBus.Listener)}, with a priority: HIGH listens before the others, LOWEST after all of them (it then sees the final cancellation). */
     protected final <E> void listen(Class<E> type, int priority, EventBus.Listener<? super E> listener) {
-        subscriptions.add(manager.bus().subscribe(type, priority, listener));
+        // a faulty listener disables its module, like a faulty tick, instead of logging on every event
+        subscriptions.add(manager.bus().subscribe(type, priority, (E event) -> {
+            try {
+                listener.on(event);
+            } catch (RuntimeException | LinkageError e) {
+                manager.listenerFailed(this, e);
+            }
+        }));
     }
 
     /** Declares the module's ".name" command; it only exists while the module is active. */

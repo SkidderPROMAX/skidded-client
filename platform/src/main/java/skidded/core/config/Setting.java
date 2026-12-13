@@ -15,18 +15,33 @@ public final class Setting<T> {
         T normalize(T value);
     }
 
+    /** The type of a setting, for an editor (the click GUI): a switch, a slider, a text or a list of choices. */
+    public enum Kind {
+        BOOL, INT, DECIMAL, STRING, CHOICE
+    }
+
     private final String key;
     private final T defaultValue;
     private final Codec<T> codec;
+    private final Kind kind;
+    private final double min;
+    private final double max;
+    private final Object[] options;
     private volatile T value;
 
-    private Setting(String key, T defaultValue, Codec<T> codec) {
+    private Setting(String key, T defaultValue, Codec<T> codec, Kind kind, double min, double max, Object[] options) {
         if (!validKey(key)) throw new IllegalArgumentException("invalid key: " + key);
         this.key = key;
         this.codec = codec;
+        this.kind = kind;
+        this.min = min;
+        this.max = max;
+        this.options = options;
         this.defaultValue = codec.normalize(defaultValue);
         this.value = this.defaultValue;
     }
+
+    private static final Object[] NONE = new Object[0];
 
     static boolean validKey(String key) {
         if (key == null || key.isEmpty()) return false;
@@ -47,6 +62,25 @@ public final class Setting<T> {
 
     public T defaultValue() {
         return defaultValue;
+    }
+
+    public Kind kind() {
+        return kind;
+    }
+
+    /** Lower bound of an INT or DECIMAL setting (0 for the other kinds). */
+    public double min() {
+        return min;
+    }
+
+    /** Upper bound of an INT or DECIMAL setting (0 for the other kinds). */
+    public double max() {
+        return max;
+    }
+
+    /** The constants of a CHOICE setting, in declaration order (empty for the other kinds). */
+    public Object[] options() {
+        return options.clone();
     }
 
     public void set(T newValue) {
@@ -92,7 +126,7 @@ public final class Setting<T> {
             public Boolean normalize(Boolean v) {
                 return v;
             }
-        });
+        }, Kind.BOOL, 0, 0, NONE);
     }
 
     public static Setting<Integer> integer(String key, int defaultValue, final int min, final int max) {
@@ -116,7 +150,7 @@ public final class Setting<T> {
             public Integer normalize(Integer v) {
                 return Integer.valueOf(Math.max(min, Math.min(max, v.intValue())));
             }
-        });
+        }, Kind.INT, min, max, NONE);
     }
 
     public static Setting<Double> decimal(String key, double defaultValue, final double min, final double max) {
@@ -143,7 +177,7 @@ public final class Setting<T> {
                 if (v.isNaN()) throw new IllegalArgumentException("NaN value for " + key);
                 return Double.valueOf(Math.max(min, Math.min(max, v.doubleValue())));
             }
-        });
+        }, Kind.DECIMAL, min, max, NONE);
     }
 
     public static Setting<String> string(String key, String defaultValue) {
@@ -162,7 +196,7 @@ public final class Setting<T> {
             public String normalize(String v) {
                 return v;
             }
-        });
+        }, Kind.STRING, 0, 0, NONE);
     }
 
     /** A choice among the constants of an enumeration, written by its name. */
@@ -187,6 +221,6 @@ public final class Setting<T> {
             public E normalize(E v) {
                 return v;
             }
-        });
+        }, Kind.CHOICE, 0, 0, type.getEnumConstants());
     }
 }

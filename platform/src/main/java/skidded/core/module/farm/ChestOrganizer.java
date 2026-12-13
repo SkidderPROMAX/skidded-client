@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.List;
+import java.util.Locale;
 import skidded.core.config.Setting;
 import skidded.core.module.Capability;
 import skidded.core.module.Category;
@@ -22,11 +23,15 @@ import skidded.core.module.Supported;
  * <p>shortcut: the sort is by id (alphabetical order), not by quantity or stack merging; two stacks of the same item
  * are never swapped (a pickup would merge them). The cursor must be empty on opening: the host does not read it. More than
  * three swaps per slot without getting there (the server refuses the clicks) stops the module with a message.
+ *
+ * <p>Only screens whose title contains one of the words of chestorganizer.titles (comma-separated, case-insensitive) are sorted:
+ * server menus drawn as chests ("Shop", "Kits"...) are left alone. shortcut: the title is in the client's language.
  */
 @Supported(from = "1.8.9")
 public final class ChestOrganizer extends Module {
     private static final int MIN_SLOTS = 27;
     private Setting<Integer> delay;
+    private Setting<String> titles;
     private final Deque<Integer> clicks = new ArrayDeque<Integer>();
     private int wait;
     private int swaps;
@@ -39,6 +44,7 @@ public final class ChestOrganizer extends Module {
     @Override
     protected void init() {
         delay = setting(Setting.integer("chestorganizer.delay", 3, 1, 20));
+        titles = setting(Setting.string("chestorganizer.titles", "chest,barrel,shulker"));
     }
 
     @Override
@@ -60,7 +66,7 @@ public final class ChestOrganizer extends Module {
             if (finished || swaps > 0) reset();   // the container closed: the next opening starts from scratch
             return;
         }
-        if (c.containerSlots < MIN_SLOTS || c.containerSlots % 9 != 0) return;
+        if (c.containerSlots < MIN_SLOTS || c.containerSlots % 9 != 0 || !titled(c.title)) return;
         if (wait > 0) {
             wait--;
             return;
@@ -115,5 +121,13 @@ public final class ChestOrganizer extends Module {
         if (first) clicks.add(Integer.valueOf(i));
         clicks.add(Integer.valueOf(j));
         if (!first || second) clicks.add(Integer.valueOf(i));
+    }
+
+    private boolean titled(String title) {
+        String t = title == null ? "" : title.toLowerCase(Locale.ROOT);
+        for (String word : titles.get().toLowerCase(Locale.ROOT).split(",")) {
+            if (!word.trim().isEmpty() && t.contains(word.trim())) return true;
+        }
+        return false;
     }
 }

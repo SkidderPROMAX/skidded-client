@@ -1,6 +1,6 @@
 [package]
 name = "skidded-launcher"
-version = "1.0.4"
+version = "1.0.5"
 edition = "2021"
 authors = ["Skidded Client contributors"]
 rust-version = "1.100"
@@ -51,7 +51,7 @@ opt-level = 3
 lto = "fat"
 codegen-units = 1
 strip = true
-panic = "abort"
+panic = "unwind" # engine.rs turns an install panic into an error with catch_unwind
 
 # cargo-bundle (macOS .app, Linux .deb layout)
 [package.metadata.bundle]

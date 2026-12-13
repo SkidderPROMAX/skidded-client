@@ -6,6 +6,7 @@ import net.minecraft.client.gui.screen.menu.TitleScreen;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.gen.WorldGeneratorType;
 import skidded.platform.Platform;
+import skidded.platform.gui.ClickGuiScreen;
 
 /**
  * Development only, off unless the game is started with -Dskidded.worldshot=true (gradle -Pskidded.worldshot): from the title screen,
@@ -24,10 +25,13 @@ public final class WorldShot {
         {"front", ".emote shuffle", "18", "shuffle"},
         {"front", ".emote bow", "24", "bow"},
         {"front", ".emote stop", "20", "after_stop"},
+        {"front", "gui", "30", "gui"},
+        {"front", "gui-expand", "30", "gui_expanded"},
     };
     private static int stage = -1;
     private static int wait;
     private static int step;
+    private static boolean gui;
 
     private WorldShot() {
     }
@@ -52,7 +56,7 @@ public final class WorldShot {
         }
         if (stage != 1) return;
         mc.options.pauseOnUnfocus = false;   // the window is not focused during a test: no pause menu over the screenshots
-        if (mc.screen != null) mc.openScreen(null);
+        if (mc.screen != null && !gui) mc.openScreen(null);
         if (--wait > 0) return;
         if (step > 0) {
             String name = "skidded-" + STEPS[step - 1][3] + ".png";
@@ -67,7 +71,23 @@ public final class WorldShot {
         }
         String[] s = STEPS[step++];
         mc.options.perspective = s[0].equals("front") ? 2 : 1;
-        if (!s[1].isEmpty()) Platform.command(s[1]);
+        if (s[1].startsWith("gui")) gui(mc, s[1]);
+        else if (!s[1].isEmpty()) Platform.command(s[1]);
         wait = Integer.parseInt(s[2]);
+    }
+
+    /** The click GUI over the world: a few modules on, then two of them opened (the screenshot after each step shows it). */
+    private static void gui(Minecraft mc, String what) {
+        gui = true;
+        mc.options.hideGui = false;
+        if (what.equals("gui")) {
+            for (String name : new String[] {"ModuleList", "Velocity", "HitSelect"}) Platform.manager().enable(name);
+            mc.openScreen(new ClickGuiScreen());
+            return;
+        }
+        for (String id : new String[] {"dots:Velocity", "dots:ModuleList"}) {
+            skidded.core.gui.ClickGui.Hit h = Platform.clickGui().area(id);
+            if (h != null) Platform.guiClick(h.x + 1, h.y + 1, 0);
+        }
     }
 }

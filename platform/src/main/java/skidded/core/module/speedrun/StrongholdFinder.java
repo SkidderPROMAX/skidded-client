@@ -14,6 +14,7 @@ import skidded.core.module.Capability;
 import skidded.core.module.Category;
 import skidded.core.module.EntityKind;
 import skidded.core.module.EntityView;
+import skidded.core.module.McVersion;
 import skidded.core.module.Module;
 import skidded.core.module.PlayerView;
 import skidded.core.module.Supported;
@@ -31,6 +32,8 @@ import skidded.core.render.Renderer2D;
  */
 @Supported(from = "1.8.9")
 public final class StrongholdFinder extends Module {
+    private static final McVersion RINGS_SINCE = McVersion.parse("1.9");   // 128 strongholds in 8 rings since 1.9, 3 before
+
     /** Minimum horizontal distance travelled by the eye for its direction to be read. */
     static final double MIN_FLIGHT = 3.0;
     /** Beyond this, the direction is precise enough: we do not wait for the end of the flight. */
@@ -97,8 +100,12 @@ public final class StrongholdFinder extends Module {
         return new Vec3(x, 0, z);
     }
 
-    /** The stronghold ring (1: three strongholds between 1408 and 2688 blocks from the origin, 2: six between 4480 and 5760), margin of 112 blocks for the biome; 0 outside both. */
-    public static int ring(double distance) {
+    /**
+     * The stronghold ring (1: three strongholds between 1408 and 2688 blocks from the origin, 2: six between 4480 and 5760), margin of 112 blocks for the
+     * biome; 0 outside both. Before 1.9 there are only three strongholds, between 640 and 1152 blocks: ring 1 only.
+     */
+    public static int ring(double distance, boolean legacy) {
+        if (legacy) return distance >= 528 && distance <= 1264 ? 1 : 0;
         if (distance >= 1296 && distance <= 2800) return 1;
         if (distance >= 4368 && distance <= 5872) return 2;
         return 0;
@@ -188,10 +195,11 @@ public final class StrongholdFinder extends Module {
             print(lines.size() + " throws almost parallel, or crossing behind a throw: move perpendicular to them before throwing again");
         } else {
             double d = Math.hypot(estimate.x, estimate.z);
-            int ring = ring(d);
+            boolean legacy = !manager().version().isAtLeast(RINGS_SINCE);
+            int ring = ring(d, legacy);
             print("stronghold near x=" + Math.round(estimate.x) + " z=" + Math.round(estimate.z) + " (chunk " + Math.floorDiv(Math.round(estimate.x), 16L) + ", "
                     + Math.floorDiv(Math.round(estimate.z), 16L) + "), " + lines.size() + " throws, "
-                    + (ring == 0 ? "outside rings 1 and 2: check the throws" : "ring " + ring));
+                    + (ring == 0 ? (legacy ? "outside the 640-1152 block ring" : "outside rings 1 and 2") + ": check the throws" : "ring " + ring));
         }
     }
 }

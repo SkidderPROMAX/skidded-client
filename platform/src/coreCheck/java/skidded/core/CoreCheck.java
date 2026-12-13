@@ -71,6 +71,7 @@ public final class CoreCheck {
         FarmCheck.run();
         CosmeticsCheck.run();
         DiscordCheck.run();
+        GuiCheck.run();
         System.out.println("[skidded-core] " + checks + " checks ok, java " + System.getProperty("java.specification.version"));
     }
 
@@ -97,6 +98,8 @@ public final class CoreCheck {
         near(-180, MathUtil.wrapDegrees(180), "wrap 180 : upper bound excluded");
         near(-180, MathUtil.wrapDegrees(540), "wrap 540");
         near(-1, MathUtil.wrapDegrees(359), "wrap 359");
+        near(725, MathUtil.continuousYaw(720, 5), "continuous yaw: 5 seen from 720 stays near 720");
+        near(181.5, MathUtil.continuousYaw(180.5, -178.5), "continuous yaw: crossing north does not jump by 360");
         near(0, MathUtil.wrapDegrees(720), "wrap 720");
         check(MathUtil.floor(-0.5) == -1 && MathUtil.floor(1.9) == 1 && MathUtil.floor(-1.0) == -1 && MathUtil.floor(0.0) == 0, "floor");
         check(MathUtil.clamp(5, 0, 3) == 3 && MathUtil.clamp(-1, 0, 3) == 0 && MathUtil.clamp(2, 0, 3) == 2, "integer clamp");

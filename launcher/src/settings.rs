@@ -71,4 +71,16 @@ mod tests {
         let aside = dirs.settings_file().with_extension("json.corrupt");
         assert_eq!(std::fs::read_to_string(aside).unwrap(), "{\"version\": \"1.8.9\",");
     }
+
+    #[test]
+    fn a_bom_is_accepted_and_an_unreadable_file_is_kept_aside() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dirs = Dirs::at(tmp.path());
+        std::fs::write(dirs.settings_file(), "\u{feff}{\"version\": \"1.8.9\"}").unwrap();
+        assert_eq!(Settings::load(&dirs).version, "1.8.9");
+        std::fs::write(dirs.settings_file(), b"{\"version\": \"\xff\"}").unwrap(); // not UTF-8: a read error, not a parse error
+        assert_eq!(Settings::load(&dirs), Settings::default());
+        Settings::default().save(&dirs).unwrap();
+        assert_eq!(std::fs::read(dirs.settings_file().with_extension("json.corrupt")).unwrap(), b"{\"version\": \"\xff\"}");
+    }
 }

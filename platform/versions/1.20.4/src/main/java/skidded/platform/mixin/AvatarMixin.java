@@ -42,6 +42,12 @@ public abstract class AvatarMixin {
         skidded$partial = partial;
     }
 
+    // the static reference must not keep the last entity, and through it the left world, alive at the title screen
+    @Inject(method = RENDER, at = @At("RETURN"))
+    private void skidded$release(LivingEntity entity, float yaw, float partial, PoseStack poseStack, MultiBufferSource buffers, int light, CallbackInfo ci) {
+        skidded$entity = null;
+    }
+
     @Redirect(method = RENDER, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/model/EntityModel;renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;IIFFFF)V"))
     private void skidded$avatar(EntityModel<?> model, PoseStack poseStack, VertexConsumer out, int light, int overlay, float r, float g, float b, float a) {

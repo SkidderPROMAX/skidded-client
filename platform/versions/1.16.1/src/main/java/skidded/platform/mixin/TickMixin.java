@@ -13,6 +13,7 @@ public abstract class TickMixin {
     @Inject(method = "tick", at = @At("TAIL"))
     private void skidded$tick(CallbackInfo ci) {
         Platform.tick();
+        skidded.platform.gui.ClickGuiScreen.tick((Minecraft) (Object) this);
         skidded.platform.dev.WorldShot.tick((Minecraft) (Object) this);
     }
 }

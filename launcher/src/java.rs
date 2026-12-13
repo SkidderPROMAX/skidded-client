@@ -18,7 +18,7 @@ pub fn exe_name() -> &'static str {
 
 /// Java major from the `release` file of a JDK/JRE home (`JAVA_VERSION="1.8.0_402"` is 8, `"21.0.13"` is 21).
 pub fn release_major(release_file: &str) -> Option<u32> {
-    let value = release_file.lines().find_map(|l| l.strip_prefix("JAVA_VERSION="))?.trim().trim_matches('"');
+    let value = release_value(release_file, "JAVA_VERSION")?;
     let mut parts = value.split(['.', '_', '-', '+']);
     let first: u32 = parts.next()?.parse().ok()?;
     if first == 1 {
@@ -28,8 +28,21 @@ pub fn release_major(release_file: &str) -> Option<u32> {
     }
 }
 
+fn release_value<'a>(release_file: &'a str, key: &str) -> Option<&'a str> {
+    Some(release_file.lines().find_map(|l| l.strip_prefix(key)?.strip_prefix('='))?.trim().trim_matches('"'))
+}
+
+/// True when the `release` file names the 64-bit architecture of this launcher build (`OS_ARCH`); a 32-bit or foreign
+/// runtime cannot load the 64-bit natives.
+pub fn release_arch_ok(release_file: &str) -> bool {
+    let ok: &[&str] = if cfg!(target_arch = "aarch64") { &["aarch64"] } else { &["amd64", "x86_64"] };
+    release_value(release_file, "OS_ARCH").is_some_and(|a| ok.contains(&a))
+}
+
+/// The Java major of a home, when its architecture is usable here.
 fn home_major(home: &Path) -> Option<u32> {
-    release_major(&std::fs::read_to_string(home.join("release")).ok()?)
+    let release = std::fs::read_to_string(home.join("release")).ok()?;
+    release_arch_ok(&release).then(|| release_major(&release)).flatten()
 }
 
 /// `bin/java` under `root`, searched a few levels deep (macOS puts it under `Contents/Home`).
@@ -85,7 +98,7 @@ fn candidate_homes(dirs: &Dirs) -> Vec<PathBuf> {
     homes
 }
 
-/// A local runtime whose major version is exactly `major`.
+/// A local 64-bit runtime whose major version is exactly `major`.
 pub fn find_local(dirs: &Dirs, major: u32) -> Option<PathBuf> {
     for home in candidate_homes(dirs) {
         let Some(java) = find_java_under(&home, 3) else { continue };
@@ -223,10 +236,22 @@ mod tests {
         let home = dirs.runtime().join("temurin-17").join("jdk-17.0.9+9-jre");
         std::fs::create_dir_all(home.join("bin")).unwrap();
         std::fs::write(home.join("bin").join(exe_name()), b"").unwrap();
-        std::fs::write(home.join("release"), "JAVA_VERSION=\"17.0.9\"\n").unwrap();
+        let arch = if cfg!(target_arch = "aarch64") { "aarch64" } else { "amd64" };
+        std::fs::write(home.join("release"), format!("JAVA_VERSION=\"17.0.9\"\nOS_ARCH=\"{arch}\"\n")).unwrap();
         assert!(find_local(&dirs, 17).is_some_and(|p| p.ends_with(exe_name())));
         // a Java 17 runtime must never be offered for Java 8 (other runtimes of the machine are not Java 8 in this sandbox of the test)
         assert!(find_local(&dirs, 17).unwrap().starts_with(tmp.path()));
+        // a 32-bit runtime is skipped (another 64-bit Java 17 of the machine may still be found)
+        std::fs::write(home.join("release"), "JAVA_VERSION=\"17.0.9\"\nOS_ARCH=\"x86\"\n").unwrap();
+        assert!(find_local(&dirs, 17).is_none_or(|p| !p.starts_with(tmp.path())));
+    }
+
+    #[test]
+    fn release_file_arch() {
+        let ours = if cfg!(target_arch = "aarch64") { "aarch64" } else { "x86_64" };
+        assert!(release_arch_ok(&format!("OS_ARCH=\"{ours}\"\n")));
+        assert!(!release_arch_ok("OS_ARCH=\"i586\"\n") && !release_arch_ok("OS_ARCH=\"x86\"\n"));
+        assert!(!release_arch_ok("JAVA_VERSION=\"21\"\n"), "unknown architecture");
     }
 
     #[test]

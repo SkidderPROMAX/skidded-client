@@ -35,6 +35,8 @@ public final class PearlPhase extends Module {
     public static final int MAX_TICKS = 400;
     private static final int SUBSTEPS = 4;
     private static final McVersion INHERITS_MOMENTUM_SINCE = McVersion.parse("1.9");
+    // since 1.21.2 the projectile applies gravity then drag before moving (verified on 1.20.4 and 1.21.11 bytecode, threshold from memory)
+    private static final McVersion DRAG_FIRST_SINCE = McVersion.parse("1.21.2");
 
     /** Where the pearl lands: known false if the simulation stopped on an unloaded chunk or in the void. */
     public static final class Landing {
@@ -59,11 +61,21 @@ public final class PearlPhase extends Module {
                 Capability.PRINT, Capability.COMMANDS);
     }
 
-    /** Simulates the pearl from pos with velocity motion (the one it applies on the next tick), at most maxTicks ticks. */
+    /** Simulates the pearl from pos with velocity motion (the one it applies on the next tick), at most maxTicks ticks, physics before 1.21.2. */
     public static Landing predict(Host host, Vec3 pos, Vec3 motion, int maxTicks) {
+        return predict(host, pos, motion, maxTicks, false);
+    }
+
+    /** Same, with dragFirst true for 1.21.2 and later: gravity and drag are applied to the velocity before the move of each tick. */
+    public static Landing predict(Host host, Vec3 pos, Vec3 motion, int maxTicks, boolean dragFirst) {
         Vec3 p = pos;
         Vec3 m = motion;
         for (int tick = 1; tick <= maxTicks; tick++) {
+            if (dragFirst) {
+                BlockView here = host.block(BlockPos.containing(p));
+                if (here == null) return new Landing(p, tick, false);
+                m = m.add(0, -GRAVITY, 0).scale(here.id.endsWith("water") ? WATER_DRAG : AIR_DRAG);
+            }
             Vec3 next = p.add(m);
             Vec3 free = p;
             boolean water = false;
@@ -75,7 +87,7 @@ public final class PearlPhase extends Module {
                 water = b.id.endsWith("water");
                 free = q;
             }
-            m = m.scale(water ? WATER_DRAG : AIR_DRAG).add(0, -GRAVITY, 0);
+            if (!dragFirst) m = m.scale(water ? WATER_DRAG : AIR_DRAG).add(0, -GRAVITY, 0);
             p = next;
             if (p.y < -64) return new Landing(p, tick, false);
         }
@@ -92,7 +104,7 @@ public final class PearlPhase extends Module {
             }
             Vec3 motion = me.rotation.toDirection().scale(SPEED);
             if (manager().version().isAtLeast(INHERITS_MOMENTUM_SINCE)) motion = motion.add(me.velocity.x, me.onGround ? 0 : me.velocity.y, me.velocity.z);
-            Landing l = predict(host(), me.pos.add(0, me.eyeHeight - 0.1, 0), motion, MAX_TICKS);
+            Landing l = predict(host(), me.pos.add(0, me.eyeHeight - 0.1, 0), motion, MAX_TICKS, dragFirst());
             print("pearl thrown now: " + describe(l));
         });
     }
@@ -130,7 +142,7 @@ public final class PearlPhase extends Module {
         previous = pearl.pos;
         if (motion == null) return;
         phase = motion.y > 0.02 ? "rising" : (motion.y < -0.02 ? "falling" : "apex");
-        shown = predict(host(), pearl.pos, motion, MAX_TICKS);
+        shown = predict(host(), pearl.pos, motion, MAX_TICKS, dragFirst());
     }
 
     @Override
@@ -141,5 +153,9 @@ public final class PearlPhase extends Module {
     private static String describe(Landing l) {
         String where = "x=" + Math.round(l.pos.x) + " y=" + Math.round(l.pos.y) + " z=" + Math.round(l.pos.z);
         return l.known ? "lands near " + where + " in " + l.ticks + " ticks" : "unknown after " + l.ticks + " ticks (chunk not loaded or empty), last point " + where;
+    }
+
+    private boolean dragFirst() {
+        return manager().version().isAtLeast(DRAG_FIRST_SINCE);
     }
 }
